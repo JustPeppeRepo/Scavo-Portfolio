@@ -32,7 +32,7 @@ Stack: Next.js 16 (App Router), React 19, TypeScript strict, Prisma 7 + `@prisma
 | Forest Admin agent | ✅ Script pronto (`scripts/forest-agent.ts`) |
 | `.env` / Neon | ⏳ Da configurare dall'utente |
 | Git repository | ❌ Non inizializzato |
-| Build produzione | ✅ Passa (`npm run build`) |
+| Build produzione | ✅ Passa (`npm run build`, include `prisma generate`) |
 | Lint | ✅ Passa (`npm run lint`) |
 
 **Senza `DATABASE_URL`** il sito funziona comunque: usa foto demo hardcoded in `src/lib/photos.ts`.
@@ -186,11 +186,11 @@ FOREST_AGENT_PORT=3310
 
 ```bash
 npm run dev          # sito Next.js (porta 3000)
-npm run build        # build produzione
+npm run build        # prisma generate + next build (richiesto su Vercel)
 npm run lint         # ESLint
 npm run forest       # agent Forest Admin (porta 3310)
 
-npx prisma generate  # rigenera client dopo modifica schema
+npx prisma generate  # rigenera client dopo modifica schema (già in build/postinstall)
 npx prisma migrate dev --name <nome>   # prima migration
 npx prisma db seed   # popola 12 foto demo
 ```
