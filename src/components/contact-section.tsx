@@ -6,30 +6,30 @@ import { EASE } from "@/components/reveal";
 
 export function ContactSection() {
   return (
-    <section className="px-6 py-16 md:px-12 md:py-24">
+    <section className="px-5 py-12 sm:px-8 md:px-12 md:py-24">
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 1, ease: EASE }}
       >
-        <p className="text-xs uppercase tracking-[0.3em] text-paper/50">
+        <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
           Hai un progetto in mente?
         </p>
-        <p className="mt-8 max-w-2xl text-base leading-relaxed text-paper/70 md:text-lg">
+        <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted sm:mt-8 md:text-lg">
           Sono sempre interessata a nuove collaborazioni in moda, ritratti,
           editoriale e campagne visive. Scrivimi per discutere il tuo
           progetto.
         </p>
 
-        <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-center md:gap-16">
+        <div className="mt-10 flex flex-col gap-8 sm:mt-12 md:flex-row md:items-center md:gap-16">
           <a
             href="mailto:hello@simonascavo.com"
-            className="font-display text-4xl italic transition-colors hover:text-accent md:text-6xl"
+            className="break-all font-display text-3xl italic transition-colors hover:text-accent sm:text-4xl md:break-normal md:text-6xl"
           >
             hello@simonascavo.com
           </a>
-          <div className="flex gap-6 text-xs uppercase tracking-[0.25em]">
+          <div className="flex gap-6 text-xs uppercase tracking-[0.2em] sm:tracking-[0.25em]">
             <a href="#" className="transition-colors hover:text-accent">
               Instagram
             </a>
@@ -41,7 +41,7 @@ export function ContactSection() {
 
         <Link
           href="/portfolio"
-          className="mt-16 inline-block text-xs uppercase tracking-[0.3em] text-paper/50 transition-colors hover:text-accent"
+          className="mt-12 inline-block text-xs uppercase tracking-[0.25em] text-muted transition-colors hover:text-accent sm:mt-16 sm:tracking-[0.3em]"
         >
           ← Vedi portfolio
         </Link>

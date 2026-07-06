@@ -9,7 +9,7 @@ Portfolio editoriale (ispirazione: bepatrickdavid.com) costruito con Next.js 16 
 1. Crea un file `.env` nella root:
 
 ```bash
-# Neon PostgreSQL (dashboard Neon -> Connection string, con ?sslmode=require)
+# Neon PostgreSQL (dashboard Neon -> Connection string; sslmode=require va bene, normalizzato a verify-full in app)
 DATABASE_URL="postgresql://user:password@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require"
 
 # Forest Admin — valori forniti durante l'onboarding "Within your app"

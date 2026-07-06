@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizePgConnectionString } from "@/lib/database-url";
 
 // DATABASE_URL è opzionale in dev: senza DB il sito usa le foto di esempio
 // (vedi src/lib/photos.ts). Obbligatoria a runtime per Forest Admin.
@@ -10,6 +11,7 @@ const envSchema = z.object({
   FOREST_ENV_SECRET: z.string().min(1).optional(),
   FOREST_AUTH_SECRET: z.string().min(1).optional(),
   FOREST_AGENT_PORT: z.coerce.number().default(3310),
+  NEXT_PUBLIC_SITE_URL: z.string().url().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -20,7 +22,14 @@ if (!parsed.success) {
   );
 }
 
-export const env = parsed.data;
+const rawEnv = parsed.data;
+
+export const env = {
+  ...rawEnv,
+  DATABASE_URL: rawEnv.DATABASE_URL
+    ? normalizePgConnectionString(rawEnv.DATABASE_URL)
+    : undefined,
+};
 export const isProduction = env.NODE_ENV === "production";
 
 export type ForestEnv = {

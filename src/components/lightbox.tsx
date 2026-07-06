@@ -7,11 +7,6 @@ import type { Photo } from "@/lib/types";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/**
- * Lightbox "progressive": mostra subito foto_web (già in cache dalla griglia)
- * e carica foto_hd in background, con dissolvenza quando è pronta.
- * Così lo zoom è immediato e l'HD non rallenta mai la pagina.
- */
 export function Lightbox({
   photo,
   onClose,
@@ -33,12 +28,15 @@ export function Lightbox({
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/95 p-6 backdrop-blur-sm md:p-12"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 backdrop-blur-sm sm:p-6 md:p-12"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4 }}
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Anteprima: ${photo.categoria}`}
     >
       <motion.div
         className="relative h-full w-full max-w-6xl cursor-zoom-out"
@@ -46,8 +44,8 @@ export function Lightbox({
         animate={{ scale: 1, y: 0 }}
         exit={{ scale: 0.96, y: 12 }}
         transition={{ duration: 0.6, ease: EASE }}
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Base: versione web, visibile all'istante */}
         <Image
           src={photo.foto_web}
           alt={`${photo.categoria} — Simona Scavo`}
@@ -56,7 +54,6 @@ export function Lightbox({
           className="object-contain"
           priority
         />
-        {/* Overlay: versione HD, dissolve quando è caricata */}
         <Image
           src={photo.foto_hd}
           alt=""
@@ -69,16 +66,17 @@ export function Lightbox({
           }`}
         />
 
-        <div className="pointer-events-none absolute inset-x-0 -bottom-1 flex translate-y-full items-center justify-between pt-4 text-xs uppercase tracking-[0.3em] text-paper/60">
+        <div className="pointer-events-none absolute inset-x-0 -bottom-1 flex translate-y-full items-center justify-between pt-4 text-xs uppercase tracking-[0.25em] text-white/60 sm:tracking-[0.3em]">
           <span>{photo.categoria}</span>
           <span>{hdReady ? "HD" : "Caricamento HD…"}</span>
         </div>
       </motion.div>
 
       <button
+        type="button"
         onClick={onClose}
-        aria-label="Chiudi"
-        className="absolute right-6 top-6 text-xs uppercase tracking-[0.3em] text-paper/60 transition-colors hover:text-accent md:right-12 md:top-8"
+        aria-label="Chiudi anteprima"
+        className="absolute right-4 top-4 text-xs uppercase tracking-[0.25em] text-white/60 transition-colors hover:text-accent sm:right-6 sm:top-6 sm:tracking-[0.3em] md:right-12 md:top-8"
       >
         Chiudi ✕
       </button>

@@ -17,15 +17,15 @@ export function CategoryShowcase({ groups }: { groups: CategoryGroup[] }) {
   if (groups.length === 0) return null;
 
   return (
-    <section className="px-6 pb-24 md:px-12 md:pb-32">
+    <section className="px-5 pb-20 sm:px-8 md:px-12 md:pb-32">
       <motion.div
-        className="mb-16 md:mb-24"
+        className="mb-12 md:mb-24"
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.9, ease: EASE }}
       >
-        <p className="text-xs uppercase tracking-[0.3em] text-paper/50">
+        <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
           Selected cases
         </p>
       </motion.div>
@@ -57,8 +57,8 @@ function CaseRow({
 
   return (
     <motion.article
-      className={`grid items-end gap-8 md:grid-cols-12 md:gap-10 ${
-        index > 0 ? "mt-20 md:mt-32 lg:mt-40" : ""
+      className={`grid items-end gap-6 sm:gap-8 md:grid-cols-12 md:gap-10 ${
+        index > 0 ? "mt-16 sm:mt-20 md:mt-32 lg:mt-40" : ""
       }`}
       initial={{ opacity: 0, y: 50 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -88,21 +88,21 @@ function CaseRow({
         className={`flex flex-col justify-end md:col-span-4 md:pb-4 ${
           reversed
             ? "md:col-start-1 md:row-start-1 md:-translate-y-6 lg:-translate-y-10"
-            : "md:col-start-9 lg:col-start-8 md:translate-y-10 lg:translate-y-16"
+            : "md:col-start-9 md:translate-y-10 lg:col-start-8 lg:translate-y-16"
         }`}
       >
-        <p className="text-xs uppercase tracking-[0.3em] text-paper/50">
+        <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
           {String(index + 1).padStart(2, "0")}
         </p>
-        <h3 className="mt-4 font-display text-4xl leading-none md:text-6xl lg:text-7xl">
+        <h3 className="mt-3 font-display text-3xl leading-none sm:mt-4 sm:text-4xl md:text-6xl lg:text-7xl">
           {group.categoria}
         </h3>
-        <p className="mt-6 max-w-xs text-sm leading-relaxed text-paper/60 md:text-base">
+        <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted sm:mt-6 md:text-base">
           {description}
         </p>
         <Link
           href={href}
-          className="mt-8 inline-block w-fit border-b border-accent pb-1 text-xs uppercase tracking-[0.3em] text-paper/60 transition-colors hover:text-accent"
+          className="mt-6 inline-block w-fit border-b border-accent pb-1 text-xs uppercase tracking-[0.25em] text-muted transition-colors hover:text-accent sm:mt-8 sm:tracking-[0.3em]"
         >
           Vedi portfolio →
         </Link>
