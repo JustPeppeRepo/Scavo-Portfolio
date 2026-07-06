@@ -8,7 +8,8 @@
     "postinstall": "prisma generate",
     "start": "next start",
     "lint": "eslint",
-    "forest": "node scripts/forest-agent.ts"
+    "forest": "node scripts/forest-agent.ts",
+    "forest:schema": "node scripts/generate-forest-schema.ts"
   },
   "dependencies": {
     "@forestadmin/agent": "^1.84.1",
@@ -16,6 +17,7 @@
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "bcrypt": "^6.0.0",
+    "express": "^5.2.1",
     "motion": "^12.42.2",
     "next": "16.2.9",
     "next-auth": "^5.0.0-beta.31",
@@ -27,6 +29,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/bcrypt": "^6.0.0",
+    "@types/express": "^5.0.6",
     "@types/node": "^20",
     "@types/pg": "^8.20.0",
     "@types/react": "^19",

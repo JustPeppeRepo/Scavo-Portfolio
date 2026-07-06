@@ -7,6 +7,12 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
     ],
   },
+  serverExternalPackages: [
+    "@forestadmin/agent",
+    "@forestadmin/datasource-sql",
+    "sequelize",
+    "pg",
+  ],
 };
 
 export default nextConfig;

@@ -12,12 +12,9 @@ Portfolio editoriale (ispirazione: bepatrickdavid.com) costruito con Next.js 16 
 # Neon PostgreSQL (dashboard Neon -> Connection string, con ?sslmode=require)
 DATABASE_URL="postgresql://user:password@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require"
 
-# Forest Admin — valori forniti durante l'onboarding "Node.js agent (Advanced setup)"
+# Forest Admin — valori forniti durante l'onboarding "Within your app"
 FOREST_ENV_SECRET=""
 FOREST_AUTH_SECRET=""
-
-# Porta locale dell'agent Forest (facoltativa, default 3310)
-FOREST_AGENT_PORT=3310
 ```
 
 2. Installa le dipendenze e applica lo schema al database:
@@ -26,6 +23,7 @@ FOREST_AGENT_PORT=3310
 npm install
 npx prisma migrate dev --name init_portfolio_photo
 npx prisma db seed   # opzionale: 12 foto demo
+npm run forest:schema   # genera .forestadmin-schema.json + forest-introspection.json
 ```
 
 3. Avvia il sito:
@@ -36,27 +34,47 @@ npm run dev
 
 > Senza `DATABASE_URL` il sito funziona comunque con foto di esempio (vedi `src/lib/photos.ts`).
 
-## Forest Admin
+## Forest Admin (in-app su Next.js + Vercel)
 
-Il pannello admin non vive nel sito: è un **agent Node standalone** (`scripts/forest-agent.ts`) che espone il database a Forest Admin, con autenticazione gestita interamente da Forest.
+L'agent Forest è integrato nel progetto Next.js sulla rotta **`/forest`**. Il pannello admin resta su [app.forestadmin.com](https://app.forestadmin.com); Forest chiama il tuo backend per CRUD sul database.
 
-1. Su [forestadmin.com](https://www.forestadmin.com) crea un progetto → "Node.js agent" → **Advanced setup**.
-2. Copia `FOREST_ENV_SECRET` e `FOREST_AUTH_SECRET` mostrati durante l'onboarding nel `.env`.
-3. Avvia l'agent in locale:
+### Setup dashboard
 
-```bash
-npm run forest
-```
+1. Su [forestadmin.com](https://www.forestadmin.com) crea un progetto → **"Within your app"** + Express.
+2. **Application URL:**
+   - Dev: `http://localhost:3000`
+   - Prod: `https://<tuo-progetto>.vercel.app`
+3. Copia `FOREST_ENV_SECRET` e `FOREST_AUTH_SECRET` nel `.env` locale e su Vercel.
+4. Avvia `npm run dev` → la dashboard smette di ricevere 404 su `/forest`.
+5. Completa l'onboarding → collection `PortfolioPhoto` visibile → CRUD foto.
 
-4. Completa l'onboarding sulla dashboard: la collection `PortfolioPhoto` appare automaticamente (introspezione della tabella creata da Prisma).
+### Variabili Vercel (Production + Preview)
 
-Nota: il pacchetto `@forestadmin/datasource-prisma` non esiste; il connettore ufficiale per Postgres/Prisma è `@forestadmin/datasource-sql`.
+| Variabile | Obbligatoria |
+|-----------|--------------|
+| `DATABASE_URL` | Sì |
+| `FOREST_ENV_SECRET` | Sì |
+| `FOREST_AUTH_SECRET` | Sì |
+
+### File da committare per Vercel
+
+Dopo `npm run forest:schema`, committa:
+
+- `.forestadmin-schema.json`
+- `forest-introspection.json`
+
+Riesegui `npm run forest:schema` dopo ogni modifica a `schema.prisma`.
+
+### Note tecniche
+
+- `@forestadmin/datasource-prisma` **non esiste** su npm. Si usa `@forestadmin/datasource-sql` sullo stesso Postgres Neon di Prisma.
+- Fallback dev standalone: `npm run forest` (porta 3310, script legacy).
 
 ## Struttura
 
-- `prisma/schema.prisma` — modello `PortfolioPhoto` (`foto_web` per la griglia, `foto_hd` per la lightbox)
-- `src/lib/prisma.ts` — singleton PrismaClient con adapter `pg`
-- `src/lib/photos.ts` — data access + fallback demo
-- `src/components/gallery.tsx` — griglia masonry con filtri per categoria e animazioni di ingresso
-- `src/components/lightbox.tsx` — zoom progressivo: mostra subito `foto_web`, dissolve su `foto_hd` appena caricata
-- `scripts/forest-agent.ts` — agent Forest Admin standalone
+- `prisma/schema.prisma` — modello `PortfolioPhoto`
+- `src/app/forest/[[...slug]]/route.ts` — Route Handler catch-all Forest Admin
+- `src/lib/forest/agent.ts` — singleton agent + Express
+- `src/lib/forest/handle-request.ts` — bridge Next.js → Express
+- `src/lib/prisma.ts` — singleton PrismaClient (sito portfolio)
+- `scripts/generate-forest-schema.ts` — genera artefatti Forest per Vercel

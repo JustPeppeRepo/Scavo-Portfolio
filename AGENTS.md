@@ -22,5 +22,6 @@ Portfolio fotografico Next.js 16 per Simona Scavo; dati in `PortfolioPhoto` (Pri
 - Env vars: importare sempre da `src/lib/env.ts`.
 - Prisma: singleton in `src/lib/prisma.ts`.
 - Lightbox: caricare HD solo on-demand, mai in griglia.
-- Forest Admin: `@forestadmin/datasource-sql` (non esiste `datasource-prisma`).
+- Forest Admin: agent in-app su `/forest` (`src/lib/forest/*`), datasource SQL (non esiste `datasource-prisma`).
+- Dopo modifica Prisma schema: `npm run forest:schema` e committa i file generati.
 - Non lasciare `npm run dev` in background se l'utente deve avviarlo dal proprio IDE.

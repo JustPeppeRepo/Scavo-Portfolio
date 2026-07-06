@@ -29,7 +29,7 @@ Stack: Next.js 16 (App Router), React 19, TypeScript strict, Prisma 7 + `@prisma
 | Schema Prisma `PortfolioPhoto` | ✅ Definito |
 | Migration DB | ⏳ Da creare (`npx prisma migrate dev`) |
 | Seed demo (12 foto Unsplash) | ✅ Script pronto (`prisma/seed.ts`) |
-| Forest Admin agent | ✅ Script pronto (`scripts/forest-agent.ts`) |
+| Forest Admin agent | ✅ Integrato in-app su `/forest` (+ script standalone legacy) |
 | `.env` / Neon | ⏳ Da configurare dall'utente |
 | Git repository | ❌ Non inizializzato |
 | Build produzione | ✅ Passa (`npm run build`, include `prisma generate`) |
@@ -44,7 +44,7 @@ Stack: Next.js 16 (App Router), React 19, TypeScript strict, Prisma 7 + `@prisma
 1. **Schema DB** — creato modello `PortfolioPhoto` con `foto_web`, `foto_hd`, `categoria`, `createdAt`.
 2. **Frontend** — hero animato, gallery masonry con filtri, lightbox progressive HD, footer.
 3. **Data layer** — `getPhotos()` con fallback demo se DB assente o non raggiungibile.
-4. **Forest Admin** — agent standalone con `@forestadmin/datasource-sql` (introspezione tabella Prisma).
+4. **Forest Admin** — agent in-app su `/forest` (Express bridge + SQL datasource) + script standalone legacy.
 5. **Pulizia legacy** — rimossi resti del vecchio progetto "cageroom" che rompevano la build.
 
 ---
@@ -80,33 +80,26 @@ La cartella conteneva un progetto precedente (booking/auth). Rimosso perché inc
 
 ## Architettura
 
-```
-┌─────────────────────────────────────────────────────────┐
-│  Browser                                                │
-│  ┌─────────────┐  ┌──────────────┐  ┌───────────────┐  │
-│  │ Hero        │  │ Gallery      │  │ Lightbox      │  │
-│  │ (client)    │  │ (client)     │  │ (client)      │  │
-│  └─────────────┘  └──────────────┘  └───────────────┘  │
-└───────────────────────────┬─────────────────────────────┘
-                            │
-┌───────────────────────────▼─────────────────────────────┐
-│  Next.js App Router                                     │
-│  src/app/page.tsx (Server Component, revalidate: 60)    │
-│       └── getPhotos() → src/lib/photos.ts               │
-│               ├── prisma.portfolioPhoto.findMany()      │
-│               └── fallback demo se DB assente           │
-└───────────────────────────┬─────────────────────────────┘
-                            │
-┌───────────────────────────▼─────────────────────────────┐
-│  Neon PostgreSQL                                        │
-│  tabella PortfolioPhoto                                 │
-└───────────────────────────▲─────────────────────────────┘
-                            │
-┌───────────────────────────┴─────────────────────────────┐
-│  Forest Admin Agent (standalone, porta 3310)            │
-│  scripts/forest-agent.ts                                │
-│  @forestadmin/datasource-sql → introspection tabella    │
-└─────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+  subgraph forestCloud [Forest Admin Cloud]
+    Panel[app.forestadmin.com]
+  end
+
+  subgraph vercel [Next.js / Vercel]
+    Route["src/app/forest/[[...slug]]/route.ts"]
+    Bridge["src/lib/forest/handle-request.ts"]
+    Agent["src/lib/forest/agent.ts + Express"]
+    Route --> Bridge --> Agent
+  end
+
+  subgraph neon [Neon PostgreSQL]
+    Table[PortfolioPhoto]
+  end
+
+  Panel -->|"HTTPS /forest/*"| Route
+  Agent -->|"createSqlDataSource"| Table
+  NextSite["Portfolio pages"] -->|"Prisma Client"| Table
 ```
 
 ### Flusso immagini (web vs HD)
@@ -128,25 +121,30 @@ prisma/
   seed.ts                # 12 foto demo Unsplash
 
 scripts/
-  forest-agent.ts        # agent Forest Admin standalone
+  generate-forest-schema.ts  # genera schema + introspection Forest
+  forest-agent.ts            # fallback standalone (porta 3310)
 
 src/
   app/
-    layout.tsx           # font Playfair + Space Grotesk, metadata
-    page.tsx             # home: Hero + Gallery + Footer, ISR 60s
-    globals.css          # tema dark, marquee, grana
+    forest/[[...slug]]/route.ts  # Route Handler catch-all Forest Admin
+    layout.tsx, page.tsx, ...
   components/
-    hero.tsx             # reveal tipografico, marquee
-    gallery.tsx          # masonry, filtri categoria, click → lightbox
-    lightbox.tsx         # zoom progressivo web → HD
-    footer.tsx           # CTA contact
+    hero.tsx, gallery.tsx, lightbox.tsx, footer.tsx, ...
   lib/
+    forest/
+      agent.ts             # singleton createAgent + mountOnExpress
+      handle-request.ts    # bridge NextRequest → Express
     env.ts               # validazione Zod env vars
     prisma.ts            # singleton PrismaClient + pg adapter
     photos.ts            # getPhotos() + fallback demo
     types.ts             # tipo Photo condiviso
   generated/prisma/      # client generato (non editare)
   instrumentation.ts     # importa env.ts all'avvio server
+
+# Root (committare per Vercel)
+.forestadmin-schema.json
+forest-introspection.json
+typings.ts               # opzionale, autocompletamento Forest
 ```
 
 ---
@@ -160,7 +158,7 @@ Vedi anche `.cursorrules`. In sintesi:
 - **Prisma client** solo da `src/lib/prisma.ts`.
 - **Zod** solo ai boundary (form input, env); non validare dati già tipizzati Prisma.
 - **Server Actions**: errori nello state, `redirect()` fuori da try/catch.
-- **Forest Admin**: agent separato dal sito, nessun admin panel custom.
+- **Forest Admin**: agent su `/forest`, nessun admin panel custom sul sito.
 
 ---
 
@@ -188,7 +186,8 @@ FOREST_AGENT_PORT=3310
 npm run dev          # sito Next.js (porta 3000)
 npm run build        # prisma generate + next build (richiesto su Vercel)
 npm run lint         # ESLint
-npm run forest       # agent Forest Admin (porta 3310)
+npm run forest:schema # genera .forestadmin-schema.json + forest-introspection.json
+npm run forest        # agent standalone legacy (porta 3310)
 
 npx prisma generate  # rigenera client dopo modifica schema (già in build/postinstall)
 npx prisma migrate dev --name <nome>   # prima migration
@@ -201,10 +200,11 @@ npx prisma db seed   # popola 12 foto demo
 
 ## Forest Admin — note importanti
 
-- Il pacchetto `@forestadmin/datasource-prisma` **non esiste** su npm.
-- Connettore corretto: `@forestadmin/datasource-sql` — introspetta Postgres e mappa la tabella `PortfolioPhoto` creata da Prisma.
-- L'agent **non gira dentro Next.js**: è uno script Node separato che Forest Admin contatta in dev/prod.
-- Autenticazione admin gestita interamente da Forest (nessun login custom sul sito portfolio).
+- Connettore: `@forestadmin/datasource-sql` — introspetta Postgres Neon (stesso DB di Prisma).
+- Agent **in-app** su `/forest` via Route Handler Next.js + bridge Express.
+- In produzione Vercel: committare `.forestadmin-schema.json` e `forest-introspection.json` (generati con `npm run forest:schema`).
+- Autenticazione admin gestita da Forest (nessun login custom sul sito portfolio).
+- `@forestadmin/datasource-prisma` **non esiste** su npm.
 
 Setup: vedi `README.md` sezione Forest Admin.
 
@@ -229,7 +229,7 @@ Setup: vedi `README.md` sezione Forest Admin.
 1. Creare database Neon e file `.env` con `DATABASE_URL`.
 2. Eseguire `npx prisma migrate dev --name init_portfolio_photo`.
 3. Opzionale: `npx prisma db seed`.
-4. Configurare Forest Admin e avviare `npm run forest`.
+4. Configurare Forest Admin (in-app su `/forest`) e committare artefatti schema.
 5. Sostituire URL demo con CDN/storage reale delle foto di Simona.
 6. Rimuovere dipendenze legacy (`next-auth`, `bcrypt`) se confermato non servono.
 7. Inizializzare git e fare primo commit.
