@@ -2,6 +2,8 @@
 
 Portfolio editoriale (ispirazione: bepatrickdavid.com) costruito con Next.js 16 (App Router), Prisma 7 + Neon PostgreSQL, Motion (Framer Motion) e Tailwind CSS 4. Admin dei dati tramite Forest Admin.
 
+> Per architettura, decisioni e stato del lavoro: **[docs/PROJECT.md](./docs/PROJECT.md)**
+
 ## Setup
 
 1. Crea un file `.env` nella root:

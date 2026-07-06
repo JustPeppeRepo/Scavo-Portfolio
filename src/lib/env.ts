@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // DATABASE_URL è opzionale: senza DB il sito usa le foto di esempio
-// (vedi src/lib/fallback-photos.ts) così la pagina funziona anche prima
+// (vedi src/lib/photos.ts) così la pagina funziona anche prima
 // di configurare Neon.
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1).optional(),
