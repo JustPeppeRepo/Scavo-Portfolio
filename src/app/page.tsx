@@ -1,18 +1,19 @@
-import { getPhotos } from "@/lib/photos";
-
-// ISR: le modifiche fatte da Forest Admin compaiono entro 60s senza redeploy
-export const revalidate = 60;
-import { Hero } from "@/components/hero";
-import { Gallery } from "@/components/gallery";
+import { getCategoryGroups } from "@/lib/photos";
+import { HomeHero } from "@/components/hero";
+import { AboutSection } from "@/components/about-section";
+import { CategoryShowcase } from "@/components/category-showcase";
 import { Footer } from "@/components/footer";
 
+export const revalidate = 60;
+
 export default async function Home() {
-  const photos = await getPhotos();
+  const groups = await getCategoryGroups();
 
   return (
     <main>
-      <Hero />
-      <Gallery photos={photos} />
+      <HomeHero />
+      <AboutSection />
+      <CategoryShowcase groups={groups} />
       <Footer />
     </main>
   );

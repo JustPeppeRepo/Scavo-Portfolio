@@ -8,8 +8,14 @@ import { Lightbox } from "@/components/lightbox";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-export function Gallery({ photos }: { photos: Photo[] }) {
-  const [filter, setFilter] = useState<string | null>(null);
+export function Gallery({
+  photos,
+  initialFilter = null,
+}: {
+  photos: Photo[];
+  initialFilter?: string | null;
+}) {
+  const [filter, setFilter] = useState<string | null>(initialFilter);
   const [selected, setSelected] = useState<Photo | null>(null);
 
   const categories = useMemo(

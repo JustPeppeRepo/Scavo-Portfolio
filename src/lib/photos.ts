@@ -29,6 +29,26 @@ const FALLBACK_PHOTOS: Photo[] = [
   demo(12, "photo-1517841905240-472988babdf9", "Ritratti"),
 ];
 
+export type CategoryGroup = {
+  categoria: string;
+  photos: Photo[];
+};
+
+export function groupPhotosByCategory(photos: Photo[]): CategoryGroup[] {
+  const map = new Map<string, Photo[]>();
+
+  for (const photo of photos) {
+    const list = map.get(photo.categoria) ?? [];
+    list.push(photo);
+    map.set(photo.categoria, list);
+  }
+
+  return [...map.entries()].map(([categoria, groupPhotos]) => ({
+    categoria,
+    photos: groupPhotos,
+  }));
+}
+
 export async function getPhotos(): Promise<Photo[]> {
   if (!prisma) return FALLBACK_PHOTOS;
 
@@ -42,4 +62,9 @@ export async function getPhotos(): Promise<Photo[]> {
     // DB non raggiungibile: la home resta comunque visitabile
     return FALLBACK_PHOTOS;
   }
+}
+
+export async function getCategoryGroups(): Promise<CategoryGroup[]> {
+  const photos = await getPhotos();
+  return groupPhotosByCategory(photos);
 }
