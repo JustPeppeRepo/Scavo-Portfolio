@@ -82,15 +82,16 @@ body::after {
     scroll-behavior: auto;
   }
 
-  .animate-marquee {
-    animation: none;
-  }
-
-  *,
-  *::before,
-  *::after {
+  /* Marquee is decorative ambient motion — keep it running */
+  *:not(.animate-marquee),
+  *:not(.animate-marquee)::before,
+  *:not(.animate-marquee)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .animate-marquee {
+    animation: marquee 30s linear infinite !important;
   }
 }

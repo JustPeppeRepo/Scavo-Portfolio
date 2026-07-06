@@ -1,3 +1,4 @@
+import Script from "next/script";
 import { siteConfig } from "@/lib/site";
 
 export function JsonLd() {
@@ -13,8 +14,10 @@ export function JsonLd() {
   };
 
   return (
-    <script
+    <Script
+      id="json-ld-person"
       type="application/ld+json"
+      strategy="beforeInteractive"
       dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
     />
   );

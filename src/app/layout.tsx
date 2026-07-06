@@ -1,4 +1,5 @@
 import type { Viewport } from "next";
+import Script from "next/script";
 import { Playfair_Display, Space_Grotesk } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { JsonLd } from "@/components/json-ld";
@@ -37,13 +38,14 @@ export default function RootLayout({
     <html
       lang="it"
       className={`${playfair.variable} ${grotesk.variable}`}
+      data-theme="light"
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <JsonLd />
-      </head>
       <body>
+        <Script id="theme-init" strategy="beforeInteractive">
+          {themeScript}
+        </Script>
+        <JsonLd />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
