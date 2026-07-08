@@ -1,4 +1,5 @@
 const BLOB_HOST_SUFFIX = ".public.blob.vercel-storage.com";
+const MAX_FETCH_BYTES = 50 * 1024 * 1024;
 
 /** Accetta solo URL HTTPS dello store Vercel Blob configurato. */
 export function isAllowedBlobUrl(url: string): boolean {
@@ -14,10 +15,13 @@ export function isAllowedBlobUrl(url: string): boolean {
 }
 
 /** Estrae pathname sicuro per nuovi upload HD. */
-export function buildHdUploadPathname(filename: string): string {
+export function buildHdUploadPathname(
+  filename: string,
+  uploadId?: string
+): string {
   const ext = filename.split(".").pop()?.toLowerCase() ?? "jpg";
   const safeExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "jpg";
-  const id = crypto.randomUUID();
+  const id = uploadId ?? crypto.randomUUID();
   return `photos/uploads/${id}/hd.${safeExt}`;
 }
 
@@ -26,12 +30,29 @@ export function buildWebPathname(uploadId: string): string {
 }
 
 /** Estrae l'ID upload dal pathname `photos/uploads/{id}/hd.*`. */
+export function extractUploadIdFromPathname(pathname: string): string | null {
+  const match = pathname.match(/\/photos\/uploads\/([^/]+)\/hd\./);
+  return match?.[1] ?? null;
+}
+
+/** Estrae l'ID upload dall'URL blob. */
 export function extractUploadIdFromHdUrl(url: string): string | null {
   try {
-    const pathname = new URL(url).pathname;
-    const match = pathname.match(/\/photos\/uploads\/([^/]+)\/hd\./);
-    return match?.[1] ?? null;
+    return extractUploadIdFromPathname(new URL(url).pathname);
   } catch {
     return null;
   }
+}
+
+/** Scarica un blob con limite dimensione. */
+export async function fetchBlobWithLimit(url: string): Promise<Buffer | null> {
+  const response = await fetch(url, { cache: "no-store" });
+  if (!response.ok) return null;
+
+  const length = Number(response.headers.get("content-length") ?? 0);
+  if (length > MAX_FETCH_BYTES) return null;
+
+  const buffer = Buffer.from(await response.arrayBuffer());
+  if (buffer.byteLength > MAX_FETCH_BYTES) return null;
+  return buffer;
 }

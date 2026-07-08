@@ -5,6 +5,13 @@ export const runtime = "nodejs";
 
 const LOGIN = "/admin/login";
 
+function safeAdminPath(next: string | null): string {
+  if (!next || !next.startsWith("/admin") || next.includes("..")) {
+    return "/admin";
+  }
+  return next;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -17,7 +24,7 @@ export async function middleware(request: NextRequest) {
 
   if (!getSessionCookie(request)) {
     const loginUrl = new URL(LOGIN, request.url);
-    loginUrl.searchParams.set("next", pathname);
+    loginUrl.searchParams.set("next", safeAdminPath(pathname));
     return NextResponse.redirect(loginUrl);
   }
 
@@ -25,5 +32,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/api/admin/:path*"],
 };

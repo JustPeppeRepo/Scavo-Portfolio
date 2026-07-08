@@ -16,7 +16,7 @@ export default async function Home() {
   const groups = await getCategoryGroups();
 
   return (
-    <main>
+    <main id="main-content">
       <HomeHero />
       <AboutSection />
       <CategoryShowcase groups={groups} />

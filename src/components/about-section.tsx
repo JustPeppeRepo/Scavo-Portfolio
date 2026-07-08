@@ -42,7 +42,7 @@ function PortraitFrame() {
       <div className="relative overflow-hidden border border-accent/60 bg-surface">
         <div className="relative aspect-[3/4] w-full">
           <Image
-            src="/images/about-portrait-placeholder.jpg"
+            src="/images/about-portrait.png"
             alt="Simona Scavo — ritratto"
             fill
             sizes="(max-width: 768px) 280px, 360px"

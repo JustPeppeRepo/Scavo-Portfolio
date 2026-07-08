@@ -7,20 +7,29 @@ import { getAdminSession } from "@/lib/admin/session";
 import {
   buildWebPathname,
   extractUploadIdFromHdUrl,
+  fetchBlobWithLimit,
   isAllowedBlobUrl,
 } from "@/lib/blob/photos";
 import { requireAdminEnv } from "@/lib/env";
 import { processPhotoVariants } from "@/lib/images/process-photo";
 import { requirePrisma } from "@/lib/prisma";
+import { createUploadToken, verifyUploadToken } from "@/lib/upload-token";
 
 export type PhotoActionState = {
   error?: string;
   success?: string;
+  uploadToken?: string;
 };
 
 const registerSchema = z.object({
   hdUrl: z.string().url(),
   categoria: z.string().trim().min(1).max(80),
+  uploadId: z.string().uuid(),
+  uploadToken: z.string().min(1),
+});
+
+const issueTokenSchema = z.object({
+  uploadId: z.string().uuid(),
 });
 
 const idsSchema = z.object({
@@ -39,6 +48,23 @@ async function guardAdmin(): Promise<PhotoActionState | null> {
   return null;
 }
 
+export async function issueUploadToken(
+  uploadId: string
+): Promise<PhotoActionState> {
+  const denied = await guardAdmin();
+  if (denied) return denied;
+
+  const session = await getAdminSession();
+  if (!session) return { error: "Sessione non valida." };
+
+  const parsed = issueTokenSchema.safeParse({ uploadId });
+  if (!parsed.success) return { error: "ID upload non valido." };
+
+  return {
+    uploadToken: createUploadToken(parsed.data.uploadId, session.user.id),
+  };
+}
+
 export async function registerPhoto(
   _prev: PhotoActionState,
   formData: FormData
@@ -46,22 +72,31 @@ export async function registerPhoto(
   const denied = await guardAdmin();
   if (denied) return denied;
 
+  const session = await getAdminSession();
+  if (!session) return { error: "Sessione non valida." };
+
   const parsed = registerSchema.safeParse({
     hdUrl: formData.get("hdUrl"),
     categoria: formData.get("categoria"),
+    uploadId: formData.get("uploadId"),
+    uploadToken: formData.get("uploadToken"),
   });
   if (!parsed.success) {
     return { error: "Dati non validi." };
   }
 
-  const { hdUrl, categoria } = parsed.data;
+  const { hdUrl, categoria, uploadId, uploadToken } = parsed.data;
+
+  if (!verifyUploadToken(uploadToken, uploadId, session.user.id)) {
+    return { error: "Token upload non valido o scaduto." };
+  }
 
   if (!isAllowedBlobUrl(hdUrl)) {
     return { error: "URL immagine non consentito." };
   }
 
-  const uploadId = extractUploadIdFromHdUrl(hdUrl);
-  if (!uploadId) {
+  const urlUploadId = extractUploadIdFromHdUrl(hdUrl);
+  if (!urlUploadId || urlUploadId !== uploadId) {
     return { error: "Percorso upload non valido." };
   }
 
@@ -73,17 +108,11 @@ export async function registerPhoto(
   }
 
   try {
-    const response = await fetch(hdUrl, { cache: "no-store" });
-    if (!response.ok) {
+    const inputBuffer = await fetchBlobWithLimit(hdUrl);
+    if (!inputBuffer) {
       return { error: "Impossibile leggere l'immagine HD." };
     }
 
-    const contentType = response.headers.get("content-type") ?? "";
-    if (!contentType.startsWith("image/")) {
-      return { error: "Il file caricato non è un'immagine." };
-    }
-
-    const inputBuffer = Buffer.from(await response.arrayBuffer());
     const variants = await processPhotoVariants(inputBuffer);
 
     const webPath = buildWebPathname(uploadId);

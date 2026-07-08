@@ -4,10 +4,17 @@ import { Suspense, FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
+function safeAdminPath(next: string | null): string {
+  if (!next || !next.startsWith("/admin") || next.includes("..")) {
+    return "/admin";
+  }
+  return next;
+}
+
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") ?? "/admin";
+  const next = safeAdminPath(searchParams.get("next"));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,7 +37,7 @@ function LoginForm() {
       return;
     }
 
-    router.replace(next.startsWith("/admin") ? next : "/admin");
+    router.replace(next);
     router.refresh();
   }
 

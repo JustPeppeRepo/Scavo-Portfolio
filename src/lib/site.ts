@@ -7,6 +7,11 @@ export const siteConfig = {
     "Portfolio fotografico di Simona Scavo: moda, ritratti ed editoriale tra Milano e Catania.",
   locale: "it_IT",
   email: "hello@simonascavo.com",
+  social: {
+    instagram: "https://www.instagram.com/simonascavo/",
+    facebook: "https://www.facebook.com/simonascavo",
+    whatsapp: "https://wa.me/393331234567",
+  },
   keywords: [
     "fotografa",
     "portfolio fotografico",

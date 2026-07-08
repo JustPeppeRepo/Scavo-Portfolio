@@ -14,7 +14,19 @@ export function Lightbox({
   photo: Photo;
   onClose: () => void;
 }) {
+  return <LightboxContent key={photo.id} photo={photo} onClose={onClose} />;
+}
+
+function LightboxContent({
+  photo,
+  onClose,
+}: {
+  photo: Photo;
+  onClose: () => void;
+}) {
+  const [webReady, setWebReady] = useState(false);
   const [hdReady, setHdReady] = useState(false);
+  const loadHd = webReady;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -52,19 +64,21 @@ export function Lightbox({
           fill
           sizes="100vw"
           className="object-contain"
-          priority
+          onLoad={() => setWebReady(true)}
         />
-        <Image
-          src={photo.foto_hd}
-          alt=""
-          fill
-          sizes="100vw"
-          quality={95}
-          onLoad={() => setHdReady(true)}
-          className={`object-contain transition-opacity duration-700 ${
-            hdReady ? "opacity-100" : "opacity-0"
-          }`}
-        />
+        {loadHd ? (
+          <Image
+            src={photo.foto_hd}
+            alt=""
+            fill
+            sizes="100vw"
+            quality={95}
+            onLoad={() => setHdReady(true)}
+            className={`object-contain transition-opacity duration-700 ${
+              hdReady ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        ) : null}
 
         <div className="pointer-events-none absolute inset-x-0 -bottom-1 flex translate-y-full items-center justify-between pt-4 text-xs uppercase tracking-[0.25em] text-white/60 sm:tracking-[0.3em]">
           <span>{photo.categoria}</span>

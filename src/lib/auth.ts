@@ -7,9 +7,11 @@ let authInstance: ReturnType<typeof betterAuth> | undefined;
 
 export function getAuth(): ReturnType<typeof betterAuth> {
   if (!authInstance) {
+    const baseURL = getBetterAuthUrl();
     authInstance = betterAuth({
       secret: getBetterAuthSecret(),
-      baseURL: getBetterAuthUrl(),
+      baseURL,
+      trustedOrigins: [baseURL],
       database: prismaAdapter(requirePrisma(), {
         provider: "postgresql",
       }),
@@ -18,8 +20,8 @@ export function getAuth(): ReturnType<typeof betterAuth> {
         disableSignUp: true,
       },
       session: {
-        expiresIn: 60 * 60 * 24 * 7,
-        updateAge: 60 * 60 * 24,
+        expiresIn: 60 * 60 * 48,
+        updateAge: 60 * 60 * 12,
         cookieCache: {
           enabled: true,
           maxAge: 60 * 5,

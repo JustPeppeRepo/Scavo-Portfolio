@@ -1,4 +1,3 @@
-import Script from "next/script";
 import { siteConfig } from "@/lib/site";
 
 export function JsonLd() {
@@ -8,16 +7,16 @@ export function JsonLd() {
     name: siteConfig.name,
     url: siteConfig.url,
     email: siteConfig.email,
+    image: `${siteConfig.url}/opengraph-image`,
     jobTitle: "Fotografa",
     description: siteConfig.description,
+    sameAs: Object.values(siteConfig.social),
     knowsAbout: ["Fotografia di moda", "Ritratti", "Fotografia editoriale"],
   };
 
   return (
-    <Script
-      id="json-ld-person"
+    <script
       type="application/ld+json"
-      strategy="beforeInteractive"
       dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
     />
   );

@@ -1,21 +1,40 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
-import { buildHdUploadPathname } from "@/lib/blob/photos";
+import { getBetterAuthUrl } from "@/lib/env";
+import {
+  buildHdUploadPathname,
+} from "@/lib/blob/photos";
 
 export const runtime = "nodejs";
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
+function isAllowedOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  try {
+    const allowed = new URL(getBetterAuthUrl()).origin;
+    return origin === allowed;
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(request: Request): Promise<NextResponse> {
+  if (!isAllowedOrigin(request)) {
+    return NextResponse.json({ error: "Origine non consentita" }, { status: 403 });
+  }
+
   const session = await getAuth().api.getSession({
     headers: request.headers,
   });
 
-  if (!session?.user) {
+  if (!session?.user?.id) {
     return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
   }
 
+  const userId = session.user.id;
   const body = (await request.json()) as HandleUploadBody;
 
   try {
@@ -27,15 +46,23 @@ export async function POST(request: Request): Promise<NextResponse> {
           throw new Error("Payload mancante");
         }
 
-        let payload: { filename?: string };
+        let payload: { filename?: string; uploadId?: string };
         try {
-          payload = JSON.parse(clientPayload) as { filename?: string };
+          payload = JSON.parse(clientPayload) as {
+            filename?: string;
+            uploadId?: string;
+          };
         } catch {
           throw new Error("Payload non valido");
         }
 
         const filename = payload.filename ?? "photo.jpg";
-        const pathname = buildHdUploadPathname(filename);
+        const uploadId = payload.uploadId;
+        if (!uploadId) {
+          throw new Error("ID upload mancante");
+        }
+
+        const pathname = buildHdUploadPathname(filename, uploadId);
 
         return {
           pathname,
@@ -45,22 +72,17 @@ export async function POST(request: Request): Promise<NextResponse> {
             "image/webp",
           ],
           maximumSizeInBytes: MAX_FILE_BYTES,
-          tokenPayload: JSON.stringify({
-            userId: session.user.id,
-          }),
+          tokenPayload: JSON.stringify({ userId, uploadId }),
           addRandomSuffix: false,
         };
       },
       onUploadCompleted: async () => {
-        // La persistenza avviene in registerPhoto dopo l'upload client.
+        // Persistenza in registerPhoto dopo upload client.
       },
     });
 
     return NextResponse.json(jsonResponse);
-  } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Upload fallito" },
-      { status: 400 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Upload fallito" }, { status: 400 });
   }
 }

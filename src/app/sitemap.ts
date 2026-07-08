@@ -1,10 +1,23 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site";
+import { prisma } from "@/lib/prisma";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  let categories: string[] = [];
+  let lastPhotoUpdate: Date | undefined;
 
-  return [
+  if (prisma) {
+    const photos = await prisma.portfolioPhoto.findMany({
+      select: { categoria: true, createdAt: true },
+      orderBy: { createdAt: "desc" },
+    });
+    categories = [...new Set(photos.map((p) => p.categoria))];
+    lastPhotoUpdate = photos[0]?.createdAt;
+  }
+
+  const lastModified = lastPhotoUpdate ?? new Date();
+
+  const entries: MetadataRoute.Sitemap = [
     {
       url: siteConfig.url,
       lastModified,
@@ -17,6 +30,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    ...categories.map((categoria) => ({
+      url: `${siteConfig.url}/portfolio?categoria=${encodeURIComponent(categoria)}`,
+      lastModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
     {
       url: `${siteConfig.url}/contact`,
       lastModified,
@@ -24,4 +43,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
   ];
+
+  return entries;
 }

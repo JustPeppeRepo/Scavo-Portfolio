@@ -50,7 +50,7 @@ export function AdminPhotoTable({ photos }: { photos: Photo[] }) {
   const selectedIds = [...selected];
 
   return (
-    <section className="rounded-2xl border border-border bg-surface p-6">
+    <section className="rounded-2xl border border-border bg-surface p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-serif text-xl">Galleria ({photos.length})</h2>
         {selected.size > 0 ? (
@@ -59,14 +59,14 @@ export function AdminPhotoTable({ photos }: { photos: Photo[] }) {
       </div>
 
       {selected.size > 0 ? (
-        <div className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-border bg-background p-4">
-          <label className="block space-y-1 text-sm">
+        <div className="mb-4 flex flex-col gap-3 rounded-xl border border-border bg-background p-4 sm:flex-row sm:flex-wrap sm:items-end">
+          <label className="block w-full space-y-1 text-sm sm:w-auto">
             <span>Nuova categoria (bulk)</span>
             <input
               list="admin-categories"
               value={bulkCategoria}
               onChange={(e) => setBulkCategoria(e.target.value)}
-              className="min-w-[12rem] rounded-lg border border-border bg-surface px-3 py-2"
+              className="w-full min-w-[12rem] rounded-lg border border-border bg-surface px-3 py-2"
             />
             <datalist id="admin-categories">
               {categories.map((c) => (
@@ -75,13 +75,13 @@ export function AdminPhotoTable({ photos }: { photos: Photo[] }) {
             </datalist>
           </label>
 
-          <form action={updateAction}>
+          <form action={updateAction} className="w-full sm:w-auto">
             <input type="hidden" name="ids" value={selectedIds.join(",")} />
             <input type="hidden" name="categoria" value={bulkCategoria} />
             <button
               type="submit"
               disabled={updatePending || !bulkCategoria.trim()}
-              className="rounded-lg border border-border px-4 py-2 text-sm disabled:opacity-50"
+              className="w-full rounded-lg border border-border px-4 py-2 text-sm disabled:opacity-50 sm:w-auto"
             >
               Applica categoria
             </button>
@@ -89,6 +89,7 @@ export function AdminPhotoTable({ photos }: { photos: Photo[] }) {
 
           <form
             action={deleteAction}
+            className="w-full sm:w-auto"
             onSubmit={(e) => {
               if (
                 !confirm(
@@ -103,7 +104,7 @@ export function AdminPhotoTable({ photos }: { photos: Photo[] }) {
             <button
               type="submit"
               disabled={deletePending}
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="w-full rounded-lg bg-red-600 px-4 py-2 text-sm text-white disabled:opacity-50 sm:w-auto"
             >
               Elimina selezionate
             </button>
@@ -122,8 +123,37 @@ export function AdminPhotoTable({ photos }: { photos: Photo[] }) {
         </p>
       ) : null}
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-sm">
+      <div className="space-y-3 md:hidden">
+        {photos.map((photo) => (
+          <label
+            key={photo.id}
+            className="flex items-center gap-3 rounded-lg border border-border bg-background p-3"
+          >
+            <input
+              type="checkbox"
+              checked={selected.has(photo.id)}
+              onChange={() => toggleOne(photo.id)}
+              aria-label={`Seleziona foto ${photo.id}`}
+            />
+            <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-md">
+              <Image
+                src={photo.foto_web}
+                alt={photo.categoria}
+                fill
+                sizes="80px"
+                className="object-cover"
+              />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate font-medium">{photo.categoria}</p>
+              <p className="text-xs text-muted">#{photo.id}</p>
+            </div>
+          </label>
+        ))}
+      </div>
+
+      <div className="hidden overflow-x-auto md:block">
+        <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-border text-muted">
               <th className="px-2 py-2">

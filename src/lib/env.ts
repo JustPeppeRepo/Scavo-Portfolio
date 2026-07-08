@@ -37,11 +37,14 @@ export const isProduction = env.NODE_ENV === "production";
 const DEV_AUTH_SECRET =
   "dev-only-better-auth-secret-32chars-minimum-length";
 
+function isBuildPhase(): boolean {
+  return process.env.NEXT_PHASE === "phase-production-build";
+}
+
 /** Secret per Better Auth; in produzione runtime deve essere impostato in env. */
 export function getBetterAuthSecret(): string {
   if (env.BETTER_AUTH_SECRET) return env.BETTER_AUTH_SECRET;
-  const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
-  if (isProduction && !isBuildPhase) {
+  if (isProduction && !isBuildPhase()) {
     throw new Error("BETTER_AUTH_SECRET è obbligatorio in produzione");
   }
   return DEV_AUTH_SECRET;
@@ -49,11 +52,11 @@ export function getBetterAuthSecret(): string {
 
 /** URL base dell'app per Better Auth. */
 export function getBetterAuthUrl(): string {
-  return (
-    env.BETTER_AUTH_URL ??
-    env.NEXT_PUBLIC_SITE_URL ??
-    "http://localhost:3000"
-  );
+  if (env.BETTER_AUTH_URL) return env.BETTER_AUTH_URL;
+  if (isProduction && !isBuildPhase()) {
+    throw new Error("BETTER_AUTH_URL è obbligatorio in produzione");
+  }
+  return env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 }
 
 export type AdminEnv = {
@@ -70,4 +73,13 @@ export function requireAdminEnv(): AdminEnv {
     );
   }
   return { DATABASE_URL, BLOB_READ_WRITE_TOKEN };
+}
+
+/** Validazione env obbligatorie all'avvio runtime in produzione. */
+export function validateRuntimeEnv(): void {
+  if (!isProduction || isBuildPhase()) return;
+
+  getBetterAuthSecret();
+  getBetterAuthUrl();
+  requireAdminEnv();
 }

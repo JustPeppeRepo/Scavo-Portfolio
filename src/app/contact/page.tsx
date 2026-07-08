@@ -10,9 +10,11 @@ export const metadata = createPageMetadata({
   path: "/contact",
 });
 
+export const revalidate = 60;
+
 export default function ContactPage() {
   return (
-    <main>
+    <main id="main-content">
       <ContactHero />
       <ContactSection />
       <Footer />

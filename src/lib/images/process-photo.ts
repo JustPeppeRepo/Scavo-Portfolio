@@ -12,27 +12,30 @@ export type ProcessedVariants = {
   hdContentType: "image/jpeg";
 };
 
-/** Genera variante web ottimizzata e normalizza l'HD da un buffer sorgente. */
+/** Genera variante web e HD con una sola decodifica sorgente. */
 export async function processPhotoVariants(
   input: Buffer
 ): Promise<ProcessedVariants> {
-  const web = await sharp(input)
-    .rotate()
-    .resize(WEB_MAX_SIDE, WEB_MAX_SIDE, {
-      fit: "inside",
-      withoutEnlargement: true,
-    })
-    .webp({ quality: WEB_QUALITY })
-    .toBuffer();
+  const base = sharp(input).rotate();
 
-  const hd = await sharp(input)
-    .rotate()
-    .resize(HD_MAX_SIDE, HD_MAX_SIDE, {
-      fit: "inside",
-      withoutEnlargement: true,
-    })
-    .jpeg({ quality: HD_QUALITY, mozjpeg: true })
-    .toBuffer();
+  const [web, hd] = await Promise.all([
+    base
+      .clone()
+      .resize(WEB_MAX_SIDE, WEB_MAX_SIDE, {
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .webp({ quality: WEB_QUALITY })
+      .toBuffer(),
+    base
+      .clone()
+      .resize(HD_MAX_SIDE, HD_MAX_SIDE, {
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .jpeg({ quality: HD_QUALITY, mozjpeg: true })
+      .toBuffer(),
+  ]);
 
   return {
     web,

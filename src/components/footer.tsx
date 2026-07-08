@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { siteConfig } from "@/lib/site";
 
 export function Footer() {
   return (
@@ -15,7 +16,7 @@ export function Footer() {
           Hai un progetto in mente?
         </p>
         <a
-          href="mailto:hello@simonascavo.com"
+          href={`mailto:${siteConfig.email}`}
           className="mt-4 block font-display text-[clamp(2rem,10vw,5.5rem)] italic leading-none transition-colors hover:text-accent"
         >
           Let&apos;s connect
@@ -26,11 +27,21 @@ export function Footer() {
         <span>© {new Date().getFullYear()} Simona Scavo</span>
         <span>Fashion · Portrait · Editorial</span>
         <div className="flex gap-5">
-          <a href="#" className="transition-colors hover:text-accent">
+          <a
+            href={siteConfig.social.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-accent"
+          >
             Instagram
           </a>
-          <a href="#" className="transition-colors hover:text-accent">
-            Behance
+          <a
+            href={siteConfig.social.facebook}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-accent"
+          >
+            Facebook
           </a>
         </div>
       </div>

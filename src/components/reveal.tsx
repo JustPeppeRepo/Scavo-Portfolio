@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -13,6 +13,12 @@ export function Reveal({
   delay?: number;
   className?: string;
 }) {
+  const reduceMotion = useReducedMotion();
+
+  if (reduceMotion) {
+    return <span className={`block ${className ?? ""}`}>{children}</span>;
+  }
+
   return (
     <span className={`block overflow-hidden ${className ?? ""}`}>
       <motion.span

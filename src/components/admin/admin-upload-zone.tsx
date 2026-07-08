@@ -2,7 +2,7 @@
 
 import { upload } from "@vercel/blob/client";
 import { useCallback, useState } from "react";
-import { registerPhoto } from "@/actions/admin/photos";
+import { issueUploadToken, registerPhoto } from "@/actions/admin/photos";
 
 type UploadItem = {
   id: string;
@@ -47,10 +47,23 @@ export function AdminUploadZone({
     updateItem(item.id, { status: "uploading", message: "Caricamento HD..." });
 
     try {
+      const uploadId = crypto.randomUUID();
+      const tokenResult = await issueUploadToken(uploadId);
+      if (tokenResult.error || !tokenResult.uploadToken) {
+        updateItem(item.id, {
+          status: "error",
+          message: tokenResult.error ?? "Token upload non disponibile",
+        });
+        return;
+      }
+
       const blob = await upload(item.file.name, item.file, {
         access: "public",
         handleUploadUrl: "/api/admin/upload",
-        clientPayload: JSON.stringify({ filename: item.file.name }),
+        clientPayload: JSON.stringify({
+          filename: item.file.name,
+          uploadId,
+        }),
       });
 
       updateItem(item.id, { status: "processing", message: "Ottimizzazione..." });
@@ -58,6 +71,8 @@ export function AdminUploadZone({
       const formData = new FormData();
       formData.set("hdUrl", blob.url);
       formData.set("categoria", categoria);
+      formData.set("uploadId", uploadId);
+      formData.set("uploadToken", tokenResult.uploadToken);
 
       const result = await registerPhoto({}, formData);
       if (result.error) {

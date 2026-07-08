@@ -4,8 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
-  useState,
+  useSyncExternalStore,
 } from "react";
 
 export type Theme = "light" | "dark";
@@ -17,8 +16,10 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function readStoredTheme(): Theme {
+function readTheme(): Theme {
   if (typeof window === "undefined") return "light";
+  const dom = document.documentElement.getAttribute("data-theme");
+  if (dom === "dark" || dom === "light") return dom;
   return localStorage.getItem("theme") === "dark" ? "dark" : "light";
 }
 
@@ -27,24 +28,25 @@ function applyTheme(theme: Theme) {
   localStorage.setItem("theme", theme);
 }
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("light");
+function subscribe(onStoreChange: () => void) {
+  const observer = new MutationObserver(onStoreChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+  window.addEventListener("storage", onStoreChange);
+  return () => {
+    observer.disconnect();
+    window.removeEventListener("storage", onStoreChange);
+  };
+}
 
-  useEffect(() => {
-    const dom = document.documentElement.getAttribute("data-theme");
-    if (dom === "dark" || dom === "light") {
-      setTheme(dom);
-      return;
-    }
-    setTheme(readStoredTheme());
-  }, []);
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const theme = useSyncExternalStore(subscribe, readTheme, () => "light" as Theme);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next = prev === "light" ? "dark" : "light";
-      applyTheme(next);
-      return next;
-    });
+    const next: Theme = readTheme() === "light" ? "dark" : "light";
+    applyTheme(next);
   }, []);
 
   return (

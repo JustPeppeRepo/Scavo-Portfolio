@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/lib/site";
 
+const defaultOgImage = {
+  url: `${siteConfig.url}/opengraph-image`,
+  width: 1200,
+  height: 630,
+  alt: `${siteConfig.name} — Portfolio fotografico`,
+};
+
 export function createPageMetadata({
   title,
   description,
@@ -31,11 +38,13 @@ export function createPageMetadata({
       siteName: siteConfig.name,
       title: pageTitle,
       description: pageDescription,
+      images: [defaultOgImage],
     },
     twitter: {
       card: "summary_large_image",
       title: pageTitle,
       description: pageDescription,
+      images: [defaultOgImage.url],
     },
     robots: noIndex
       ? { index: false, follow: false }

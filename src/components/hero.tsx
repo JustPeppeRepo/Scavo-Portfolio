@@ -79,17 +79,12 @@ export function PortfolioHero() {
 
 export function ContactHero() {
   return (
-    <header
-      className={`relative flex min-h-[50vh] flex-col justify-between sm:min-h-[60vh] ${sectionPadding}`}
-    >
+    <header className={`relative ${sectionPadding}`}>
       <SiteNav animate={false} />
 
       <div className="mt-12 sm:mt-16">
         <h1 className="font-display text-[clamp(2.75rem,15vw,9rem)] leading-[0.9] tracking-tight">
-          <Reveal delay={0.1}>Let&apos;s</Reveal>
-          <Reveal delay={0.25} className="text-right italic text-accent">
-            Connect
-          </Reveal>
+          <Reveal delay={0.2}>Contatti</Reveal>
         </h1>
       </div>
     </header>
