@@ -1,29 +1,28 @@
 # Simona Scavo — Portfolio fotografico
 
-Portfolio editoriale (ispirazione: bepatrickdavid.com) costruito con Next.js 16 (App Router), Prisma 7 + Neon PostgreSQL, Motion (Framer Motion) e Tailwind CSS 4. Admin dei dati tramite Forest Admin.
+Portfolio editoriale costruito con Next.js 16, Prisma 7 + Neon PostgreSQL, Vercel Blob, Better Auth e Tailwind CSS 4.
 
-> Per architettura, decisioni e stato del lavoro: **[docs/PROJECT.md](./docs/PROJECT.md)**
+> Architettura e stato: **[docs/PROJECT.md](./docs/PROJECT.md)**
 
 ## Setup
 
-1. Crea un file `.env` nella root:
+1. Crea `.env` nella root:
 
 ```bash
-# Neon PostgreSQL (dashboard Neon -> Connection string; sslmode=require va bene, normalizzato a verify-full in app)
-DATABASE_URL="postgresql://user:password@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require"
-
-# Forest Admin — valori forniti durante l'onboarding "Within your app"
-FOREST_ENV_SECRET=""
-FOREST_AUTH_SECRET=""
+DATABASE_URL="postgresql://..."
+BETTER_AUTH_SECRET=""          # openssl rand -base64 32
+BETTER_AUTH_URL="http://localhost:3000"
+BLOB_READ_WRITE_TOKEN=""       # Vercel Blob store
+NEXT_PUBLIC_SITE_URL="http://localhost:3000"   # opzionale in dev
 ```
 
-2. Installa le dipendenze e applica lo schema al database:
+2. Installa dipendenze e applica lo schema:
 
 ```bash
 npm install
-npx prisma migrate dev --name init_portfolio_photo
-npx prisma db seed   # opzionale: 12 foto demo
-npm run forest:schema   # genera .forestadmin-schema.json + forest-introspection.json
+npx prisma migrate dev
+npm run admin:create   # richiede ADMIN_EMAIL e ADMIN_PASSWORD nel .env
+npx prisma db seed     # opzionale: 12 foto demo Unsplash
 ```
 
 3. Avvia il sito:
@@ -32,49 +31,35 @@ npm run forest:schema   # genera .forestadmin-schema.json + forest-introspection
 npm run dev
 ```
 
-> Senza `DATABASE_URL` il sito funziona comunque con foto di esempio (vedi `src/lib/photos.ts`).
+> Senza `DATABASE_URL` il sito pubblico usa foto demo (`src/lib/photos.ts`). L'admin richiede DB e Blob configurati.
 
-## Forest Admin (in-app su Next.js + Vercel)
+## Admin (`/admin`)
 
-L'agent Forest è integrato nel progetto Next.js sulla rotta **`/forest`**. Il pannello admin resta su [app.forestadmin.com](https://app.forestadmin.com); Forest chiama il tuo backend per CRUD sul database.
+- Login email/password (Better Auth, **signup disabilitato**)
+- Upload bulk di foto **HD** → generazione automatica versione web ottimizzata
+- Modifica/eliminazione singola o in massa (Neon + Vercel Blob)
+- HD visibile solo in lightbox sul sito pubblico
 
-### Setup dashboard
+### Creare l'utente admin (una tantum)
 
-1. Su [forestadmin.com](https://www.forestadmin.com) crea un progetto → **"Within your app"** + Express.
-2. **Application URL:**
-   - Dev: `http://localhost:3000`
-   - Prod: `https://<tuo-progetto>.vercel.app`
-3. Copia `FOREST_ENV_SECRET` e `FOREST_AUTH_SECRET` nel `.env` locale e su Vercel.
-4. Avvia `npm run dev` → la dashboard smette di ricevere 404 su `/forest`.
-5. Completa l'onboarding → collection `PortfolioPhoto` visibile → CRUD foto.
+```bash
+ADMIN_EMAIL="simona@example.com" ADMIN_PASSWORD="password-sicura-12+" npm run admin:create
+```
 
-### Variabili Vercel (Production + Preview)
+### Variabili Vercel (Production)
 
 | Variabile | Obbligatoria |
 |-----------|--------------|
 | `DATABASE_URL` | Sì |
-| `FOREST_ENV_SECRET` | Sì |
-| `FOREST_AUTH_SECRET` | Sì |
-
-### File da committare per Vercel
-
-Dopo `npm run forest:schema`, committa:
-
-- `.forestadmin-schema.json`
-- `forest-introspection.json`
-
-Riesegui `npm run forest:schema` dopo ogni modifica a `schema.prisma`.
-
-### Note tecniche
-
-- `@forestadmin/datasource-prisma` **non esiste** su npm. Si usa `@forestadmin/datasource-sql` sullo stesso Postgres Neon di Prisma.
-- Fallback dev standalone: `npm run forest` (porta 3310, script legacy).
+| `BETTER_AUTH_SECRET` | Sì |
+| `BETTER_AUTH_URL` | Sì (URL produzione) |
+| `BLOB_READ_WRITE_TOKEN` | Sì |
+| `NEXT_PUBLIC_SITE_URL` | Consigliata (SEO) |
 
 ## Struttura
 
-- `prisma/schema.prisma` — modello `PortfolioPhoto`
-- `src/app/forest/[[...slug]]/route.ts` — Route Handler catch-all Forest Admin
-- `src/lib/forest/agent.ts` — singleton agent + Express
-- `src/lib/forest/handle-request.ts` — bridge Next.js → Express
-- `src/lib/prisma.ts` — singleton PrismaClient (sito portfolio)
-- `scripts/generate-forest-schema.ts` — genera artefatti Forest per Vercel
+- `prisma/schema.prisma` — `PortfolioPhoto` + modelli Better Auth
+- `src/app/admin/` — pannello admin protetto
+- `src/lib/auth.ts` — Better Auth + Prisma adapter
+- `src/actions/admin/photos.ts` — mutazioni foto
+- `src/app/api/admin/upload/route.ts` — token upload Blob autenticato

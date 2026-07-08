@@ -18,3 +18,11 @@ function createClient(): PrismaClient | undefined {
 export const prisma = globalForPrisma.prisma ?? createClient();
 
 if (!isProduction && prisma) globalForPrisma.prisma = prisma;
+
+/** Prisma obbligatorio per admin/auth; fallisce se DATABASE_URL manca. */
+export function requirePrisma(): PrismaClient {
+  if (!prisma) {
+    throw new Error("DATABASE_URL non configurata");
+  }
+  return prisma;
+}

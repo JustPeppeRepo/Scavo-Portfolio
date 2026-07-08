@@ -2,16 +2,18 @@ import { z } from "zod";
 import { normalizePgConnectionString } from "@/lib/database-url";
 
 // DATABASE_URL è opzionale in dev: senza DB il sito usa le foto di esempio
-// (vedi src/lib/photos.ts). Obbligatoria a runtime per Forest Admin.
+// (vedi src/lib/photos.ts). Obbligatoria per admin e Better Auth.
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1).optional(),
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
-  FOREST_ENV_SECRET: z.string().min(1).optional(),
-  FOREST_AUTH_SECRET: z.string().min(1).optional(),
-  FOREST_AGENT_PORT: z.coerce.number().default(3310),
+  BETTER_AUTH_SECRET: z.string().min(32).optional(),
+  BETTER_AUTH_URL: z.string().url().optional(),
+  BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
   NEXT_PUBLIC_SITE_URL: z.string().url().optional(),
+  ADMIN_EMAIL: z.string().email().optional(),
+  ADMIN_PASSWORD: z.string().min(12).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -32,19 +34,40 @@ export const env = {
 };
 export const isProduction = env.NODE_ENV === "production";
 
-export type ForestEnv = {
+const DEV_AUTH_SECRET =
+  "dev-only-better-auth-secret-32chars-minimum-length";
+
+/** Secret per Better Auth; in produzione runtime deve essere impostato in env. */
+export function getBetterAuthSecret(): string {
+  if (env.BETTER_AUTH_SECRET) return env.BETTER_AUTH_SECRET;
+  const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+  if (isProduction && !isBuildPhase) {
+    throw new Error("BETTER_AUTH_SECRET è obbligatorio in produzione");
+  }
+  return DEV_AUTH_SECRET;
+}
+
+/** URL base dell'app per Better Auth. */
+export function getBetterAuthUrl(): string {
+  return (
+    env.BETTER_AUTH_URL ??
+    env.NEXT_PUBLIC_SITE_URL ??
+    "http://localhost:3000"
+  );
+}
+
+export type AdminEnv = {
   DATABASE_URL: string;
-  FOREST_ENV_SECRET: string;
-  FOREST_AUTH_SECRET: string;
+  BLOB_READ_WRITE_TOKEN: string;
 };
 
-/** Env richieste dal route handler Forest (/forest). */
-export function requireForestEnv(): ForestEnv {
-  const { DATABASE_URL, FOREST_ENV_SECRET, FOREST_AUTH_SECRET } = env;
-  if (!DATABASE_URL || !FOREST_ENV_SECRET || !FOREST_AUTH_SECRET) {
+/** Env richieste dalle route admin (upload, mutazioni). */
+export function requireAdminEnv(): AdminEnv {
+  const { DATABASE_URL, BLOB_READ_WRITE_TOKEN } = env;
+  if (!DATABASE_URL || !BLOB_READ_WRITE_TOKEN) {
     throw new Error(
-      "Forest Admin richiede DATABASE_URL, FOREST_ENV_SECRET e FOREST_AUTH_SECRET"
+      "Admin richiede DATABASE_URL e BLOB_READ_WRITE_TOKEN"
     );
   }
-  return { DATABASE_URL, FOREST_ENV_SECRET, FOREST_AUTH_SECRET };
+  return { DATABASE_URL, BLOB_READ_WRITE_TOKEN };
 }

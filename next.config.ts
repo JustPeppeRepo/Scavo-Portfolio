@@ -3,16 +3,14 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
-      // Foto demo; aggiungere qui l'host reale delle immagini (es. CDN/storage)
       { protocol: "https", hostname: "images.unsplash.com" },
+      {
+        protocol: "https",
+        hostname: "*.public.blob.vercel-storage.com",
+      },
     ],
   },
-  serverExternalPackages: [
-    "@forestadmin/agent",
-    "@forestadmin/datasource-sql",
-    "sequelize",
-    "pg",
-  ],
+  serverExternalPackages: ["pg", "sharp"],
 };
 
 export default nextConfig;

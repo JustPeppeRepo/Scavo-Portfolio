@@ -1,0 +1,166 @@
+"use client";
+
+import { upload } from "@vercel/blob/client";
+import { useCallback, useState } from "react";
+import { registerPhoto } from "@/actions/admin/photos";
+
+type UploadItem = {
+  id: string;
+  file: File;
+  status: "pending" | "uploading" | "processing" | "done" | "error";
+  message?: string;
+};
+
+const CONCURRENCY = 3;
+
+async function runPool<T>(
+  items: T[],
+  limit: number,
+  worker: (item: T) => Promise<void>
+) {
+  const queue = [...items];
+  const runners = Array.from({ length: Math.min(limit, queue.length) }, async () => {
+    while (queue.length > 0) {
+      const item = queue.shift();
+      if (item) await worker(item);
+    }
+  });
+  await Promise.all(runners);
+}
+
+export function AdminUploadZone({
+  defaultCategoria,
+}: {
+  defaultCategoria: string;
+}) {
+  const [categoria, setCategoria] = useState(defaultCategoria);
+  const [items, setItems] = useState<UploadItem[]>([]);
+  const [running, setRunning] = useState(false);
+
+  const updateItem = useCallback((id: string, patch: Partial<UploadItem>) => {
+    setItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, ...patch } : item))
+    );
+  }, []);
+
+  async function processFile(item: UploadItem) {
+    updateItem(item.id, { status: "uploading", message: "Caricamento HD..." });
+
+    try {
+      const blob = await upload(item.file.name, item.file, {
+        access: "public",
+        handleUploadUrl: "/api/admin/upload",
+        clientPayload: JSON.stringify({ filename: item.file.name }),
+      });
+
+      updateItem(item.id, { status: "processing", message: "Ottimizzazione..." });
+
+      const formData = new FormData();
+      formData.set("hdUrl", blob.url);
+      formData.set("categoria", categoria);
+
+      const result = await registerPhoto({}, formData);
+      if (result.error) {
+        updateItem(item.id, { status: "error", message: result.error });
+        return;
+      }
+
+      updateItem(item.id, { status: "done", message: "Completata" });
+    } catch {
+      updateItem(item.id, {
+        status: "error",
+        message: "Upload o elaborazione fallita",
+      });
+    }
+  }
+
+  async function handleFiles(fileList: FileList | null) {
+    if (!fileList?.length) return;
+
+    const nextItems: UploadItem[] = Array.from(fileList).map((file) => ({
+      id: crypto.randomUUID(),
+      file,
+      status: "pending" as const,
+    }));
+
+    setItems((prev) => [...nextItems, ...prev]);
+    setRunning(true);
+
+    await runPool(nextItems, CONCURRENCY, processFile);
+
+    setRunning(false);
+  }
+
+  const done = items.filter((i) => i.status === "done").length;
+  const total = items.length;
+
+  return (
+    <section className="rounded-2xl border border-border bg-surface p-6">
+      <h2 className="mb-4 font-serif text-xl">Carica foto HD</h2>
+      <p className="mb-4 text-sm text-muted">
+        Carica una o più immagini ad alta definizione. Il sistema genererà
+        automaticamente la versione ottimizzata per il portfolio.
+      </p>
+
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <label className="block space-y-1 text-sm">
+          <span>Categoria per questo batch</span>
+          <input
+            value={categoria}
+            onChange={(e) => setCategoria(e.target.value)}
+            className="w-full min-w-[12rem] rounded-lg border border-border bg-background px-3 py-2"
+            placeholder="Es. Ritratti"
+          />
+        </label>
+      </div>
+
+      <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-10 text-center transition-colors hover:border-foreground/40">
+        <span className="mb-2 text-sm font-medium">
+          Trascina qui o seleziona più file
+        </span>
+        <span className="text-xs text-muted">JPEG, PNG, WebP — max 50 MB</span>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          className="sr-only"
+          disabled={running || !categoria.trim()}
+          onChange={(e) => {
+            void handleFiles(e.target.files);
+            e.target.value = "";
+          }}
+        />
+      </label>
+
+      {total > 0 ? (
+        <div className="mt-4 space-y-2">
+          <p className="text-sm text-muted">
+            {done}/{total} completate
+            {running ? " — elaborazione in corso..." : ""}
+          </p>
+          <ul className="max-h-48 space-y-1 overflow-y-auto text-sm">
+            {items.map((item) => (
+              <li
+                key={item.id}
+                className="flex items-center justify-between gap-3 rounded-lg bg-background px-3 py-2"
+              >
+                <span className="truncate">{item.file.name}</span>
+                <span
+                  className={
+                    item.status === "error"
+                      ? "text-red-600"
+                      : item.status === "done"
+                        ? "text-green-700"
+                        : "text-muted"
+                  }
+                >
+                  {item.message ?? item.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </section>
+  );
+}

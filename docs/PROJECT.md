@@ -1,23 +1,20 @@
 # Simona Scavo — Memoria di progetto
 
 Documento di riferimento per tenere traccia di architettura, decisioni e stato del lavoro.
-Leggere **prima** di modificare il codebase, soprattutto in sessioni AI successive.
 
-Ultimo aggiornamento: 2026-07-06
+Ultimo aggiornamento: 2026-07-08
 
 ---
 
 ## Cos'è questo progetto
 
-Portfolio fotografico editoriale per **Simona Scavo**, ispirato all'estetica di [bepatrickdavid.com](https://bepatrickdavid.com/):
+Portfolio fotografico editoriale per **Simona Scavo**:
 
-- tipografia serif di impatto (Playfair Display) + sans (Space Grotesk)
-- layout scuro, grana fotografica leggera, marquee animato
 - griglia masonry con filtri per categoria
 - lightbox con zoom progressivo `foto_web` → `foto_hd`
-- admin dati via **Forest Admin** (nessun pannello auth custom nel sito)
+- admin interno su **`/admin`** (Better Auth + upload bulk HD)
 
-Stack: Next.js 16 (App Router), React 19, TypeScript strict, Prisma 7 + `@prisma/adapter-pg`, Neon PostgreSQL, Tailwind CSS 4, Motion (Framer Motion), Zod, deploy target Vercel.
+Stack: Next.js 16, React 19, TypeScript strict, Prisma 7 + Neon, Vercel Blob, Better Auth, sharp, Tailwind CSS 4, Motion, Zod, deploy Vercel.
 
 ---
 
@@ -25,56 +22,28 @@ Stack: Next.js 16 (App Router), React 19, TypeScript strict, Prisma 7 + `@prisma
 
 | Area | Stato |
 |------|-------|
-| Frontend portfolio | ✅ Completo e funzionante |
-| Schema Prisma `PortfolioPhoto` | ✅ Definito |
-| Migration DB | ⏳ Da creare (`npx prisma migrate dev`) |
-| Seed demo (12 foto Unsplash) | ✅ Script pronto (`prisma/seed.ts`) |
-| Forest Admin agent | ✅ Integrato in-app su `/forest` (+ script standalone legacy) |
-| `.env` / Neon | ⏳ Da configurare dall'utente |
-| Git repository | ❌ Non inizializzato |
-| Build produzione | ✅ Passa (`npm run build`, include `prisma generate`) |
-| Lint | ✅ Passa (`npm run lint`) |
+| Frontend portfolio | ✅ Completo |
+| Schema Prisma `PortfolioPhoto` + auth | ✅ Migration applicata |
+| Admin `/admin` (Better Auth) | ✅ Implementato |
+| Pipeline HD → web (sharp + Blob) | ✅ Implementata |
+| Forest Admin | ❌ **Rimosso** (2026-07-08) |
+| Build produzione | ✅ Passa |
+| Lint | ⚠️ 1 errore preesistente in `theme-provider.tsx` |
 
-**Senza `DATABASE_URL`** il sito funziona comunque: usa foto demo hardcoded in `src/lib/photos.ts`.
+**Senza `DATABASE_URL`** il sito pubblico usa foto demo in `src/lib/photos.ts`. L'admin richiede DB + Blob.
 
 ---
 
-## Cosa è stato fatto (sessione iniziale)
-
-1. **Schema DB** — creato modello `PortfolioPhoto` con `foto_web`, `foto_hd`, `categoria`, `createdAt`.
-2. **Frontend** — hero animato, gallery masonry con filtri, lightbox progressive HD, footer.
-3. **Data layer** — `getPhotos()` con fallback demo se DB assente o non raggiungibile.
-4. **Forest Admin** — agent in-app su `/forest` (Express bridge + SQL datasource) + script standalone legacy.
-5. **Pulizia legacy** — rimossi resti del vecchio progetto "cageroom" che rompevano la build.
-
----
-
-## Cosa è stato rimosso (legacy cageroom)
-
-La cartella conteneva un progetto precedente (booking/auth). Rimosso perché incompatibile col nuovo schema:
+## Cosa è stato cancellato (Forest Admin — 2026-07-08)
 
 | Rimosso | Motivo |
 |---------|--------|
-| `src/auth.ts`, `src/auth.config.ts` | NextAuth + modello `User` inesistente |
-| `src/actions/auth.ts` | signup/login server actions |
-| `src/app/login/page.tsx` | pagina vuota, rompeva typecheck |
-| `src/app/api/auth/[...nextauth]/route.ts` | route NextAuth |
-| `src/app/_lib/env.ts`, `src/app/_lib/prisma.ts` | duplicati; sostituiti da `src/lib/*` |
-| `middleware.ts` | protezione route auth/admin non più necessaria |
-| `types/next-auth.d.ts` | tipi sessione NextAuth |
-| `prisma/migrations/*` | migration del vecchio schema (User, booking, ecc.) |
-
-> **Attenzione:** le migration vecchie non erano versionate in git. Per il nuovo schema serve una migration fresca.
-
----
-
-## Debito tecnico / cleanup futuro
-
-- `package.json` → campo `"name"` ancora `"cageroom_3.0"`: rinominare quando opportuno.
-- Dipendenze **non usate** ancora presenti: `next-auth`, `bcrypt`, `@types/bcrypt`. Rimuovere se non servono più.
-- `next.config.ts` → aggiungere host CDN/storage reale delle foto oltre a `images.unsplash.com`.
-- Email/social nel footer sono placeholder (`hello@simonascavo.com`, link `#`).
-- Contenuti hero/footer: testi provvisori, da sostituire con copy definitivo.
+| `src/app/forest/`, `src/lib/forest/` | Sostituiti da admin interno |
+| `scripts/forest-agent.ts`, `scripts/generate-forest-schema.ts` | Non più necessari |
+| `.forestadmin-schema.json`, `forest-introspection.json`, `typings.ts` | Artefatti Forest |
+| `@forestadmin/*`, `express` | Dipendenze Forest |
+| `FOREST_ENV_SECRET`, `FOREST_AUTH_SECRET` | Env obsolete |
+| `next-auth`, `bcrypt` | Legacy, sostituiti da Better Auth |
 
 ---
 
@@ -82,168 +51,129 @@ La cartella conteneva un progetto precedente (booking/auth). Rimosso perché inc
 
 ```mermaid
 flowchart TB
-  subgraph forestCloud [Forest Admin Cloud]
-    Panel[app.forestadmin.com]
+  subgraph publicSite [Sito pubblico]
+    Pages["/, /portfolio"]
+    PhotosLib["src/lib/photos.ts"]
+    Pages --> PhotosLib
+    PhotosLib --> Neon[(PortfolioPhoto)]
   end
 
-  subgraph vercel [Next.js / Vercel]
-    Route["src/app/forest/[[...slug]]/route.ts"]
-    Bridge["src/lib/forest/handle-request.ts"]
-    Agent["src/lib/forest/agent.ts + Express"]
-    Route --> Bridge --> Agent
+  subgraph adminArea [Admin /admin]
+    Login["/admin/login"]
+    Dashboard["/admin dashboard"]
+    AuthAPI["/api/auth/*"]
+    UploadAPI["/api/admin/upload"]
+    Login --> AuthAPI
+    Dashboard --> UploadAPI
+    Dashboard --> Actions["Server Actions photos"]
   end
 
-  subgraph neon [Neon PostgreSQL]
-    Table[PortfolioPhoto]
+  subgraph storage [Storage]
+    Blob[(Vercel Blob)]
+    Neon
   end
 
-  Panel -->|"HTTPS /forest/*"| Route
-  Agent -->|"createSqlDataSource"| Table
-  NextSite["Portfolio pages"] -->|"Prisma Client"| Table
+  Actions --> Neon
+  Actions --> Blob
+  UploadAPI --> Blob
+  AuthAPI --> Neon
 ```
 
-### Flusso immagini (web vs HD)
+### Flusso immagini
 
-| Campo | Uso | Quando si carica |
-|-------|-----|------------------|
-| `foto_web` | Griglia, thumbnail, base lightbox | Sempre (lazy in griglia, priority in lightbox) |
-| `foto_hd` | Dettaglio/zoom | Solo in lightbox, in background; dissolve quando pronta |
+| Campo | Uso | Generazione |
+|-------|-----|-------------|
+| `foto_web` | Griglia, thumbnail, base lightbox | `sharp` → WebP ~1400px da upload HD |
+| `foto_hd` | Lightbox zoom | JPEG normalizzato da upload HD |
 
-Implementazione: `src/components/lightbox.tsx` — due `<Image>` sovrapposti, transizione opacity su `onLoad` dell'HD.
+1. Client autenticato carica HD su Blob (`handleUpload`)
+2. Server Action `registerPhoto` elabora con sharp, salva web+hd su Blob, crea riga Neon
+3. Sito pubblico legge solo URL da Neon
 
 ---
 
-## Struttura file (mappa essenziale)
+## Sicurezza admin
+
+| Livello | Implementazione |
+|---------|-----------------|
+| Signup | `disableSignUp: true` — un solo admin via `npm run admin:create` |
+| Middleware | Cookie sessione su `/admin/*` (escluso login) |
+| Layout dashboard | `getAdminSession()` server-side |
+| Server Actions | `guardAdmin()` su ogni mutazione |
+| Upload Blob | Sessione valida in `onBeforeGenerateToken` |
+| URL HD | Solo host `*.public.blob.vercel-storage.com` |
+| Segreti | `BETTER_AUTH_SECRET` obbligatorio in runtime produzione |
+| SEO | `robots.txt` disallow `/admin` |
+
+**Non implementato (opzionale):** rate limit login, Vercel Deployment Protection.
+
+---
+
+## Struttura file
 
 ```
 prisma/
-  schema.prisma          # modello PortfolioPhoto
-  seed.ts                # 12 foto demo Unsplash
+  schema.prisma
+  migrations/
+  seed.ts
 
 scripts/
-  generate-forest-schema.ts  # genera schema + introspection Forest
-  forest-agent.ts            # fallback standalone (porta 3310)
+  create-admin.mjs       # bootstrap utente admin
 
 src/
   app/
-    forest/[[...slug]]/route.ts  # Route Handler catch-all Forest Admin
-    layout.tsx, page.tsx, ...
-  components/
-    hero.tsx, gallery.tsx, lightbox.tsx, footer.tsx, ...
+    admin/
+      login/page.tsx
+      (dashboard)/page.tsx
+    api/
+      auth/[...all]/route.ts
+      admin/upload/route.ts
+  actions/admin/photos.ts
+  components/admin/
   lib/
-    forest/
-      agent.ts             # singleton createAgent + mountOnExpress
-      handle-request.ts    # bridge NextRequest → Express
-    env.ts               # validazione Zod env vars
-    prisma.ts            # singleton PrismaClient + pg adapter
-    photos.ts            # getPhotos() + fallback demo
-    types.ts             # tipo Photo condiviso
-  generated/prisma/      # client generato (non editare)
-  instrumentation.ts     # importa env.ts all'avvio server
-
-# Root (committare per Vercel)
-.forestadmin-schema.json
-forest-introspection.json
-typings.ts               # opzionale, autocompletamento Forest
+    auth.ts, auth-client.ts
+    admin/session.ts
+    blob/photos.ts
+    images/process-photo.ts
+  middleware.ts
 ```
-
----
-
-## Convenzioni da rispettare
-
-Vedi anche `.cursorrules`. In sintesi:
-
-- **Server Component** di default; `"use client"` solo per interattività.
-- **Env vars** solo via `src/lib/env.ts`, mai `process.env` sparso.
-- **Prisma client** solo da `src/lib/prisma.ts`.
-- **Zod** solo ai boundary (form input, env); non validare dati già tipizzati Prisma.
-- **Server Actions**: errori nello state, `redirect()` fuori da try/catch.
-- **Forest Admin**: agent su `/forest`, nessun admin panel custom sul sito.
 
 ---
 
 ## Variabili d'ambiente
 
 ```bash
-# Obbligatoria per DB reale e Forest Admin
 DATABASE_URL="postgresql://..."
+BETTER_AUTH_SECRET=""           # min 32 char, obbligatorio in prod runtime
+BETTER_AUTH_URL="https://..."   # URL app
+BLOB_READ_WRITE_TOKEN=""        # Vercel Blob
+NEXT_PUBLIC_SITE_URL=""         # SEO (opzionale dev)
 
-# Forest Admin (onboarding dashboard → Node.js agent → Advanced setup)
-FOREST_ENV_SECRET=""
-FOREST_AUTH_SECRET=""
-
-# Opzionale (default 3310)
-FOREST_AGENT_PORT=3310
+# Solo per npm run admin:create (non committare password)
+ADMIN_EMAIL=""
+ADMIN_PASSWORD=""
 ```
-
-`DATABASE_URL` è **opzionale per il frontend**: senza, il sito usa le demo.
 
 ---
 
 ## Comandi
 
 ```bash
-npm run dev          # sito Next.js (porta 3000)
-npm run build        # prisma generate + next build (richiesto su Vercel)
-npm run lint         # ESLint
-npm run forest:schema # genera .forestadmin-schema.json + forest-introspection.json
-npm run forest        # agent standalone legacy (porta 3310)
+npm run dev
+npm run build
+npm run lint
+npm run admin:create
 
-npx prisma generate  # rigenera client dopo modifica schema (già in build/postinstall)
-npx prisma migrate dev --name <nome>   # prima migration
-npx prisma db seed   # popola 12 foto demo
+npx prisma migrate dev
+npx prisma db seed
 ```
 
-> **Nota operativa:** non lasciare `npm run dev` attivo in background nelle sessioni AI se l'utente deve avviarlo dal proprio IDE.
-
 ---
 
-## Forest Admin — note importanti
+## Prossimi passi
 
-- Connettore: `@forestadmin/datasource-sql` — introspetta Postgres Neon (stesso DB di Prisma).
-- Agent **in-app** su `/forest` via Route Handler Next.js + bridge Express.
-- In produzione Vercel: committare `.forestadmin-schema.json` e `forest-introspection.json` (generati con `npm run forest:schema`).
-- Autenticazione admin gestita da Forest (nessun login custom sul sito portfolio).
-- `@forestadmin/datasource-prisma` **non esiste** su npm.
-
-Setup: vedi `README.md` sezione Forest Admin.
-
----
-
-## Frontend — decisioni di design
-
-| Elemento | Scelta |
-|----------|--------|
-| Palette | `#0d0d0d` ink, `#f4f1ec` paper, `#c8b89a` accent |
-| Font display | Playfair Display (titoli, corsivo su cognome) |
-| Font body | Space Grotesk |
-| Griglia | CSS columns masonry, 1/2/3 colonne responsive |
-| Animazioni | Motion: reveal hero, whileInView gallery, layout filter, lightbox scale/fade |
-| Filtri | Per valore `categoria` (stringa libera nel DB) |
-| ISR | `revalidate = 60` su `page.tsx` — aggiornamenti Forest visibili entro 60s |
-
----
-
-## Prossimi passi suggeriti
-
-1. Creare database Neon e file `.env` con `DATABASE_URL`.
-2. Eseguire `npx prisma migrate dev --name init_portfolio_photo`.
-3. Opzionale: `npx prisma db seed`.
-4. Configurare Forest Admin (in-app su `/forest`) e committare artefatti schema.
-5. Sostituire URL demo con CDN/storage reale delle foto di Simona.
-6. Rimuovere dipendenze legacy (`next-auth`, `bcrypt`) se confermato non servono.
-7. Inizializzare git e fare primo commit.
-8. Aggiornare copy, email, link social nel footer.
-
----
-
-## Per agenti AI (Cursor)
-
-Prima di modificare:
-
-1. Leggi questo file e `.cursorrules`.
-2. Leggi `node_modules/next/dist/docs/` per API Next.js 16 (breaking changes vs training data).
-3. Non reintrodurre auth custom: l'admin è Forest Admin.
-4. Non aggiungere campi a `PortfolioPhoto` senza richiesta esplicita.
-5. Mantieni la separazione `foto_web` / `foto_hd` per performance.
-6. Dopo modifiche a `schema.prisma`: `npx prisma generate` + nuova migration.
+1. Configurare env su Vercel (incluso `BETTER_AUTH_SECRET`, Blob token)
+2. Eseguire `npm run admin:create` in locale o via script deploy
+3. Caricare foto reali via `/admin`
+4. Aggiornare copy footer / email
+5. Opzionale: rate limit login, Vercel Deployment Protection

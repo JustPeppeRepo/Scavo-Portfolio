@@ -8,20 +8,20 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Leggi prima di tutto
 
-1. **[docs/PROJECT.md](./docs/PROJECT.md)** — memoria completa del progetto: architettura, stato, decisioni, legacy rimosso, debito tecnico, comandi.
-2. **[.cursorrules](./.cursorrules)** — convenzioni stack (Prisma 7, Server Components, Zod boundary, env, ecc.).
-3. **[README.md](./README.md)** — setup rapido per l'utente.
+1. **[docs/PROJECT.md](./docs/PROJECT.md)** — memoria completa del progetto
+2. **[.cursorrules](./.cursorrules)** — convenzioni stack
+3. **[README.md](./README.md)** — setup rapido
 
 ## Contesto in una riga
 
-Portfolio fotografico Next.js 16 per Simona Scavo; dati in `PortfolioPhoto` (Prisma/Neon); admin via Forest Admin standalone; nessun auth custom sul sito.
+Portfolio fotografico Next.js 16 per Simona Scavo; foto su Vercel Blob + metadati in `PortfolioPhoto` (Neon); admin interno su `/admin` con Better Auth.
 
 ## Regole rapide
 
-- Modello DB: solo `PortfolioPhoto` (`foto_web`, `foto_hd`, `categoria`, `createdAt`).
-- Env vars: importare sempre da `src/lib/env.ts`.
-- Prisma: singleton in `src/lib/prisma.ts`.
-- Lightbox: caricare HD solo on-demand, mai in griglia.
-- Forest Admin: agent in-app su `/forest` (`src/lib/forest/*`), datasource SQL (non esiste `datasource-prisma`).
-- Dopo modifica Prisma schema: `npm run forest:schema` e committa i file generati.
-- Non lasciare `npm run dev` in background se l'utente deve avviarlo dal proprio IDE.
+- Modello DB: `PortfolioPhoto` (`foto_web`, `foto_hd`, `categoria`, `createdAt`) + modelli auth Better Auth
+- Env vars: importare sempre da `src/lib/env.ts`
+- Prisma: singleton in `src/lib/prisma.ts`; `requirePrisma()` per admin/auth
+- Lightbox: caricare HD solo on-demand, mai in griglia
+- Admin: upload solo HD → `sharp` genera `foto_web`; tutte le mutazioni richiedono sessione
+- Signup disabilitato: un solo admin creato con `npm run admin:create`
+- Non lasciare `npm run dev` in background se l'utente deve avviarlo dal proprio IDE

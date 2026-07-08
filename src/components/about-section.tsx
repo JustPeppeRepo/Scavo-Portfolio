@@ -1,7 +1,71 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "motion/react";
 import { EASE } from "@/components/reveal";
+
+function PortraitFrame() {
+  return (
+    <div className="relative mx-auto w-full max-w-[280px] sm:max-w-[320px] md:max-w-none">
+      {/* Offset gold frame */}
+      <div
+        className="pointer-events-none absolute -right-3 -top-3 h-full w-full border border-accent/40 sm:-right-4 sm:-top-4"
+        aria-hidden
+      />
+
+      {/* Corner ornaments */}
+      <svg
+        className="pointer-events-none absolute -left-2 -top-2 h-8 w-8 text-accent sm:-left-3 sm:-top-3 sm:h-10 sm:w-10"
+        viewBox="0 0 40 40"
+        fill="none"
+        aria-hidden
+      >
+        <path
+          d="M2 14V2h12M2 2l16 16"
+          stroke="currentColor"
+          strokeWidth="0.75"
+        />
+      </svg>
+      <svg
+        className="pointer-events-none absolute -bottom-2 -right-2 h-8 w-8 text-accent sm:-bottom-3 sm:-right-3 sm:h-10 sm:w-10"
+        viewBox="0 0 40 40"
+        fill="none"
+        aria-hidden
+      >
+        <path
+          d="M38 26v12H26M38 38L22 22"
+          stroke="currentColor"
+          strokeWidth="0.75"
+        />
+      </svg>
+
+      <div className="relative overflow-hidden border border-accent/60 bg-surface">
+        <div className="relative aspect-[3/4] w-full">
+          <Image
+            src="/images/about-portrait-placeholder.jpg"
+            alt="Simona Scavo — ritratto"
+            fill
+            sizes="(max-width: 768px) 280px, 360px"
+            className="object-cover object-[center_12%]"
+            priority={false}
+          />
+        </div>
+
+        {/* Subtle inner gold line */}
+        <div
+          className="pointer-events-none absolute inset-3 border border-accent/25 sm:inset-4"
+          aria-hidden
+        />
+      </div>
+
+      {/* Decorative accent line */}
+      <div
+        className="pointer-events-none absolute -bottom-6 left-1/2 h-px w-16 -translate-x-1/2 bg-gradient-to-r from-transparent via-accent to-transparent sm:-bottom-8 sm:w-24"
+        aria-hidden
+      />
+    </div>
+  );
+}
 
 export function AboutSection() {
   return (
@@ -20,11 +84,9 @@ export function AboutSection() {
           <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
             Ciao. Sono Simona
           </p>
-          <h2 className="mt-4 font-display text-4xl leading-tight sm:mt-6 sm:text-5xl md:text-7xl">
-            Simona
-            <br />
-            <span className="italic text-accent">Scavo</span>
-          </h2>
+          <div className="mt-6 sm:mt-8">
+            <PortraitFrame />
+          </div>
         </motion.div>
 
         <motion.div
