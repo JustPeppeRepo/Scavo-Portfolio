@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
 import type { CategoryGroup } from "@/lib/photos";
-import { EASE } from "@/components/reveal";
+import { viewportRevealProps } from "@/components/reveal";
 
 const CATEGORY_COPY: Record<string, string> = {
   Ritratti:
@@ -20,10 +20,7 @@ export function CategoryShowcase({ groups }: { groups: CategoryGroup[] }) {
     <section className="px-5 pb-20 sm:px-8 md:px-12 md:pb-32">
       <motion.div
         className="mb-12 md:mb-24"
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.9, ease: EASE }}
+        {...viewportRevealProps({ y: 30 })}
       >
         <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
           Selected cases
@@ -60,10 +57,7 @@ function CaseRow({
       className={`grid items-end gap-6 sm:gap-8 md:grid-cols-12 md:gap-10 ${
         index > 0 ? "mt-16 sm:mt-20 md:mt-32 lg:mt-40" : ""
       }`}
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 1, ease: EASE }}
+      {...viewportRevealProps({ y: 50 })}
     >
       <div
         className={`md:col-span-7 ${

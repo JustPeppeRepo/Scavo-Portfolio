@@ -2,16 +2,12 @@
 
 import { motion } from "motion/react";
 import { siteConfig } from "@/lib/site";
+import { viewportRevealProps } from "@/components/reveal";
 
 export function Footer() {
   return (
     <footer className="border-t border-border px-5 pb-10 pt-20 sm:px-8 md:px-12 md:pt-24">
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <motion.div {...viewportRevealProps({ y: 40 })}>
         <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
           Hai un progetto in mente?
         </p>
