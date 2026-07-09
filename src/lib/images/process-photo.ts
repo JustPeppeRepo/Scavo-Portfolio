@@ -44,3 +44,22 @@ export async function processPhotoVariants(
     hdContentType: "image/jpeg",
   };
 }
+
+const COVER_MAX_SIDE = 1600;
+const COVER_QUALITY = 82;
+
+/** Variante web per copertina categoria. */
+export async function processCoverWeb(
+  input: Buffer
+): Promise<{ web: Buffer; contentType: "image/webp" }> {
+  const web = await sharp(input)
+    .rotate()
+    .resize(COVER_MAX_SIDE, COVER_MAX_SIDE, {
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: COVER_QUALITY })
+    .toBuffer();
+
+  return { web, contentType: "image/webp" };
+}

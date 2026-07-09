@@ -23,7 +23,7 @@ export type PhotoActionState = {
 
 const registerSchema = z.object({
   hdUrl: z.string().url(),
-  categoria: z.string().trim().min(1).max(80),
+  categoryId: z.coerce.number().int().positive(),
   uploadId: z.string().uuid(),
   uploadToken: z.string().min(1),
 });
@@ -37,7 +37,7 @@ const idsSchema = z.object({
 });
 
 const updateCategorySchema = idsSchema.extend({
-  categoria: z.string().trim().min(1).max(80),
+  categoryId: z.coerce.number().int().positive(),
 });
 
 async function guardAdmin(): Promise<PhotoActionState | null> {
@@ -77,7 +77,7 @@ export async function registerPhoto(
 
   const parsed = registerSchema.safeParse({
     hdUrl: formData.get("hdUrl"),
-    categoria: formData.get("categoria"),
+    categoryId: formData.get("categoryId"),
     uploadId: formData.get("uploadId"),
     uploadToken: formData.get("uploadToken"),
   });
@@ -85,7 +85,7 @@ export async function registerPhoto(
     return { error: "Dati non validi." };
   }
 
-  const { hdUrl, categoria, uploadId, uploadToken } = parsed.data;
+  const { hdUrl, categoryId, uploadId, uploadToken } = parsed.data;
 
   if (!verifyUploadToken(uploadToken, uploadId, session.user.id)) {
     return { error: "Token upload non valido o scaduto." };
@@ -98,6 +98,14 @@ export async function registerPhoto(
   const urlUploadId = extractUploadIdFromHdUrl(hdUrl);
   if (!urlUploadId || urlUploadId !== uploadId) {
     return { error: "Percorso upload non valido." };
+  }
+
+  const category = await requirePrisma().portfolioCategory.findUnique({
+    where: { id: categoryId },
+    select: { id: true },
+  });
+  if (!category) {
+    return { error: "Categoria non valida." };
   }
 
   let env: ReturnType<typeof requireAdminEnv>;
@@ -139,7 +147,7 @@ export async function registerPhoto(
       data: {
         foto_web: webBlob.url,
         foto_hd: hdBlob.url,
-        categoria,
+        categoryId,
       },
     });
 
@@ -172,17 +180,25 @@ export async function updatePhotoCategory(
 
   const parsed = updateCategorySchema.safeParse({
     ids,
-    categoria: formData.get("categoria"),
+    categoryId: formData.get("categoryId"),
   });
   if (!parsed.success) {
     return { error: "Dati non validi." };
   }
 
-  const { ids: photoIds, categoria } = parsed.data;
+  const { ids: photoIds, categoryId } = parsed.data;
+
+  const category = await requirePrisma().portfolioCategory.findUnique({
+    where: { id: categoryId },
+    select: { id: true },
+  });
+  if (!category) {
+    return { error: "Categoria non valida." };
+  }
 
   await requirePrisma().portfolioPhoto.updateMany({
     where: { id: { in: photoIds } },
-    data: { categoria },
+    data: { categoryId },
   });
 
   revalidatePath("/");

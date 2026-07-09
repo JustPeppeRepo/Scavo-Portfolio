@@ -3,16 +3,23 @@ import { siteConfig } from "@/lib/site";
 import { prisma } from "@/lib/prisma";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  let categories: string[] = [];
+  let categories: { name: string; updatedAt: Date }[] = [];
   let lastPhotoUpdate: Date | undefined;
 
   if (prisma) {
-    const photos = await prisma.portfolioPhoto.findMany({
-      select: { categoria: true, createdAt: true },
-      orderBy: { createdAt: "desc" },
-    });
-    categories = [...new Set(photos.map((p) => p.categoria))];
-    lastPhotoUpdate = photos[0]?.createdAt;
+    const [categoryRows, latestPhoto] = await Promise.all([
+      prisma.portfolioCategory.findMany({
+        where: { photos: { some: {} } },
+        select: { name: true, updatedAt: true },
+        orderBy: { sortOrder: "asc" },
+      }),
+      prisma.portfolioPhoto.findFirst({
+        orderBy: { createdAt: "desc" },
+        select: { createdAt: true },
+      }),
+    ]);
+    categories = categoryRows;
+    lastPhotoUpdate = latestPhoto?.createdAt;
   }
 
   const lastModified = lastPhotoUpdate ?? new Date();
@@ -30,9 +37,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.9,
     },
-    ...categories.map((categoria) => ({
-      url: `${siteConfig.url}/portfolio?categoria=${encodeURIComponent(categoria)}`,
-      lastModified,
+    ...categories.map((category) => ({
+      url: `${siteConfig.url}/portfolio?categoria=${encodeURIComponent(category.name)}`,
+      lastModified: category.updatedAt,
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),

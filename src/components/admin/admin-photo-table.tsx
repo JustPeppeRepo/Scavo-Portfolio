@@ -1,19 +1,28 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useState } from "react";
 import {
   deletePhotos,
   updatePhotoCategory,
   type PhotoActionState,
 } from "@/actions/admin/photos";
+import type { CategoryRecord } from "@/lib/categories";
 import type { Photo } from "@/lib/types";
 
 const initialState: PhotoActionState = {};
 
-export function AdminPhotoTable({ photos }: { photos: Photo[] }) {
+export function AdminPhotoTable({
+  photos,
+  categories,
+}: {
+  photos: Photo[];
+  categories: CategoryRecord[];
+}) {
   const [selected, setSelected] = useState<Set<number>>(new Set());
-  const [bulkCategoria, setBulkCategoria] = useState("");
+  const [bulkCategoryId, setBulkCategoryId] = useState(
+    categories[0]?.id ?? 0
+  );
   const [deleteState, deleteAction, deletePending] = useActionState(
     deletePhotos,
     initialState
@@ -21,11 +30,6 @@ export function AdminPhotoTable({ photos }: { photos: Photo[] }) {
   const [updateState, updateAction, updatePending] = useActionState(
     updatePhotoCategory,
     initialState
-  );
-
-  const categories = useMemo(
-    () => [...new Set(photos.map((p) => p.categoria))].sort(),
-    [photos]
   );
 
   const allSelected = photos.length > 0 && selected.size === photos.length;
@@ -62,25 +66,25 @@ export function AdminPhotoTable({ photos }: { photos: Photo[] }) {
         <div className="mb-4 flex flex-col gap-3 rounded-xl border border-border bg-background p-4 sm:flex-row sm:flex-wrap sm:items-end">
           <label className="block w-full space-y-1 text-sm sm:w-auto">
             <span>Nuova categoria (bulk)</span>
-            <input
-              list="admin-categories"
-              value={bulkCategoria}
-              onChange={(e) => setBulkCategoria(e.target.value)}
+            <select
+              value={bulkCategoryId}
+              onChange={(e) => setBulkCategoryId(Number(e.target.value))}
               className="w-full min-w-[12rem] rounded-lg border border-border bg-surface px-3 py-2"
-            />
-            <datalist id="admin-categories">
+            >
               {categories.map((c) => (
-                <option key={c} value={c} />
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
               ))}
-            </datalist>
+            </select>
           </label>
 
           <form action={updateAction} className="w-full sm:w-auto">
             <input type="hidden" name="ids" value={selectedIds.join(",")} />
-            <input type="hidden" name="categoria" value={bulkCategoria} />
+            <input type="hidden" name="categoryId" value={bulkCategoryId} />
             <button
               type="submit"
-              disabled={updatePending || !bulkCategoria.trim()}
+              disabled={updatePending || !bulkCategoryId}
               className="w-full rounded-lg border border-border px-4 py-2 text-sm disabled:opacity-50 sm:w-auto"
             >
               Applica categoria

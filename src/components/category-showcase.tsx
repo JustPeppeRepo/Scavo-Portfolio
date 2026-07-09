@@ -3,18 +3,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
-import type { CategoryGroup } from "@/lib/photos";
+import type { CategoryShowcaseItem } from "@/lib/categories";
 import { viewportRevealProps } from "@/components/reveal";
 
-const CATEGORY_COPY: Record<string, string> = {
-  Ritratti:
-    "Volti e identità catturati con luce naturale e intensità narrativa.",
-  Moda: "Campagne, lookbook e editoriale moda tra estetica e movimento.",
-  Editoriale: "Storie visive e narrazioni per brand e pubblicazioni.",
-};
-
-export function CategoryShowcase({ groups }: { groups: CategoryGroup[] }) {
-  if (groups.length === 0) return null;
+export function CategoryShowcase({ items }: { items: CategoryShowcaseItem[] }) {
+  if (items.length === 0) return null;
 
   return (
     <section className="px-5 pb-20 sm:px-8 md:px-12 md:pb-32">
@@ -28,8 +21,8 @@ export function CategoryShowcase({ groups }: { groups: CategoryGroup[] }) {
       </motion.div>
 
       <div className="flex flex-col">
-        {groups.map((group, index) => (
-          <CaseRow key={group.categoria} group={group} index={index} />
+        {items.map((item, index) => (
+          <CaseRow key={item.slug} item={item} index={index} />
         ))}
       </div>
     </section>
@@ -37,20 +30,13 @@ export function CategoryShowcase({ groups }: { groups: CategoryGroup[] }) {
 }
 
 function CaseRow({
-  group,
+  item,
   index,
 }: {
-  group: CategoryGroup;
+  item: CategoryShowcaseItem;
   index: number;
 }) {
-  const featured = group.photos[0];
-  if (!featured) return null;
-
-  const href = `/portfolio?categoria=${encodeURIComponent(group.categoria)}`;
   const reversed = index % 2 === 1;
-  const description =
-    CATEGORY_COPY[group.categoria] ??
-    `${group.photos.length} ${group.photos.length === 1 ? "fotografia" : "fotografie"} in portfolio.`;
 
   return (
     <motion.article
@@ -65,12 +51,12 @@ function CaseRow({
         } ${index % 2 === 0 ? "md:mr-auto md:w-full" : "md:ml-auto md:w-[92%] lg:w-[88%]"}`}
       >
         <Link
-          href={href}
+          href={item.href}
           className="group relative block aspect-[4/5] overflow-hidden md:aspect-[5/6]"
         >
           <Image
-            src={featured.foto_web}
-            alt={`${group.categoria} — Simona Scavo`}
+            src={item.coverUrl}
+            alt={`${item.name} — Simona Scavo`}
             fill
             sizes="(max-width: 768px) 100vw, 55vw"
             priority={index === 0}
@@ -90,13 +76,13 @@ function CaseRow({
           {String(index + 1).padStart(2, "0")}
         </p>
         <h3 className="mt-3 font-display text-3xl leading-none sm:mt-4 sm:text-4xl md:text-6xl lg:text-7xl">
-          {group.categoria}
+          {item.name}
         </h3>
         <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted sm:mt-6 md:text-base">
-          {description}
+          {item.description}
         </p>
         <Link
-          href={href}
+          href={item.href}
           className="mt-6 inline-block w-fit border-b border-accent pb-1 text-xs uppercase tracking-[0.25em] text-muted transition-colors hover:text-accent sm:mt-8 sm:tracking-[0.3em]"
         >
           Vedi portfolio →

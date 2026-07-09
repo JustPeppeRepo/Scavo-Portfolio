@@ -29,6 +29,26 @@ export function buildWebPathname(uploadId: string): string {
   return `photos/${uploadId}/web.webp`;
 }
 
+export function buildCategoryCoverHdPathname(
+  categoryId: number,
+  filename: string
+): string {
+  const ext = filename.split(".").pop()?.toLowerCase() ?? "jpg";
+  const safeExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "jpg";
+  return `categories/${categoryId}/upload/hd.${safeExt}`;
+}
+
+export function buildCategoryCoverPathname(categoryId: number): string {
+  return `categories/${categoryId}/cover.webp`;
+}
+
+export function isCategoryCoverHdPathname(
+  pathname: string,
+  categoryId: number
+): boolean {
+  return pathname.startsWith(`categories/${categoryId}/upload/hd.`);
+}
+
 /** Estrae l'ID upload dal pathname `photos/uploads/{id}/hd.*`. */
 export function extractUploadIdFromPathname(pathname: string): string | null {
   const match = pathname.match(/\/photos\/uploads\/([^/]+)\/hd\./);

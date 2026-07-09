@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { getBetterAuthUrl } from "@/lib/env";
 import {
+  buildCategoryCoverHdPathname,
   buildHdUploadPathname,
 } from "@/lib/blob/photos";
 
@@ -46,23 +47,39 @@ export async function POST(request: Request): Promise<NextResponse> {
           throw new Error("Payload mancante");
         }
 
-        let payload: { filename?: string; uploadId?: string };
+        let payload: {
+          filename?: string;
+          uploadId?: string;
+          purpose?: string;
+          categoryId?: number;
+        };
         try {
           payload = JSON.parse(clientPayload) as {
             filename?: string;
             uploadId?: string;
+            purpose?: string;
+            categoryId?: number;
           };
         } catch {
           throw new Error("Payload non valido");
         }
 
         const filename = payload.filename ?? "photo.jpg";
-        const uploadId = payload.uploadId;
-        if (!uploadId) {
-          throw new Error("ID upload mancante");
-        }
 
-        const pathname = buildHdUploadPathname(filename, uploadId);
+        let pathname: string;
+        if (payload.purpose === "category-cover") {
+          const categoryId = Number(payload.categoryId);
+          if (!Number.isInteger(categoryId) || categoryId <= 0) {
+            throw new Error("Categoria copertina non valida");
+          }
+          pathname = buildCategoryCoverHdPathname(categoryId, filename);
+        } else {
+          const uploadId = payload.uploadId;
+          if (!uploadId) {
+            throw new Error("ID upload mancante");
+          }
+          pathname = buildHdUploadPathname(filename, uploadId);
+        }
 
         return {
           pathname,
@@ -72,7 +89,12 @@ export async function POST(request: Request): Promise<NextResponse> {
             "image/webp",
           ],
           maximumSizeInBytes: MAX_FILE_BYTES,
-          tokenPayload: JSON.stringify({ userId, uploadId }),
+          tokenPayload: JSON.stringify({
+            userId,
+            uploadId: payload.uploadId ?? null,
+            categoryId: payload.categoryId ?? null,
+            purpose: payload.purpose ?? "photo",
+          }),
           addRandomSuffix: false,
         };
       },

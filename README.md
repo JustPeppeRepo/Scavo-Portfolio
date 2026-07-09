@@ -36,9 +36,12 @@ npm run dev
 ## Admin (`/admin`)
 
 - Login email/password (Better Auth, **signup disabilitato**)
-- Upload bulk di foto **HD** → generazione automatica versione web ottimizzata
+- **Gestione categorie**: crea/modifica nome, descrizione home, descrizione pagina (futura), copertina e ordine
+- Upload bulk di foto **HD** → assegnazione a categoria esistente (select, non testo libero)
 - Modifica/eliminazione singola o in massa (Neon + Vercel Blob)
 - HD visibile solo in lightbox sul sito pubblico
+
+> Flusso consigliato: crea le categorie → carica copertina e descrizioni → carica le foto.
 
 ### Creare l'utente admin (una tantum)
 
@@ -56,9 +59,11 @@ ADMIN_EMAIL="simona@example.com" ADMIN_PASSWORD="password-sicura-12+" npm run ad
 | `BLOB_READ_WRITE_TOKEN` | Sì |
 | `NEXT_PUBLIC_SITE_URL` | Consigliata (SEO) |
 
+Modello dati: `PortfolioCategory` (nome, slug, descrizioni, copertina) + `PortfolioPhoto` collegata via `categoryId`.
+
 ## Struttura
 
-- `prisma/schema.prisma` — `PortfolioPhoto` + modelli Better Auth
+- `prisma/schema.prisma` — `PortfolioCategory`, `PortfolioPhoto` + modelli Better Auth
 - `src/app/admin/` — pannello admin protetto
 - `src/lib/auth.ts` — Better Auth + Prisma adapter
 - `src/actions/admin/photos.ts` — mutazioni foto

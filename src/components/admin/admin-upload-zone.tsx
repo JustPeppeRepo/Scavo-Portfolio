@@ -3,6 +3,7 @@
 import { upload } from "@vercel/blob/client";
 import { useCallback, useState } from "react";
 import { issueUploadToken, registerPhoto } from "@/actions/admin/photos";
+import type { CategoryRecord } from "@/lib/categories";
 
 type UploadItem = {
   id: string;
@@ -29,11 +30,15 @@ async function runPool<T>(
 }
 
 export function AdminUploadZone({
-  defaultCategoria,
+  categories,
+  defaultCategoryId,
 }: {
-  defaultCategoria: string;
+  categories: CategoryRecord[];
+  defaultCategoryId: number | null;
 }) {
-  const [categoria, setCategoria] = useState(defaultCategoria);
+  const [categoryId, setCategoryId] = useState(
+    defaultCategoryId ?? categories[0]?.id ?? 0
+  );
   const [items, setItems] = useState<UploadItem[]>([]);
   const [running, setRunning] = useState(false);
 
@@ -70,7 +75,7 @@ export function AdminUploadZone({
 
       const formData = new FormData();
       formData.set("hdUrl", blob.url);
-      formData.set("categoria", categoria);
+      formData.set("categoryId", String(categoryId));
       formData.set("uploadId", uploadId);
       formData.set("uploadToken", tokenResult.uploadToken);
 
@@ -90,7 +95,7 @@ export function AdminUploadZone({
   }
 
   async function handleFiles(fileList: FileList | null) {
-    if (!fileList?.length) return;
+    if (!fileList?.length || !categoryId) return;
 
     const nextItems: UploadItem[] = Array.from(fileList).map((file) => ({
       id: crypto.randomUUID(),
@@ -108,6 +113,7 @@ export function AdminUploadZone({
 
   const done = items.filter((i) => i.status === "done").length;
   const total = items.length;
+  const canUpload = categories.length > 0 && categoryId > 0;
 
   return (
     <section className="rounded-2xl border border-border bg-surface p-6">
@@ -117,19 +123,37 @@ export function AdminUploadZone({
         automaticamente la versione ottimizzata per il portfolio.
       </p>
 
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <label className="block space-y-1 text-sm">
-          <span>Categoria per questo batch</span>
-          <input
-            value={categoria}
-            onChange={(e) => setCategoria(e.target.value)}
-            className="w-full min-w-[12rem] rounded-lg border border-border bg-background px-3 py-2"
-            placeholder="Es. Ritratti"
-          />
-        </label>
-      </div>
+      {categories.length === 0 ? (
+        <p className="mb-4 rounded-lg border border-dashed border-border bg-background px-4 py-3 text-sm text-muted">
+          Crea almeno una categoria nella sezione sopra prima di caricare foto.{" "}
+          <a href="#admin-categories" className="underline hover:text-foreground">
+            Vai alle categorie
+          </a>
+        </p>
+      ) : (
+        <div className="mb-4 flex flex-wrap items-end gap-3">
+          <label className="block space-y-1 text-sm">
+            <span>Categoria per questo batch</span>
+            <select
+              value={categoryId}
+              onChange={(e) => setCategoryId(Number(e.target.value))}
+              className="w-full min-w-[12rem] rounded-lg border border-border bg-background px-3 py-2"
+            >
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
 
-      <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-10 text-center transition-colors hover:border-foreground/40">
+      <label
+        className={`flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-10 text-center transition-colors ${
+          canUpload ? "cursor-pointer hover:border-foreground/40" : "opacity-50"
+        }`}
+      >
         <span className="mb-2 text-sm font-medium">
           Trascina qui o seleziona più file
         </span>
@@ -139,7 +163,7 @@ export function AdminUploadZone({
           accept="image/jpeg,image/png,image/webp"
           multiple
           className="sr-only"
-          disabled={running || !categoria.trim()}
+          disabled={running || !canUpload}
           onChange={(e) => {
             void handleFiles(e.target.files);
             e.target.value = "";

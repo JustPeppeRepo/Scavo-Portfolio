@@ -1,4 +1,4 @@
-import { getCategoryGroups } from "@/lib/photos";
+import { getCategoriesWithPhotos } from "@/lib/categories";
 import { HomeHero } from "@/components/hero";
 import { AboutSection } from "@/components/about-section";
 import { CategoryShowcase } from "@/components/category-showcase";
@@ -13,13 +13,13 @@ export const metadata = createPageMetadata({
 export const revalidate = 60;
 
 export default async function Home() {
-  const groups = await getCategoryGroups();
+  const items = await getCategoriesWithPhotos();
 
   return (
     <main id="main-content">
       <HomeHero />
       <AboutSection />
-      <CategoryShowcase groups={groups} />
+      <CategoryShowcase items={items} />
       <Footer />
     </main>
   );
