@@ -3,8 +3,9 @@ const MAX_FETCH_BYTES = 50 * 1024 * 1024;
 
 /** Estrae lo store id da un BLOB_READ_WRITE_TOKEN Vercel. */
 export function extractBlobStoreId(readWriteToken: string): string | null {
-  if (!readWriteToken.startsWith("vercel_blob_rw_")) return null;
-  let rest = readWriteToken.slice("vercel_blob_rw_".length);
+  const token = readWriteToken.trim();
+  if (!token.startsWith("vercel_blob_rw_")) return null;
+  let rest = token.slice("vercel_blob_rw_".length);
   if (rest.startsWith("store_")) {
     rest = rest.slice("store_".length);
   }
@@ -35,7 +36,9 @@ export function extractBlobStoreIdFromUrl(url: string): string | null {
 export function blobStoreMatchesToken(url: string, token: string): boolean {
   const urlStore = extractBlobStoreIdFromUrl(url);
   const tokenStore = extractBlobStoreId(token);
-  return Boolean(urlStore && tokenStore && urlStore === tokenStore);
+  if (!urlStore || !tokenStore) return false;
+  // Gli hostname Blob sono sempre lowercase; il token può avere maiuscole.
+  return urlStore.toLowerCase() === tokenStore.toLowerCase();
 }
 
 export function buildHdPathname(uploadId: string, stagingUrl: string): string {

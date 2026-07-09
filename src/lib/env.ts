@@ -65,8 +65,9 @@ export type AdminEnv = {
 /** Env richieste dalle route admin (upload, mutazioni). */
 export function requireAdminEnv(): AdminEnv {
   const DATABASE_URL = process.env.DATABASE_URL ?? env.DATABASE_URL;
-  const BLOB_READ_WRITE_TOKEN =
-    process.env.BLOB_READ_WRITE_TOKEN ?? env.BLOB_READ_WRITE_TOKEN;
+  const BLOB_READ_WRITE_TOKEN = (
+    process.env.BLOB_READ_WRITE_TOKEN ?? env.BLOB_READ_WRITE_TOKEN
+  )?.trim();
   if (!DATABASE_URL || !BLOB_READ_WRITE_TOKEN) {
     throw new Error(
       "Admin richiede DATABASE_URL e BLOB_READ_WRITE_TOKEN"
