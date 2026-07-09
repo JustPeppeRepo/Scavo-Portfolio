@@ -12,8 +12,6 @@ const envSchema = z.object({
   BETTER_AUTH_URL: z.string().url().optional(),
   BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
   NEXT_PUBLIC_SITE_URL: z.string().url().optional(),
-  ADMIN_EMAIL: z.string().email().optional(),
-  ADMIN_PASSWORD: z.string().min(12).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

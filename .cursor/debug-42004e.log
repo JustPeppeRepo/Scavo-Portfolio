@@ -1,0 +1,11 @@
+{"sessionId":"42004e","runId":"pre-fix","hypothesisId":"H1","location":"src/proxy.ts:proxy-entry","message":"proxy handler invoked","data":{"pathname":"/admin/login","hasCookie":true},"timestamp":1783594900069}
+{"sessionId":"42004e","runId":"pre-fix","hypothesisId":"H3","location":"src/lib/admin/session.ts:getAdminSession-entry","message":"getAdminSession called","data":{},"timestamp":1783594906331}
+{"sessionId":"42004e","runId":"pre-fix","hypothesisId":"H3","location":"src/lib/admin/session.ts:getAdminSession-success","message":"getSession completed","data":{"hasSession":false},"timestamp":1783594907114}
+{"sessionId":"42004e","runId":"pre-fix","hypothesisId":"H1","location":"src/proxy.ts:proxy-entry","message":"proxy handler invoked","data":{"pathname":"/admin/login","hasCookie":false},"timestamp":1783595080457}
+{"sessionId":"42004e","runId":"pre-fix","hypothesisId":"H3","location":"src/lib/admin/session.ts:getAdminSession-entry","message":"getAdminSession called","data":{},"timestamp":1783595091602}
+{"sessionId":"42004e","runId":"pre-fix","hypothesisId":"H4","location":"src/lib/auth.ts:getAuth-init","message":"initializing betterAuth","data":{"prismaAdapterType":"function","hasPrisma":true},"timestamp":1783595091616}
+{"sessionId":"42004e","runId":"pre-fix","hypothesisId":"H3","location":"src/lib/admin/session.ts:getAdminSession-success","message":"getSession completed","data":{"hasSession":false},"timestamp":1783595091981}
+{"sessionId":"42004e","runId":"pre-fix","hypothesisId":"H1","location":"src/proxy.ts:proxy-entry","message":"proxy handler invoked","data":{"pathname":"/admin","hasCookie":false},"timestamp":1783595134176}
+{"sessionId":"42004e","runId":"pre-fix","hypothesisId":"H1","location":"src/proxy.ts:proxy-entry","message":"proxy handler invoked","data":{"pathname":"/admin/login","hasCookie":false},"timestamp":1783595134212}
+{"sessionId":"42004e","runId":"pre-fix","hypothesisId":"H3","location":"src/lib/admin/session.ts:getAdminSession-entry","message":"getAdminSession called","data":{},"timestamp":1783595134259}
+{"sessionId":"42004e","runId":"pre-fix","hypothesisId":"H3","location":"src/lib/admin/session.ts:getAdminSession-success","message":"getSession completed","data":{"hasSession":false},"timestamp":1783595134347}

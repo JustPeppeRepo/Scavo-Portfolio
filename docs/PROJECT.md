@@ -27,7 +27,7 @@ Ultimo aggiornamento: 2026-07-08
 
 ### Sicurezza
 - Signup disabilitato (`disableSignUp: true`)
-- Middleware su `/admin/*` e `/api/admin/*` (cookie sessione)
+- Proxy su `/admin/*` e `/api/admin/*` (cookie sessione)
 - Sessione validata su layout, Server Actions e upload API
 - Token HMAC upload (`issueUploadToken` + `verifyUploadToken` in `registerPhoto`)
 - Rate limit login: 10 tentativi / 15 min per IP

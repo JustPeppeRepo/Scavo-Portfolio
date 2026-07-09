@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
-export const runtime = "nodejs";
-
 const LOGIN = "/admin/login";
 
 function safeAdminPath(next: string | null): string {
@@ -12,13 +10,11 @@ function safeAdminPath(next: string | null): string {
   return next;
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Login sempre raggiungibile: evita loop se il cookie esiste ma la sessione no.
   if (pathname === LOGIN) {
-    if (getSessionCookie(request)) {
-      return NextResponse.redirect(new URL("/admin", request.url));
-    }
     return NextResponse.next();
   }
 
@@ -32,5 +28,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/admin", "/admin/:path*", "/api/admin/:path*"],
 };
