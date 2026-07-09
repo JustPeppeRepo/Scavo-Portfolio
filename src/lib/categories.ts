@@ -18,6 +18,15 @@ export type CategoryShowcaseItem = {
   description: string;
   coverUrl: string;
   href: string;
+  galleryHref: string;
+};
+
+export type CategoryServiceItem = CategoryShowcaseItem & {
+  pageExcerpt: string;
+};
+
+export type CategoryDetailRecord = CategoryRecord & {
+  photos: { id: number; foto_web: string; foto_hd: string }[];
 };
 
 const FALLBACK_DESCRIPTIONS: Record<string, string> = {
@@ -82,8 +91,68 @@ export async function getCategoriesWithPhotos(): Promise<CategoryShowcaseItem[]>
         c.description ||
         `${c.photoCount} ${c.photoCount === 1 ? "fotografia" : "fotografie"} in portfolio.`,
       coverUrl: c.coverUrl!,
-      href: `/portfolio?categoria=${encodeURIComponent(c.name)}`,
+      href: `/portfolio/${c.slug}`,
+      galleryHref: `/portfolio?categoria=${encodeURIComponent(c.name)}`,
     }));
+}
+
+export async function getServiceCategories(): Promise<CategoryServiceItem[]> {
+  const categories = await getAllCategories();
+  return categories
+    .filter((c) => c.photoCount > 0)
+    .map((c) => {
+      const paragraphs = splitPageDescription(c.pageDescription);
+      const pageExcerpt =
+        paragraphs[0] ??
+        (c.description ||
+          `${c.photoCount} ${c.photoCount === 1 ? "fotografia" : "fotografie"} in portfolio.`);
+
+      return {
+        name: c.name,
+        slug: c.slug,
+        description:
+          c.description ||
+          `${c.photoCount} ${c.photoCount === 1 ? "fotografia" : "fotografie"} in portfolio.`,
+        coverUrl: c.coverUrl ?? FALLBACK_COVERS[c.name] ?? "",
+        href: `/portfolio/${c.slug}`,
+        galleryHref: `/portfolio?categoria=${encodeURIComponent(c.name)}`,
+        pageExcerpt,
+      };
+    })
+    .filter((c) => c.coverUrl);
+}
+
+export async function getCategorySlugsWithPhotos(): Promise<{ slug: string }[]> {
+  if (!prisma) return [];
+
+  try {
+    const rows = await prisma.portfolioCategory.findMany({
+      where: { photos: { some: {} } },
+      select: { slug: true },
+      orderBy: { sortOrder: "asc" },
+    });
+    return rows.map((row) => ({ slug: row.slug }));
+  } catch {
+    return [];
+  }
+}
+
+export function splitPageDescription(text: string): string[] {
+  if (!text.trim()) return [];
+  return text
+    .split(/\n\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+}
+
+export function categoryMetaDescription(
+  pageDescription: string,
+  description: string,
+  name: string
+): string {
+  const source = pageDescription.trim() || description.trim();
+  if (source) return source.length > 160 ? `${source.slice(0, 157)}…` : source;
+  return `Portfolio fotografico di Simona Scavo: categoria ${name}.`;
 }
 
 export async function getCategoryNamesWithPhotos(): Promise<string[]> {
@@ -93,7 +162,7 @@ export async function getCategoryNamesWithPhotos(): Promise<string[]> {
 
 export async function getCategoryBySlug(
   slug: string
-): Promise<(CategoryRecord & { photos: { id: number; foto_web: string; foto_hd: string }[] }) | null> {
+): Promise<CategoryDetailRecord | null> {
   if (!prisma) return null;
 
   try {
@@ -167,6 +236,7 @@ export function getFallbackShowcaseItems(): CategoryShowcaseItem[] {
       slug: c.slug,
       description: c.description,
       coverUrl: c.coverUrl!,
-      href: `/portfolio?categoria=${encodeURIComponent(c.name)}`,
+      href: `/portfolio/${c.slug}`,
+      galleryHref: `/portfolio?categoria=${encodeURIComponent(c.name)}`,
     }));
 }

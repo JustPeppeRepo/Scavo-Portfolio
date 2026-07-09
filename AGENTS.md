@@ -18,7 +18,8 @@ Portfolio fotografico Next.js 16 per Simona Scavo; foto su Vercel Blob + metadat
 
 ## Regole rapide
 
-- Modello DB: `PortfolioPhoto` (`foto_web`, `foto_hd`, `categoria`, `createdAt`) + modelli auth Better Auth
+- Modello DB: `PortfolioCategory` (nome, slug, descrizioni, cover) + `PortfolioPhoto` (FK `categoryId`, `foto_web`, `foto_hd`) + modelli auth Better Auth
+- Pagine categoria pubbliche: `/portfolio/[slug]` (testo da `pageDescription` in admin)
 - Env vars: importare sempre da `src/lib/env.ts`
 - Prisma: singleton in `src/lib/prisma.ts`; `requirePrisma()` per admin/auth
 - Lightbox: caricare HD solo on-demand, mai in griglia

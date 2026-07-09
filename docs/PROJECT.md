@@ -54,8 +54,8 @@ Ultimo aggiornamento: 2026-07-08
 ### SEO
 - `opengraph-image.tsx`, `icon.tsx`
 - JSON-LD con `sameAs` e `image`
-- `generateMetadata` per categorie portfolio
-- Sitemap con URL per categoria da DB
+- `generateMetadata` per categorie portfolio (`/portfolio/[slug]` e `?categoria=`)
+- Sitemap con URL `/portfolio/[slug]` per categoria da DB
 - Footer con link social reali
 - `not-found.tsx` con `noindex`
 - `robots.txt` disallow `/admin`

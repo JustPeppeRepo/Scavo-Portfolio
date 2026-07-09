@@ -90,3 +90,23 @@ export function ContactHero() {
     </header>
   );
 }
+
+export function ServiziHero() {
+  return (
+    <header className={`relative ${sectionPadding}`}>
+      <SiteNav />
+
+      <div className="mt-12 sm:mt-16">
+        <h1 className="font-display text-[clamp(2.75rem,15vw,9rem)] leading-[0.9] tracking-tight">
+          <Reveal delay={0.2}>Servizi</Reveal>
+        </h1>
+        <Reveal delay={0.35}>
+          <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted sm:text-base">
+            Moda, ritratti ed editoriale — ogni categoria racconta un approccio
+            diverso alla fotografia.
+          </p>
+        </Reveal>
+      </div>
+    </header>
+  );
+}

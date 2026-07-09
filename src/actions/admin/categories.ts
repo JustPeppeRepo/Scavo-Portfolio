@@ -59,6 +59,17 @@ const issueCoverTokenSchema = z.object({
   uploadId: z.string().uuid(),
 });
 
+async function revalidatePublicCategoryPaths(slug?: string, previousSlug?: string) {
+  revalidatePath("/");
+  revalidatePath("/servizi");
+  revalidatePath("/portfolio", "layout");
+  revalidatePath("/admin");
+  if (slug) revalidatePath(`/portfolio/${slug}`);
+  if (previousSlug && previousSlug !== slug) {
+    revalidatePath(`/portfolio/${previousSlug}`);
+  }
+}
+
 async function guardAdmin(): Promise<CategoryActionState | null> {
   const session = await getAdminSession();
   if (!session) {
@@ -104,9 +115,7 @@ export async function createCategory(
     },
   });
 
-  revalidatePath("/");
-  revalidatePath("/portfolio");
-  revalidatePath("/admin");
+  revalidatePublicCategoryPaths(slug || slugifyCategoryName(name) || "categoria");
 
   return { success: `Categoria "${name}" creata.` };
 }
@@ -148,9 +157,7 @@ export async function updateCategory(
     data: { name, slug, description, pageDescription, sortOrder },
   });
 
-  revalidatePath("/");
-  revalidatePath("/portfolio");
-  revalidatePath("/admin");
+  revalidatePublicCategoryPaths(slug, current.slug);
 
   return { success: "Categoria aggiornata." };
 }
@@ -188,9 +195,7 @@ export async function deleteCategory(
 
   await db.portfolioCategory.delete({ where: { id: category.id } });
 
-  revalidatePath("/");
-  revalidatePath("/portfolio");
-  revalidatePath("/admin");
+  revalidatePublicCategoryPaths(category.slug);
 
   return { success: "Categoria eliminata." };
 }
@@ -266,7 +271,7 @@ export async function updateCategoryCover(
   const db = requirePrisma();
   const category = await db.portfolioCategory.findUnique({
     where: { id: categoryId },
-    select: { id: true, coverUrl: true },
+    select: { id: true, slug: true, coverUrl: true },
   });
   if (!category) return { error: "Categoria non trovata." };
 
@@ -299,9 +304,7 @@ export async function updateCategoryCover(
       data: { coverUrl: coverBlob.url },
     });
 
-    revalidatePath("/");
-    revalidatePath("/portfolio");
-    revalidatePath("/admin");
+    revalidatePublicCategoryPaths(category.slug);
 
     return { success: "Copertina aggiornata." };
   } catch {

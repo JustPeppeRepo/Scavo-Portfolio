@@ -33,7 +33,7 @@ export function AdminCategoryManager({ categories }: Props) {
       <h2 className="mb-2 font-serif text-xl">Categorie portfolio</h2>
       <p className="mb-6 text-sm text-muted">
         Crea le categorie prima di caricare le foto. La descrizione breve appare
-        in home; la descrizione pagina servirà per la futura pagina dedicata.
+        in home; la descrizione pagina è visibile su /portfolio/[slug].
       </p>
 
       <form action={createAction} className="mb-8 space-y-3 rounded-xl border border-border bg-background p-4">
@@ -64,7 +64,7 @@ export function AdminCategoryManager({ categories }: Props) {
             rows={3}
             maxLength={2000}
             className="w-full rounded-lg border border-border bg-surface px-3 py-2"
-            placeholder="Testo esteso per la futura pagina /portfolio/[slug]"
+            placeholder="Testo esteso per /portfolio/[slug]"
           />
         </label>
         <button

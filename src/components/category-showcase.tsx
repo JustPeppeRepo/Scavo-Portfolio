@@ -76,17 +76,27 @@ function CaseRow({
           {String(index + 1).padStart(2, "0")}
         </p>
         <h3 className="mt-3 font-display text-3xl leading-none sm:mt-4 sm:text-4xl md:text-6xl lg:text-7xl">
-          {item.name}
+          <Link href={item.href} className="transition-colors hover:text-accent">
+            {item.name}
+          </Link>
         </h3>
         <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted sm:mt-6 md:text-base">
           {item.description}
         </p>
-        <Link
-          href={item.href}
-          className="mt-6 inline-block w-fit border-b border-accent pb-1 text-xs uppercase tracking-[0.25em] text-muted transition-colors hover:text-accent sm:mt-8 sm:tracking-[0.3em]"
-        >
-          Vedi portfolio →
-        </Link>
+        <div className="mt-6 flex flex-col gap-3 sm:mt-8">
+          <Link
+            href={item.href}
+            className="inline-block w-fit border-b border-accent pb-1 text-xs uppercase tracking-[0.25em] text-muted transition-colors hover:text-accent sm:tracking-[0.3em]"
+          >
+            Scopri di più →
+          </Link>
+          <Link
+            href={item.galleryHref}
+            className="inline-block w-fit text-xs uppercase tracking-[0.25em] text-muted/80 transition-colors hover:text-accent sm:tracking-[0.3em]"
+          >
+            Vedi portfolio →
+          </Link>
+        </div>
       </div>
     </motion.article>
   );

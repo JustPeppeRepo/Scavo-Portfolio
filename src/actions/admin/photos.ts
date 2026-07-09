@@ -152,7 +152,8 @@ export async function registerPhoto(
     });
 
     revalidatePath("/");
-    revalidatePath("/portfolio");
+    revalidatePath("/servizi");
+    revalidatePath("/portfolio", "layout");
 
     return { success: "Foto aggiunta al portfolio." };
   } catch {
@@ -202,7 +203,8 @@ export async function updatePhotoCategory(
   });
 
   revalidatePath("/");
-  revalidatePath("/portfolio");
+  revalidatePath("/servizi");
+  revalidatePath("/portfolio", "layout");
 
   return { success: `Categoria aggiornata per ${photoIds.length} foto.` };
 }
@@ -249,7 +251,8 @@ export async function deletePhotos(
   });
 
   revalidatePath("/");
-  revalidatePath("/portfolio");
+  revalidatePath("/servizi");
+  revalidatePath("/portfolio", "layout");
 
   return { success: `${photos.length} foto eliminate.` };
 }

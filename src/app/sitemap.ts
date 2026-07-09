@@ -3,14 +3,14 @@ import { siteConfig } from "@/lib/site";
 import { prisma } from "@/lib/prisma";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  let categories: { name: string; updatedAt: Date }[] = [];
+  let categories: { slug: string; updatedAt: Date }[] = [];
   let lastPhotoUpdate: Date | undefined;
 
   if (prisma) {
     const [categoryRows, latestPhoto] = await Promise.all([
       prisma.portfolioCategory.findMany({
         where: { photos: { some: {} } },
-        select: { name: true, updatedAt: true },
+        select: { slug: true, updatedAt: true },
         orderBy: { sortOrder: "asc" },
       }),
       prisma.portfolioPhoto.findFirst({
@@ -37,8 +37,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: `${siteConfig.url}/servizi`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
     ...categories.map((category) => ({
-      url: `${siteConfig.url}/portfolio?categoria=${encodeURIComponent(category.name)}`,
+      url: `${siteConfig.url}/portfolio/${category.slug}`,
       lastModified: category.updatedAt,
       changeFrequency: "weekly" as const,
       priority: 0.8,

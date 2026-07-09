@@ -13,15 +13,27 @@ export function createPageMetadata({
   description,
   path = "",
   noIndex = false,
+  ogImageUrl,
+  ogImageAlt,
 }: {
   title?: string;
   description?: string;
   path?: string;
   noIndex?: boolean;
+  ogImageUrl?: string;
+  ogImageAlt?: string;
 }): Metadata {
   const pageTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.title;
   const pageDescription = description ?? siteConfig.description;
   const url = `${siteConfig.url}${path}`;
+  const ogImage = ogImageUrl
+    ? {
+        url: ogImageUrl,
+        width: 1200,
+        height: 630,
+        alt: ogImageAlt ?? pageTitle,
+      }
+    : defaultOgImage;
 
   return {
     title: pageTitle,
@@ -38,13 +50,13 @@ export function createPageMetadata({
       siteName: siteConfig.name,
       title: pageTitle,
       description: pageDescription,
-      images: [defaultOgImage],
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image",
       title: pageTitle,
       description: pageDescription,
-      images: [defaultOgImage.url],
+      images: [ogImage.url],
     },
     robots: noIndex
       ? { index: false, follow: false }

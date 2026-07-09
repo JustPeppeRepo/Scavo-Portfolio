@@ -6,16 +6,16 @@ import { EASE } from "@/components/reveal";
 
 function PortraitFrame() {
   return (
-    <div className="relative mx-auto w-full max-w-[280px] sm:max-w-[320px] md:max-w-none">
+    <div className="relative mx-auto w-full max-w-[200px] sm:max-w-[220px] md:max-w-[200px] lg:max-w-[220px]">
       {/* Offset gold frame */}
       <div
-        className="pointer-events-none absolute -right-3 -top-3 h-full w-full border border-accent/40 sm:-right-4 sm:-top-4"
+        className="pointer-events-none absolute -right-2.5 -top-2.5 h-full w-full border border-accent/40 sm:-right-3 sm:-top-3"
         aria-hidden
       />
 
       {/* Corner ornaments */}
       <svg
-        className="pointer-events-none absolute -left-2 -top-2 h-8 w-8 text-accent sm:-left-3 sm:-top-3 sm:h-10 sm:w-10"
+        className="pointer-events-none absolute -left-1.5 -top-1.5 h-6 w-6 text-accent sm:-left-2 sm:-top-2 sm:h-7 sm:w-7"
         viewBox="0 0 40 40"
         fill="none"
         aria-hidden
@@ -27,7 +27,7 @@ function PortraitFrame() {
         />
       </svg>
       <svg
-        className="pointer-events-none absolute -bottom-2 -right-2 h-8 w-8 text-accent sm:-bottom-3 sm:-right-3 sm:h-10 sm:w-10"
+        className="pointer-events-none absolute -bottom-1.5 -right-1.5 h-6 w-6 text-accent sm:-bottom-2 sm:-right-2 sm:h-7 sm:w-7"
         viewBox="0 0 40 40"
         fill="none"
         aria-hidden
@@ -45,7 +45,7 @@ function PortraitFrame() {
             src="/images/about-portrait.png"
             alt="Simona Scavo — ritratto"
             fill
-            sizes="(max-width: 768px) 280px, 360px"
+            sizes="(max-width: 768px) 200px, 220px"
             className="object-cover object-[center_12%]"
             priority={false}
           />
@@ -60,7 +60,7 @@ function PortraitFrame() {
 
       {/* Decorative accent line */}
       <div
-        className="pointer-events-none absolute -bottom-6 left-1/2 h-px w-16 -translate-x-1/2 bg-gradient-to-r from-transparent via-accent to-transparent sm:-bottom-8 sm:w-24"
+        className="pointer-events-none absolute -bottom-5 left-1/2 h-px w-12 -translate-x-1/2 bg-gradient-to-r from-transparent via-accent to-transparent sm:-bottom-6 sm:w-16"
         aria-hidden
       />
     </div>
@@ -73,41 +73,41 @@ export function AboutSection() {
       id="about"
       className="px-5 py-20 sm:px-8 md:px-12 md:py-32"
     >
-      <div className="grid gap-12 md:grid-cols-12 md:gap-8 lg:gap-12">
-        <motion.div
-          className="md:col-span-5"
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 1, ease: EASE }}
-        >
-          <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
-            Ciao. Sono Simona
-          </p>
-          <div className="mt-6 sm:mt-8">
+      <div className="px-6 py-4 sm:px-8 sm:py-5 md:px-10 md:py-6">
+        <div className="grid gap-10 md:grid-cols-12 md:items-center md:gap-8 lg:gap-12">
+          <motion.div
+            className="flex justify-center md:col-span-5 md:justify-start"
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 1, ease: EASE }}
+          >
             <PortraitFrame />
-          </div>
-        </motion.div>
+          </motion.div>
 
-        <motion.div
-          className="flex flex-col justify-end md:col-span-7"
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 1, delay: 0.15, ease: EASE }}
-        >
-          <p className="text-base leading-relaxed text-muted md:text-lg">
-            Uso la mia passione e le mie competenze per creare immagini che
-            raccontano moda, volti e storie. Lavoro con brand, agenzie e
-            creativi per dare forma a visioni editoriali e campagne visive
-            d&apos;impatto.
-          </p>
-          <p className="mt-5 text-base leading-relaxed text-muted sm:mt-6 md:text-lg">
-            Tra Milano e Catania, unisco ricerca estetica e sensibilità
-            narrativa: ogni scatto è pensato per emozionare, non solo per
-            documentare.
-          </p>
-        </motion.div>
+          <motion.div
+            className="flex flex-col justify-center md:col-span-7"
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 1, delay: 0.15, ease: EASE }}
+          >
+            <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
+              Ciao. Sono Simona
+            </p>
+            <p className="mt-5 text-base leading-relaxed text-muted md:mt-6 md:text-lg">
+              Uso la mia passione e le mie competenze per creare immagini che
+              raccontano moda, volti e storie. Lavoro con brand, agenzie e
+              creativi per dare forma a visioni editoriali e campagne visive
+              d&apos;impatto.
+            </p>
+            <p className="mt-5 text-base leading-relaxed text-muted sm:mt-6 md:text-lg">
+              Tra Milano e Catania, unisco ricerca estetica e sensibilità
+              narrativa: ogni scatto è pensato per emozionare, non solo per
+              documentare.
+            </p>
+          </motion.div>
+        </div>
       </div>
     </section>
   );
