@@ -131,15 +131,21 @@ function CategoryRow({ category }: { category: CategoryRecord }) {
         return;
       }
 
-      const pathname = buildCategoryCoverHdPathname(category.id, file.name);
+      const pathname = buildCategoryCoverHdPathname(
+        category.id,
+        file.name,
+        uploadId
+      );
 
       const blob = await upload(pathname, file, {
         access: "public",
         handleUploadUrl: "/api/admin/upload",
+        contentType: file.type || "image/jpeg",
         clientPayload: JSON.stringify({
           filename: file.name,
           purpose: "category-cover",
           categoryId: category.id,
+          uploadId,
         }),
       });
 

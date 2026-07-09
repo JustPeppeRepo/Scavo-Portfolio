@@ -49,11 +49,12 @@ export function buildWebPathname(uploadId: string): string {
 
 export function buildCategoryCoverHdPathname(
   categoryId: number,
-  filename: string
+  filename: string,
+  uploadId: string
 ): string {
   const ext = filename.split(".").pop()?.toLowerCase() ?? "jpg";
   const safeExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "jpg";
-  return `categories/${categoryId}/upload/hd.${safeExt}`;
+  return `categories/${categoryId}/upload/${uploadId}/hd.${safeExt}`;
 }
 
 export function buildCategoryCoverPathname(categoryId: number): string {
@@ -62,9 +63,20 @@ export function buildCategoryCoverPathname(categoryId: number): string {
 
 export function isCategoryCoverHdPathname(
   pathname: string,
-  categoryId: number
+  categoryId: number,
+  uploadId?: string
 ): boolean {
-  return pathname.startsWith(`categories/${categoryId}/upload/hd.`);
+  const pattern = new RegExp(`^categories/${categoryId}/upload/[^/]+/hd\\.`);
+  if (!pattern.test(pathname)) return false;
+  if (!uploadId) return true;
+  return pathname.startsWith(`categories/${categoryId}/upload/${uploadId}/hd.`);
+}
+
+export function extractCategoryCoverUploadIdFromPathname(
+  pathname: string
+): string | null {
+  const match = pathname.match(/\/categories\/\d+\/upload\/([^/]+)\/hd\./);
+  return match?.[1] ?? null;
 }
 
 /** Estrae l'ID upload dal pathname `photos/uploads/{id}/hd.*`. */

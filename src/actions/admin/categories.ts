@@ -7,6 +7,7 @@ import {
   buildCategoryCoverPathname,
   fetchBlobWithLimit,
   isAllowedBlobUrl,
+  extractCategoryCoverUploadIdFromPathname,
   isCategoryCoverHdPathname,
 } from "@/lib/blob/photos";
 import {
@@ -252,7 +253,12 @@ export async function updateCategoryCover(
     return { error: "URL immagine non valido." };
   }
 
-  if (!isCategoryCoverHdPathname(pathname, categoryId)) {
+  if (!isCategoryCoverHdPathname(pathname, categoryId, uploadId)) {
+    return { error: "Percorso upload copertina non valido." };
+  }
+
+  const urlUploadId = extractCategoryCoverUploadIdFromPathname(pathname);
+  if (!urlUploadId || urlUploadId !== uploadId) {
     return { error: "Percorso upload copertina non valido." };
   }
 
@@ -285,6 +291,7 @@ export async function updateCategoryCover(
       contentType,
       token: env.BLOB_READ_WRITE_TOKEN,
       addRandomSuffix: false,
+      allowOverwrite: true,
     });
 
     await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN });

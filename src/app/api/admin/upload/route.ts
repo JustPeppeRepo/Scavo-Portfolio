@@ -1,10 +1,10 @@
 import {
+  generateClientTokenFromReadWriteToken,
   handleUpload,
   type HandleUploadBody,
 } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
-import { createBlobClientToken } from "@/lib/blob/client-token";
 import {
   buildCategoryCoverHdPathname,
   buildHdUploadPathname,
@@ -57,11 +57,15 @@ function resolveUploadPathname(
 
   if (payload.purpose === "category-cover") {
     const categoryId = Number(payload.categoryId);
+    const uploadId = payload.uploadId;
     if (!Number.isInteger(categoryId) || categoryId <= 0) {
       throw new Error("Categoria copertina non valida");
     }
+    if (!uploadId) {
+      throw new Error("ID upload copertina mancante");
+    }
     return {
-      pathname: buildCategoryCoverHdPathname(categoryId, filename),
+      pathname: buildCategoryCoverHdPathname(categoryId, filename, uploadId),
       payload,
     };
   }
@@ -177,14 +181,12 @@ export async function POST(request: Request): Promise<NextResponse> {
         clientPayload
       );
 
-      const isCategoryCover = payload.purpose === "category-cover";
-
-      const clientToken = createBlobClientToken(blobToken, {
+      const clientToken = await generateClientTokenFromReadWriteToken({
+        token: blobToken,
         pathname,
         allowedContentTypes: ["image/jpeg", "image/png", "image/webp"],
         maximumSizeInBytes: MAX_FILE_BYTES,
         addRandomSuffix: false,
-        allowOverwrite: isCategoryCover,
         validUntil: Date.now() + CLIENT_TOKEN_TTL_MS,
         multipart: multipart ?? false,
         tokenPayload: JSON.stringify({
@@ -211,7 +213,7 @@ export async function POST(request: Request): Promise<NextResponse> {
           data: {
             pathname,
             purpose: payload.purpose ?? "photo",
-            allowOverwrite: isCategoryCover,
+            uploadId: payload.uploadId ?? null,
             tokenPrefix: clientToken.split("_").slice(0, 4).join("_"),
           },
           timestamp: Date.now(),
