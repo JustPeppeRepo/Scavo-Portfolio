@@ -6,6 +6,7 @@ type ClientTokenOptions = {
   allowedContentTypes: string[];
   maximumSizeInBytes: number;
   addRandomSuffix: boolean;
+  allowOverwrite?: boolean;
   validUntil: number;
   multipart: boolean;
   tokenPayload?: string;
@@ -31,6 +32,9 @@ export function createBlobClientToken(
       allowedContentTypes: options.allowedContentTypes,
       maximumSizeInBytes: options.maximumSizeInBytes,
       addRandomSuffix: options.addRandomSuffix,
+      ...(options.allowOverwrite !== undefined
+        ? { allowOverwrite: options.allowOverwrite }
+        : {}),
       validUntil: options.validUntil,
       multipart: options.multipart,
       tokenPayload: options.tokenPayload,

@@ -177,11 +177,14 @@ export async function POST(request: Request): Promise<NextResponse> {
         clientPayload
       );
 
+      const isCategoryCover = payload.purpose === "category-cover";
+
       const clientToken = createBlobClientToken(blobToken, {
         pathname,
         allowedContentTypes: ["image/jpeg", "image/png", "image/webp"],
         maximumSizeInBytes: MAX_FILE_BYTES,
         addRandomSuffix: false,
+        allowOverwrite: isCategoryCover,
         validUntil: Date.now() + CLIENT_TOKEN_TTL_MS,
         multipart: multipart ?? false,
         tokenPayload: JSON.stringify({
@@ -201,13 +204,14 @@ export async function POST(request: Request): Promise<NextResponse> {
         },
         body: JSON.stringify({
           sessionId: "42004e",
-          runId: "cover-upload-v2",
-          hypothesisId: "H4",
+          runId: "cover-upload-v3",
+          hypothesisId: "H6",
           location: "src/app/api/admin/upload/route.ts:token-generated",
           message: "client token generated",
           data: {
             pathname,
             purpose: payload.purpose ?? "photo",
+            allowOverwrite: isCategoryCover,
             tokenPrefix: clientToken.split("_").slice(0, 4).join("_"),
           },
           timestamp: Date.now(),
