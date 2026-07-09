@@ -124,15 +124,19 @@ function sleep(ms: number): Promise<void> {
 }
 
 async function fetchBlobOnce(url: string): Promise<Buffer | null> {
-  const response = await fetch(url, { cache: "no-store" });
-  if (!response.ok) return null;
+  try {
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok) return null;
 
-  const length = Number(response.headers.get("content-length") ?? 0);
-  if (length > MAX_FETCH_BYTES) return null;
+    const length = Number(response.headers.get("content-length") ?? 0);
+    if (length > MAX_FETCH_BYTES) return null;
 
-  const buffer = Buffer.from(await response.arrayBuffer());
-  if (buffer.byteLength > MAX_FETCH_BYTES) return null;
-  return buffer;
+    const buffer = Buffer.from(await response.arrayBuffer());
+    if (buffer.byteLength > MAX_FETCH_BYTES) return null;
+    return buffer;
+  } catch {
+    return null;
+  }
 }
 
 /** Scarica un blob con limite dimensione (retry breve post-upload). */

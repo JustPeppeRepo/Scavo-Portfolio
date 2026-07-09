@@ -6,6 +6,7 @@ import { getAllCategories } from "@/lib/categories";
 import { requirePrisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export default async function AdminDashboardPage() {
   const [photos, categories] = await Promise.all([

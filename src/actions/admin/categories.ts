@@ -13,7 +13,8 @@ import {
   ensureUniqueSlug,
 } from "@/lib/categories";
 import { getAdminSession } from "@/lib/admin/session";
-import { requireAdminEnv } from "@/lib/env";
+import { isProduction, requireAdminEnv } from "@/lib/env";
+import { processCoverWeb } from "@/lib/images/process-photo";
 import { requirePrisma } from "@/lib/prisma";
 import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
 import { slugifyCategoryName } from "@/lib/slug";
@@ -58,6 +59,17 @@ const issueCoverTokenSchema = z.object({
 
 async function revalidatePublicCategoryPaths(slug?: string, previousSlug?: string) {
   safeRevalidatePublicPaths({ slug, previousSlug, includeAdmin: true });
+}
+
+function processingError(
+  scope: string,
+  error: unknown,
+  fallback: string
+): CategoryActionState {
+  console.error(`[${scope}]`, error);
+  if (isProduction) return { error: fallback };
+  const detail = error instanceof Error ? error.message : String(error);
+  return { error: `${fallback} (${detail})` };
 }
 
 async function guardAdmin(): Promise<CategoryActionState | null> {
@@ -256,46 +268,66 @@ export async function updateCategoryCover(
   });
   if (!category) return { error: "Categoria non trovata." };
 
+  const inputBuffer = await fetchBlobWithLimit(hdUrl);
+  if (!inputBuffer) {
+    return { error: "Impossibile leggere l'immagine." };
+  }
+
+  let web: Buffer;
+  let contentType: "image/webp";
   try {
-    const inputBuffer = await fetchBlobWithLimit(hdUrl);
-    if (!inputBuffer) {
-      return { error: "Impossibile leggere l'immagine." };
-    }
+    ({ web, contentType } = await processCoverWeb(inputBuffer));
+  } catch (error) {
+    return processingError(
+      "updateCategoryCover:sharp",
+      error,
+      "Impossibile elaborare la copertina. Verifica formato e dimensione."
+    );
+  }
 
-    const { processCoverWeb } = await import("@/lib/images/process-photo");
-    const { web, contentType } = await processCoverWeb(inputBuffer);
-    const coverPath = buildCategoryCoverPathname(categoryId);
+  const coverPath = buildCategoryCoverPathname(categoryId);
 
-    const coverBlob = await put(coverPath, web, {
+  let coverBlob: Awaited<ReturnType<typeof put>>;
+  try {
+    coverBlob = await put(coverPath, web, {
       access: "public",
       contentType,
       token: env.BLOB_READ_WRITE_TOKEN,
       addRandomSuffix: false,
       allowOverwrite: true,
     });
+  } catch (error) {
+    return processingError(
+      "updateCategoryCover:blob",
+      error,
+      "Errore durante il salvataggio della copertina su storage."
+    );
+  }
 
-    await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(
+  await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(() => undefined);
+
+  if (category.coverUrl && isAllowedBlobUrl(category.coverUrl)) {
+    await del(category.coverUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(
       () => undefined
     );
+  }
 
-    if (category.coverUrl && isAllowedBlobUrl(category.coverUrl)) {
-      await del(category.coverUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(
-        () => undefined
-      );
-    }
-
+  try {
     await db.portfolioCategory.update({
       where: { id: categoryId },
       data: { coverUrl: coverBlob.url },
     });
   } catch (error) {
-    console.error("[updateCategoryCover]", error);
     try {
-      await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN });
+      await del(coverBlob.url, { token: env.BLOB_READ_WRITE_TOKEN });
     } catch {
-      // best-effort
+      // best-effort cleanup
     }
-    return { error: "Errore durante l'elaborazione della copertina." };
+    return processingError(
+      "updateCategoryCover:db",
+      error,
+      "Errore durante il salvataggio della copertina nel database."
+    );
   }
 
   revalidatePublicCategoryPaths(category.slug);

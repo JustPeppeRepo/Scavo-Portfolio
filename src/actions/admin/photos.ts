@@ -9,7 +9,8 @@ import {
   fetchBlobWithLimit,
   isAllowedBlobUrl,
 } from "@/lib/blob/photos";
-import { requireAdminEnv } from "@/lib/env";
+import { isProduction, requireAdminEnv } from "@/lib/env";
+import { processPhotoVariants } from "@/lib/images/process-photo";
 import { requirePrisma } from "@/lib/prisma";
 import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
 import { createUploadToken, verifyUploadToken } from "@/lib/upload-token";
@@ -38,6 +39,17 @@ const idsSchema = z.object({
 const updateCategorySchema = idsSchema.extend({
   categoryId: z.coerce.number().int().positive(),
 });
+
+function processingError(
+  scope: string,
+  error: unknown,
+  fallback: string
+): PhotoActionState {
+  console.error(`[${scope}]`, error);
+  if (isProduction) return { error: fallback };
+  const detail = error instanceof Error ? error.message : String(error);
+  return { error: `${fallback} (${detail})` };
+}
 
 async function guardAdmin(): Promise<PhotoActionState | null> {
   const session = await getAdminSession();
@@ -114,19 +126,29 @@ export async function registerPhoto(
     return { error: "Configurazione storage mancante." };
   }
 
+  const inputBuffer = await fetchBlobWithLimit(hdUrl);
+  if (!inputBuffer) {
+    return { error: "Impossibile leggere l'immagine HD." };
+  }
+
+  let variants: Awaited<ReturnType<typeof processPhotoVariants>>;
   try {
-    const inputBuffer = await fetchBlobWithLimit(hdUrl);
-    if (!inputBuffer) {
-      return { error: "Impossibile leggere l'immagine HD." };
-    }
+    variants = await processPhotoVariants(inputBuffer);
+  } catch (error) {
+    return processingError(
+      "registerPhoto:sharp",
+      error,
+      "Impossibile elaborare l'immagine. Verifica formato e dimensione."
+    );
+  }
 
-    const { processPhotoVariants } = await import("@/lib/images/process-photo");
-    const variants = await processPhotoVariants(inputBuffer);
+  const webPath = buildWebPathname(uploadId);
+  const hdPath = `photos/${uploadId}/hd.jpg`;
 
-    const webPath = buildWebPathname(uploadId);
-    const hdPath = `photos/${uploadId}/hd.jpg`;
-
-    const [webBlob, hdBlob] = await Promise.all([
+  let webBlob: Awaited<ReturnType<typeof put>>;
+  let hdBlob: Awaited<ReturnType<typeof put>>;
+  try {
+    [webBlob, hdBlob] = await Promise.all([
       put(webPath, variants.web, {
         access: "public",
         contentType: variants.webContentType,
@@ -142,11 +164,17 @@ export async function registerPhoto(
         allowOverwrite: true,
       }),
     ]);
-
-    await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(
-      () => undefined
+  } catch (error) {
+    return processingError(
+      "registerPhoto:blob",
+      error,
+      "Errore durante il salvataggio su storage."
     );
+  }
 
+  await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(() => undefined);
+
+  try {
     await requirePrisma().portfolioPhoto.create({
       data: {
         foto_web: webBlob.url,
@@ -155,13 +183,17 @@ export async function registerPhoto(
       },
     });
   } catch (error) {
-    console.error("[registerPhoto]", error);
     try {
-      await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN });
+      await del(webBlob.url, { token: env.BLOB_READ_WRITE_TOKEN });
+      await del(hdBlob.url, { token: env.BLOB_READ_WRITE_TOKEN });
     } catch {
       // best-effort cleanup
     }
-    return { error: "Errore durante l'elaborazione della foto." };
+    return processingError(
+      "registerPhoto:db",
+      error,
+      "Errore durante il salvataggio nel database."
+    );
   }
 
   safeRevalidatePublicPaths();
