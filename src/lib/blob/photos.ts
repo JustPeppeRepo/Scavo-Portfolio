@@ -1,6 +1,24 @@
 const BLOB_HOST_SUFFIX = ".public.blob.vercel-storage.com";
 const MAX_FETCH_BYTES = 50 * 1024 * 1024;
 
+/** Estrae lo store id da un BLOB_READ_WRITE_TOKEN Vercel. */
+export function extractBlobStoreId(readWriteToken: string): string | null {
+  if (!readWriteToken.startsWith("vercel_blob_rw_")) return null;
+  let rest = readWriteToken.slice("vercel_blob_rw_".length);
+  if (rest.startsWith("store_")) {
+    rest = rest.slice("store_".length);
+  }
+  const secretSep = rest.indexOf("_");
+  if (secretSep <= 0) return null;
+  const storeId = rest.slice(0, secretSep);
+  return storeId || null;
+}
+
+/** Verifica che il token Blob sia nel formato atteso (non placeholder). */
+export function isValidBlobReadWriteToken(token: string): boolean {
+  return extractBlobStoreId(token) !== null;
+}
+
 /** Accetta solo URL HTTPS dello store Vercel Blob configurato. */
 export function isAllowedBlobUrl(url: string): boolean {
   try {
