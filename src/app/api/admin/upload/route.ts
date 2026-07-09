@@ -1,8 +1,4 @@
-import {
-  generateClientTokenFromReadWriteToken,
-  handleUpload,
-  type HandleUploadBody,
-} from "@vercel/blob/client";
+import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import {
@@ -91,7 +87,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "42004e" },
     body: JSON.stringify({
       sessionId: "42004e",
-      runId: "cover-upload-v2",
+      runId: "upload-build-fix",
       hypothesisId: "H1",
       location: "src/app/api/admin/upload/route.ts:POST-entry",
       message: "upload route hit",
@@ -125,22 +121,6 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const storeId = extractBlobStoreId(blobToken);
   if (!storeId) {
-    // #region agent log
-    fetch("http://127.0.0.1:7730/ingest/dddb0bba-538e-432e-a568-0921968b62bc", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "42004e" },
-      body: JSON.stringify({
-        sessionId: "42004e",
-        runId: "cover-upload-v2",
-        hypothesisId: "H3",
-        location: "src/app/api/admin/upload/route.ts:invalid-blob-token",
-        message: "blob token store id invalid",
-        data: { storeIdPresent: Boolean(storeId) },
-        timestamp: Date.now(),
-      }),
-    }).catch(() => {});
-    // #endregion
-
     return NextResponse.json(
       {
         error:
@@ -153,77 +133,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const userId = session.user.id;
   const body = (await request.json()) as HandleUploadBody;
 
-  // #region agent log
-  fetch("http://127.0.0.1:7730/ingest/dddb0bba-538e-432e-a568-0921968b62bc", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "42004e" },
-    body: JSON.stringify({
-      sessionId: "42004e",
-      runId: "cover-upload-v2",
-      hypothesisId: "H4",
-      location: "src/app/api/admin/upload/route.ts:POST-body",
-      message: "upload body received",
-      data: {
-        type: (body as { type?: string }).type,
-        pathname: (body as { payload?: { pathname?: string } }).payload?.pathname,
-        storeIdPrefix: storeId.slice(0, 4),
-      },
-      timestamp: Date.now(),
-    }),
-  }).catch(() => {});
-  // #endregion
-
   try {
-    if (body.type === "blob.generate-client-token") {
-      const { pathname: clientPathname, clientPayload, multipart } = body.payload;
-      const { pathname, payload } = resolveUploadPathname(
-        clientPathname,
-        clientPayload
-      );
-
-      const clientToken = await generateClientTokenFromReadWriteToken({
-        token: blobToken,
-        pathname,
-        allowedContentTypes: ["image/jpeg", "image/png", "image/webp"],
-        maximumSizeInBytes: MAX_FILE_BYTES,
-        addRandomSuffix: false,
-        validUntil: Date.now() + CLIENT_TOKEN_TTL_MS,
-        multipart: multipart ?? false,
-        tokenPayload: JSON.stringify({
-          userId,
-          uploadId: payload.uploadId ?? null,
-          categoryId: payload.categoryId ?? null,
-          purpose: payload.purpose ?? "photo",
-        }),
-      });
-
-      // #region agent log
-      fetch("http://127.0.0.1:7730/ingest/dddb0bba-538e-432e-a568-0921968b62bc", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Debug-Session-Id": "42004e",
-        },
-        body: JSON.stringify({
-          sessionId: "42004e",
-          runId: "cover-upload-v3",
-          hypothesisId: "H6",
-          location: "src/app/api/admin/upload/route.ts:token-generated",
-          message: "client token generated",
-          data: {
-            pathname,
-            purpose: payload.purpose ?? "photo",
-            uploadId: payload.uploadId ?? null,
-            tokenPrefix: clientToken.split("_").slice(0, 4).join("_"),
-          },
-          timestamp: Date.now(),
-        }),
-      }).catch(() => {});
-      // #endregion
-
-      return NextResponse.json({ type: body.type, clientToken });
-    }
-
     const jsonResponse = await handleUpload({
       body,
       request,
@@ -234,17 +144,45 @@ export async function POST(request: Request): Promise<NextResponse> {
           clientPayload
         );
 
+        if (pathname !== clientPathname) {
+          throw new Error("Pathname upload non allineato tra client e server");
+        }
+
+        // #region agent log
+        fetch("http://127.0.0.1:7730/ingest/dddb0bba-538e-432e-a568-0921968b62bc", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Debug-Session-Id": "42004e",
+          },
+          body: JSON.stringify({
+            sessionId: "42004e",
+            runId: "upload-build-fix",
+            hypothesisId: "H4",
+            location: "src/app/api/admin/upload/route.ts:onBeforeGenerateToken",
+            message: "token constraints resolved",
+            data: {
+              pathname,
+              purpose: payload.purpose ?? "photo",
+              uploadId: payload.uploadId ?? null,
+              storeIdPrefix: storeId.slice(0, 4),
+            },
+            timestamp: Date.now(),
+          }),
+        }).catch(() => {});
+        // #endregion
+
         return {
-          pathname,
           allowedContentTypes: ["image/jpeg", "image/png", "image/webp"],
           maximumSizeInBytes: MAX_FILE_BYTES,
+          addRandomSuffix: false,
+          validUntil: Date.now() + CLIENT_TOKEN_TTL_MS,
           tokenPayload: JSON.stringify({
             userId,
             uploadId: payload.uploadId ?? null,
             categoryId: payload.categoryId ?? null,
             purpose: payload.purpose ?? "photo",
           }),
-          addRandomSuffix: false,
         };
       },
       onUploadCompleted: async () => {
@@ -263,10 +201,10 @@ export async function POST(request: Request): Promise<NextResponse> {
       headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "42004e" },
       body: JSON.stringify({
         sessionId: "42004e",
-        runId: "cover-upload-v2",
+        runId: "upload-build-fix",
         hypothesisId: "H3",
         location: "src/app/api/admin/upload/route.ts:POST-error",
-        message: "upload handler failed",
+        message: "handleUpload failed",
         data: { errorMessage },
         timestamp: Date.now(),
       }),

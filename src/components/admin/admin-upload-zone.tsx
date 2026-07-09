@@ -68,6 +68,7 @@ export function AdminUploadZone({
       const blob = await upload(pathname, item.file, {
         access: "public",
         handleUploadUrl: "/api/admin/upload",
+        contentType: item.file.type || "image/jpeg",
         clientPayload: JSON.stringify({
           filename: item.file.name,
           uploadId,
