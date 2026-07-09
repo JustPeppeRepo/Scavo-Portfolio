@@ -2,25 +2,20 @@
 
 import { del } from "@vercel/blob";
 import { z } from "zod";
+import { persistCategoryCover } from "@/lib/admin/persist-uploads";
 import {
-  buildCategoryCoverPathname,
-  blobStoreMatchesToken,
-  fetchBlobWithLimit,
   isAllowedBlobUrl,
-  isCategoryCoverHdPathname,
 } from "@/lib/blob/photos";
-import { putImageBuffer } from "@/lib/blob/upload";
 import {
   categoryExists,
   ensureUniqueSlug,
 } from "@/lib/categories";
 import { getAdminSession } from "@/lib/admin/session";
-import { isProduction, requireAdminEnv } from "@/lib/env";
-import { processCoverWeb } from "@/lib/images/process-photo";
+import { requireAdminEnv } from "@/lib/env";
 import { requirePrisma } from "@/lib/prisma";
 import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
 import { slugifyCategoryName } from "@/lib/slug";
-import { createUploadToken, verifyUploadToken } from "@/lib/upload-token";
+import { createUploadToken } from "@/lib/upload-token";
 
 export type CategoryActionState = {
   error?: string;
@@ -61,17 +56,6 @@ const issueCoverTokenSchema = z.object({
 
 async function revalidatePublicCategoryPaths(slug?: string, previousSlug?: string) {
   safeRevalidatePublicPaths({ slug, previousSlug, includeAdmin: true });
-}
-
-function processingError(
-  scope: string,
-  error: unknown,
-  fallback: string
-): CategoryActionState {
-  console.error(`[${scope}]`, error);
-  if (isProduction) return { error: fallback };
-  const detail = error instanceof Error ? error.message : String(error);
-  return { error: `${fallback} (${detail})` };
 }
 
 async function guardAdmin(): Promise<CategoryActionState | null> {
@@ -242,100 +226,8 @@ export async function updateCategoryCover(
   });
   if (!parsed.success) return { error: "Dati copertina non validi." };
 
-  const { categoryId, hdUrl, uploadId, uploadToken } = parsed.data;
-
-  if (!verifyUploadToken(uploadToken, uploadId, session.user.id)) {
-    return { error: "Token upload non valido o scaduto." };
-  }
-
-  if (!isAllowedBlobUrl(hdUrl)) {
-    return { error: "URL immagine non consentito." };
-  }
-
-  if (!isCategoryCoverHdPathname(new URL(hdUrl).pathname, categoryId, uploadId)) {
-    return { error: "Percorso upload copertina non valido." };
-  }
-
-  let env: ReturnType<typeof requireAdminEnv>;
-  try {
-    env = requireAdminEnv();
-  } catch {
-    return { error: "Configurazione storage mancante." };
-  }
-
-  const db = requirePrisma();
-  const category = await db.portfolioCategory.findUnique({
-    where: { id: categoryId },
-    select: { id: true, slug: true, coverUrl: true },
+  return persistCategoryCover({
+    ...parsed.data,
+    userId: session.user.id,
   });
-  if (!category) return { error: "Categoria non trovata." };
-
-  if (!blobStoreMatchesToken(hdUrl, env.BLOB_READ_WRITE_TOKEN)) {
-    return {
-      error:
-        "Store Blob non allineato: verifica BLOB_READ_WRITE_TOKEN nel progetto Vercel.",
-    };
-  }
-
-  const inputBuffer = await fetchBlobWithLimit(hdUrl);
-  if (!inputBuffer) {
-    return { error: "Impossibile leggere l'immagine." };
-  }
-
-  let web: Buffer;
-  let contentType: "image/webp";
-  try {
-    ({ web, contentType } = await processCoverWeb(inputBuffer));
-  } catch (error) {
-    return processingError(
-      "updateCategoryCover:sharp",
-      error,
-      "Impossibile elaborare la copertina. Verifica formato e dimensione."
-    );
-  }
-
-  const coverPath = buildCategoryCoverPathname(categoryId);
-
-  let coverBlob: Awaited<ReturnType<typeof putImageBuffer>>;
-  try {
-    coverBlob = await putImageBuffer(coverPath, web, {
-      contentType,
-      token: env.BLOB_READ_WRITE_TOKEN,
-    });
-  } catch (error) {
-    return processingError(
-      "updateCategoryCover:blob",
-      error,
-      "Errore Vercel Blob: verifica che lo store sia collegato al progetto e che BLOB_READ_WRITE_TOKEN sia valido."
-    );
-  }
-
-  await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(() => undefined);
-
-  if (category.coverUrl && isAllowedBlobUrl(category.coverUrl)) {
-    await del(category.coverUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(
-      () => undefined
-    );
-  }
-
-  try {
-    await db.portfolioCategory.update({
-      where: { id: categoryId },
-      data: { coverUrl: coverBlob.url },
-    });
-  } catch (error) {
-    try {
-      await del(coverBlob.url, { token: env.BLOB_READ_WRITE_TOKEN });
-    } catch {
-      // best-effort cleanup
-    }
-    return processingError(
-      "updateCategoryCover:db",
-      error,
-      "Errore durante il salvataggio della copertina nel database."
-    );
-  }
-
-  revalidatePublicCategoryPaths(category.slug);
-  return { success: "Copertina aggiornata." };
 }

@@ -3,7 +3,7 @@
 import { upload } from "@vercel/blob/client";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
-import { issueUploadToken, registerPhoto } from "@/actions/admin/photos";
+import { issueUploadToken } from "@/actions/admin/photos";
 import type { CategoryRecord } from "@/lib/categories";
 import { buildHdUploadPathname } from "@/lib/blob/photos";
 
@@ -79,14 +79,19 @@ export function AdminUploadZone({
 
       updateItem(item.id, { status: "processing", message: "Ottimizzazione..." });
 
-      const formData = new FormData();
-      formData.set("hdUrl", blob.url);
-      formData.set("categoryId", String(categoryId));
-      formData.set("uploadId", uploadId);
-      formData.set("uploadToken", tokenResult.uploadToken);
+      const response = await fetch("/api/admin/register-photo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          hdUrl: blob.url,
+          categoryId,
+          uploadId,
+          uploadToken: tokenResult.uploadToken,
+        }),
+      });
 
-      const result = await registerPhoto({}, formData);
-      if (result.error) {
+      const result = (await response.json()) as { error?: string; success?: string };
+      if (!response.ok || result.error) {
         updateItem(item.id, { status: "error", message: result.error });
         return;
       }

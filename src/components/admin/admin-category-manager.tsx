@@ -9,7 +9,6 @@ import {
   deleteCategory,
   issueCategoryCoverUploadToken,
   updateCategory,
-  updateCategoryCover,
   type CategoryActionState,
 } from "@/actions/admin/categories";
 import type { CategoryRecord } from "@/lib/categories";
@@ -151,13 +150,25 @@ function CategoryRow({ category }: { category: CategoryRecord }) {
         }),
       });
 
-      const formData = new FormData();
-      formData.set("categoryId", String(category.id));
-      formData.set("hdUrl", blob.url);
-      formData.set("uploadId", uploadId);
-      formData.set("uploadToken", tokenResult.uploadToken);
+      const response = await fetch("/api/admin/category-cover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          categoryId: category.id,
+          hdUrl: blob.url,
+          uploadId,
+          uploadToken: tokenResult.uploadToken,
+        }),
+      });
 
-      const result = await updateCategoryCover({}, formData);
+      const result = (await response.json()) as {
+        error?: string;
+        success?: string;
+      };
+      if (!response.ok || result.error) {
+        setCoverState({ error: result.error ?? "Upload copertina fallito." });
+        return;
+      }
       setCoverState(result);
       if (result.success) router.refresh();
     } catch {

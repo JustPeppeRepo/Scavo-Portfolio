@@ -2,21 +2,13 @@
 
 import { del } from "@vercel/blob";
 import { z } from "zod";
+import { persistPortfolioPhoto } from "@/lib/admin/persist-uploads";
 import { getAdminSession } from "@/lib/admin/session";
-import {
-  blobStoreMatchesToken,
-  buildHdPathname,
-  buildWebPathname,
-  extractUploadIdFromHdUrl,
-  fetchBlobWithLimit,
-  isAllowedBlobUrl,
-} from "@/lib/blob/photos";
-import { copyBlobToPath, putImageBuffer } from "@/lib/blob/upload";
-import { isProduction, requireAdminEnv } from "@/lib/env";
-import { processPhotoWeb } from "@/lib/images/process-photo";
+import { requireAdminEnv } from "@/lib/env";
 import { requirePrisma } from "@/lib/prisma";
 import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
-import { createUploadToken, verifyUploadToken } from "@/lib/upload-token";
+import { isAllowedBlobUrl } from "@/lib/blob/photos";
+import { createUploadToken } from "@/lib/upload-token";
 
 export type PhotoActionState = {
   error?: string;
@@ -43,17 +35,6 @@ const updateCategorySchema = idsSchema.extend({
   categoryId: z.coerce.number().int().positive(),
 });
 
-function processingError(
-  scope: string,
-  error: unknown,
-  fallback: string
-): PhotoActionState {
-  console.error(`[${scope}]`, error);
-  if (isProduction) return { error: fallback };
-  const detail = error instanceof Error ? error.message : String(error);
-  return { error: `${fallback} (${detail})` };
-}
-
 async function guardAdmin(): Promise<PhotoActionState | null> {
   const session = await getAdminSession();
   if (!session) {
@@ -79,6 +60,7 @@ export async function issueUploadToken(
   };
 }
 
+/** Preferire POST /api/admin/register-photo dal client. */
 export async function registerPhoto(
   _prev: PhotoActionState,
   formData: FormData
@@ -95,113 +77,12 @@ export async function registerPhoto(
     uploadId: formData.get("uploadId"),
     uploadToken: formData.get("uploadToken"),
   });
-  if (!parsed.success) {
-    return { error: "Dati non validi." };
-  }
+  if (!parsed.success) return { error: "Dati non validi." };
 
-  const { hdUrl, categoryId, uploadId, uploadToken } = parsed.data;
-
-  if (!verifyUploadToken(uploadToken, uploadId, session.user.id)) {
-    return { error: "Token upload non valido o scaduto." };
-  }
-
-  if (!isAllowedBlobUrl(hdUrl)) {
-    return { error: "URL immagine non consentito." };
-  }
-
-  const urlUploadId = extractUploadIdFromHdUrl(hdUrl);
-  if (!urlUploadId || urlUploadId !== uploadId) {
-    return { error: "Percorso upload non valido." };
-  }
-
-  const category = await requirePrisma().portfolioCategory.findUnique({
-    where: { id: categoryId },
-    select: { id: true },
+  return persistPortfolioPhoto({
+    ...parsed.data,
+    userId: session.user.id,
   });
-  if (!category) {
-    return { error: "Categoria non valida." };
-  }
-
-  let env: ReturnType<typeof requireAdminEnv>;
-  try {
-    env = requireAdminEnv();
-  } catch {
-    return { error: "Configurazione storage mancante." };
-  }
-
-  if (!blobStoreMatchesToken(hdUrl, env.BLOB_READ_WRITE_TOKEN)) {
-    return {
-      error:
-        "Store Blob non allineato: verifica BLOB_READ_WRITE_TOKEN nel progetto Vercel.",
-    };
-  }
-
-  const inputBuffer = await fetchBlobWithLimit(hdUrl);
-  if (!inputBuffer) {
-    return { error: "Impossibile leggere l'immagine HD." };
-  }
-
-  let web: Buffer;
-  let webContentType: "image/webp";
-  try {
-    ({ web, contentType: webContentType } = await processPhotoWeb(inputBuffer));
-  } catch (error) {
-    return processingError(
-      "registerPhoto:sharp",
-      error,
-      "Impossibile elaborare l'immagine. Verifica formato e dimensione."
-    );
-  }
-
-  const webPath = buildWebPathname(uploadId);
-  const hdPath = buildHdPathname(uploadId, hdUrl);
-
-  let webBlob: Awaited<ReturnType<typeof putImageBuffer>>;
-  let hdBlob: Awaited<ReturnType<typeof copyBlobToPath>>;
-  try {
-    webBlob = await putImageBuffer(webPath, web, {
-      contentType: webContentType,
-      token: env.BLOB_READ_WRITE_TOKEN,
-    });
-    hdBlob = await copyBlobToPath(
-      hdUrl,
-      hdPath,
-      env.BLOB_READ_WRITE_TOKEN
-    );
-  } catch (error) {
-    return processingError(
-      "registerPhoto:blob",
-      error,
-      "Errore Vercel Blob: verifica che lo store sia collegato al progetto e che BLOB_READ_WRITE_TOKEN sia valido."
-    );
-  }
-
-  await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(() => undefined);
-
-  try {
-    await requirePrisma().portfolioPhoto.create({
-      data: {
-        foto_web: webBlob.url,
-        foto_hd: hdBlob.url,
-        categoryId,
-      },
-    });
-  } catch (error) {
-    try {
-      await del(webBlob.url, { token: env.BLOB_READ_WRITE_TOKEN });
-      await del(hdBlob.url, { token: env.BLOB_READ_WRITE_TOKEN });
-    } catch {
-      // best-effort cleanup
-    }
-    return processingError(
-      "registerPhoto:db",
-      error,
-      "Errore durante il salvataggio nel database."
-    );
-  }
-
-  safeRevalidatePublicPaths();
-  return { success: "Foto aggiunta al portfolio." };
 }
 
 export async function updatePhotoCategory(
