@@ -4,7 +4,6 @@ import { del, put } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
-  buildCategoryCoverHdPathname,
   buildCategoryCoverPathname,
   fetchBlobWithLimit,
   isAllowedBlobUrl,
@@ -13,11 +12,9 @@ import {
 import {
   categoryExists,
   ensureUniqueSlug,
-  getAllCategories,
 } from "@/lib/categories";
 import { getAdminSession } from "@/lib/admin/session";
 import { requireAdminEnv } from "@/lib/env";
-import { processCoverWeb } from "@/lib/images/process-photo";
 import { requirePrisma } from "@/lib/prisma";
 import { slugifyCategoryName } from "@/lib/slug";
 import { createUploadToken, verifyUploadToken } from "@/lib/upload-token";
@@ -78,10 +75,6 @@ async function guardAdmin(): Promise<CategoryActionState | null> {
   return null;
 }
 
-export async function listAdminCategories() {
-  return getAllCategories();
-}
-
 export async function createCategory(
   _prev: CategoryActionState,
   formData: FormData
@@ -102,7 +95,9 @@ export async function createCategory(
   const existing = await db.portfolioCategory.findUnique({ where: { name } });
   if (existing) return { error: "Esiste già una categoria con questo nome." };
 
-  const maxSort = await db.portfolioCategory.aggregate({ _max: { sortOrder: true } });
+  const maxSort = await db.portfolioCategory.aggregate({
+    _max: { sortOrder: true },
+  });
   const slug = await ensureUniqueSlug(name);
 
   await db.portfolioCategory.create({
@@ -281,6 +276,7 @@ export async function updateCategoryCover(
       return { error: "Impossibile leggere l'immagine." };
     }
 
+    const { processCoverWeb } = await import("@/lib/images/process-photo");
     const { web, contentType } = await processCoverWeb(inputBuffer);
     const coverPath = buildCategoryCoverPathname(categoryId);
 

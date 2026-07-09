@@ -19,6 +19,9 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!getSessionCookie(request)) {
+    if (pathname.startsWith("/api/admin")) {
+      return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
+    }
     const loginUrl = new URL(LOGIN, request.url);
     loginUrl.searchParams.set("next", safeAdminPath(pathname));
     return NextResponse.redirect(loginUrl);

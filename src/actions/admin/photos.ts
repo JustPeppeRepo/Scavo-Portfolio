@@ -11,7 +11,6 @@ import {
   isAllowedBlobUrl,
 } from "@/lib/blob/photos";
 import { requireAdminEnv } from "@/lib/env";
-import { processPhotoVariants } from "@/lib/images/process-photo";
 import { requirePrisma } from "@/lib/prisma";
 import { createUploadToken, verifyUploadToken } from "@/lib/upload-token";
 
@@ -121,6 +120,7 @@ export async function registerPhoto(
       return { error: "Impossibile leggere l'immagine HD." };
     }
 
+    const { processPhotoVariants } = await import("@/lib/images/process-photo");
     const variants = await processPhotoVariants(inputBuffer);
 
     const webPath = buildWebPathname(uploadId);
