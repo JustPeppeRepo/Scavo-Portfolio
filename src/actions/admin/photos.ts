@@ -1,7 +1,6 @@
 "use server";
 
 import { del, put } from "@vercel/blob";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getAdminSession } from "@/lib/admin/session";
 import {
@@ -12,6 +11,7 @@ import {
 } from "@/lib/blob/photos";
 import { requireAdminEnv } from "@/lib/env";
 import { requirePrisma } from "@/lib/prisma";
+import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
 import { createUploadToken, verifyUploadToken } from "@/lib/upload-token";
 
 export type PhotoActionState = {
@@ -154,12 +154,6 @@ export async function registerPhoto(
         categoryId,
       },
     });
-
-    revalidatePath("/");
-    revalidatePath("/servizi");
-    revalidatePath("/portfolio", "layout");
-
-    return { success: "Foto aggiunta al portfolio." };
   } catch (error) {
     console.error("[registerPhoto]", error);
     try {
@@ -169,6 +163,9 @@ export async function registerPhoto(
     }
     return { error: "Errore durante l'elaborazione della foto." };
   }
+
+  safeRevalidatePublicPaths();
+  return { success: "Foto aggiunta al portfolio." };
 }
 
 export async function updatePhotoCategory(
@@ -207,9 +204,7 @@ export async function updatePhotoCategory(
     data: { categoryId },
   });
 
-  revalidatePath("/");
-  revalidatePath("/servizi");
-  revalidatePath("/portfolio", "layout");
+  safeRevalidatePublicPaths();
 
   return { success: `Categoria aggiornata per ${photoIds.length} foto.` };
 }
@@ -255,9 +250,7 @@ export async function deletePhotos(
     where: { id: { in: parsed.data.ids } },
   });
 
-  revalidatePath("/");
-  revalidatePath("/servizi");
-  revalidatePath("/portfolio", "layout");
+  safeRevalidatePublicPaths();
 
   return { success: `${photos.length} foto eliminate.` };
 }

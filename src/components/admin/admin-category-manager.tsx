@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { upload } from "@vercel/blob/client";
+import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
 import {
   createCategory,
@@ -113,6 +114,7 @@ function CategoryRow({ category }: { category: CategoryRecord }) {
   );
   const [coverState, setCoverState] = useState<CategoryActionState>({});
   const [coverPending, setCoverPending] = useState(false);
+  const router = useRouter();
 
   async function handleCoverUpload(file: File) {
     setCoverPending(true);
@@ -157,6 +159,7 @@ function CategoryRow({ category }: { category: CategoryRecord }) {
 
       const result = await updateCategoryCover({}, formData);
       setCoverState(result);
+      if (result.success) router.refresh();
     } catch {
       setCoverState({ error: "Upload copertina fallito." });
     } finally {

@@ -1,7 +1,6 @@
 "use server";
 
 import { del, put } from "@vercel/blob";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
   buildCategoryCoverPathname,
@@ -16,6 +15,7 @@ import {
 import { getAdminSession } from "@/lib/admin/session";
 import { requireAdminEnv } from "@/lib/env";
 import { requirePrisma } from "@/lib/prisma";
+import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
 import { slugifyCategoryName } from "@/lib/slug";
 import { createUploadToken, verifyUploadToken } from "@/lib/upload-token";
 
@@ -57,14 +57,7 @@ const issueCoverTokenSchema = z.object({
 });
 
 async function revalidatePublicCategoryPaths(slug?: string, previousSlug?: string) {
-  revalidatePath("/");
-  revalidatePath("/servizi");
-  revalidatePath("/portfolio", "layout");
-  revalidatePath("/admin");
-  if (slug) revalidatePath(`/portfolio/${slug}`);
-  if (previousSlug && previousSlug !== slug) {
-    revalidatePath(`/portfolio/${previousSlug}`);
-  }
+  safeRevalidatePublicPaths({ slug, previousSlug, includeAdmin: true });
 }
 
 async function guardAdmin(): Promise<CategoryActionState | null> {
@@ -295,10 +288,6 @@ export async function updateCategoryCover(
       where: { id: categoryId },
       data: { coverUrl: coverBlob.url },
     });
-
-    revalidatePublicCategoryPaths(category.slug);
-
-    return { success: "Copertina aggiornata." };
   } catch (error) {
     console.error("[updateCategoryCover]", error);
     try {
@@ -308,4 +297,7 @@ export async function updateCategoryCover(
     }
     return { error: "Errore durante l'elaborazione della copertina." };
   }
+
+  revalidatePublicCategoryPaths(category.slug);
+  return { success: "Copertina aggiornata." };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { upload } from "@vercel/blob/client";
+import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { issueUploadToken, registerPhoto } from "@/actions/admin/photos";
 import type { CategoryRecord } from "@/lib/categories";
@@ -42,6 +43,7 @@ export function AdminUploadZone({
   );
   const [items, setItems] = useState<UploadItem[]>([]);
   const [running, setRunning] = useState(false);
+  const router = useRouter();
 
   const updateItem = useCallback((id: string, patch: Partial<UploadItem>) => {
     setItems((prev) =>
@@ -90,6 +92,7 @@ export function AdminUploadZone({
       }
 
       updateItem(item.id, { status: "done", message: "Completata" });
+      router.refresh();
     } catch {
       updateItem(item.id, {
         status: "error",

@@ -116,8 +116,8 @@ export function extractUploadIdFromHdUrl(url: string): string | null {
   }
 }
 
-const FETCH_RETRIES = 3;
-const FETCH_RETRY_DELAY_MS = 300;
+const FETCH_RETRIES = 5;
+const FETCH_RETRY_DELAY_MS = 500;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
