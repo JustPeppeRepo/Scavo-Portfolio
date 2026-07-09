@@ -6,7 +6,7 @@ import {
   buildHdUploadPathname,
   extractBlobStoreId,
 } from "@/lib/blob/photos";
-import { getBetterAuthUrl, requireAdminEnv } from "@/lib/env";
+import { getBetterAuthUrl } from "@/lib/env";
 
 export const runtime = "nodejs";
 
@@ -90,12 +90,13 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
   }
 
-  let blobToken: string;
-  try {
-    blobToken = requireAdminEnv().BLOB_READ_WRITE_TOKEN;
-  } catch {
+  const blobToken = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+  if (!blobToken) {
     return NextResponse.json(
-      { error: "Configurazione storage mancante (BLOB_READ_WRITE_TOKEN)." },
+      {
+        error:
+          "BLOB_READ_WRITE_TOKEN assente. Su Vercel: Storage → Blob → Connect to Project → seleziona Production → Redeploy. Non serve aggiungerla a mano in Environment Variables.",
+      },
       { status: 500 }
     );
   }

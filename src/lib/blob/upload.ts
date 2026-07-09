@@ -13,13 +13,18 @@ function resolveBlobToken(explicit?: string): string {
   return token;
 }
 
+/** Copia il buffer: su Vercel put() rifiuta ArrayBuffer/SharedArrayBuffer condivisi. */
+function toPutBody(body: Buffer): Buffer {
+  return Buffer.from(body);
+}
+
 /** Carica un buffer immagine su Blob. */
 export async function putImageBuffer(
   pathname: string,
   body: Buffer,
   options: PutImageOptions
 ) {
-  return put(pathname, body, {
+  return put(pathname, toPutBody(body), {
     access: "public",
     contentType: options.contentType,
     token: resolveBlobToken(options.token),
