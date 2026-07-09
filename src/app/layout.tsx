@@ -1,6 +1,7 @@
 import type { Viewport } from "next";
 import { Playfair_Display, Space_Grotesk } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
+import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { JsonLd } from "@/components/json-ld";
 import { rootMetadata } from "@/lib/metadata";
 import "./globals.css";
@@ -49,7 +50,10 @@ export default function RootLayout({
         >
           Vai al contenuto
         </a>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <WhatsAppFloat />
+        </ThemeProvider>
       </body>
     </html>
   );
