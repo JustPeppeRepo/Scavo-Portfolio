@@ -19,6 +19,37 @@ export function isValidBlobReadWriteToken(token: string): boolean {
   return extractBlobStoreId(token) !== null;
 }
 
+/** Estrae lo store id dall'hostname di un URL Blob pubblico. */
+export function extractBlobStoreIdFromUrl(url: string): string | null {
+  try {
+    const host = new URL(url).hostname;
+    if (!host.endsWith(BLOB_HOST_SUFFIX)) return null;
+    const storeId = host.slice(0, -BLOB_HOST_SUFFIX.length);
+    return storeId || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Verifica che token e URL puntino allo stesso store Blob. */
+export function blobStoreMatchesToken(url: string, token: string): boolean {
+  const urlStore = extractBlobStoreIdFromUrl(url);
+  const tokenStore = extractBlobStoreId(token);
+  return Boolean(urlStore && tokenStore && urlStore === tokenStore);
+}
+
+export function buildHdPathname(uploadId: string, stagingUrl: string): string {
+  try {
+    const ext = new URL(stagingUrl).pathname.split(".").pop()?.toLowerCase();
+    const safeExt = ["jpg", "jpeg", "png", "webp"].includes(ext ?? "")
+      ? ext!
+      : "jpg";
+    return `photos/${uploadId}/hd.${safeExt}`;
+  } catch {
+    return `photos/${uploadId}/hd.jpg`;
+  }
+}
+
 /** Accetta solo URL HTTPS dello store Vercel Blob configurato. */
 export function isAllowedBlobUrl(url: string): boolean {
   try {

@@ -1,13 +1,15 @@
 "use server";
 
-import { del, put } from "@vercel/blob";
+import { del } from "@vercel/blob";
 import { z } from "zod";
 import {
   buildCategoryCoverPathname,
+  blobStoreMatchesToken,
   fetchBlobWithLimit,
   isAllowedBlobUrl,
   isCategoryCoverHdPathname,
 } from "@/lib/blob/photos";
+import { putImageBuffer } from "@/lib/blob/upload";
 import {
   categoryExists,
   ensureUniqueSlug,
@@ -268,6 +270,13 @@ export async function updateCategoryCover(
   });
   if (!category) return { error: "Categoria non trovata." };
 
+  if (!blobStoreMatchesToken(hdUrl, env.BLOB_READ_WRITE_TOKEN)) {
+    return {
+      error:
+        "Store Blob non allineato: verifica BLOB_READ_WRITE_TOKEN nel progetto Vercel.",
+    };
+  }
+
   const inputBuffer = await fetchBlobWithLimit(hdUrl);
   if (!inputBuffer) {
     return { error: "Impossibile leggere l'immagine." };
@@ -287,20 +296,17 @@ export async function updateCategoryCover(
 
   const coverPath = buildCategoryCoverPathname(categoryId);
 
-  let coverBlob: Awaited<ReturnType<typeof put>>;
+  let coverBlob: Awaited<ReturnType<typeof putImageBuffer>>;
   try {
-    coverBlob = await put(coverPath, web, {
-      access: "public",
+    coverBlob = await putImageBuffer(coverPath, web, {
       contentType,
       token: env.BLOB_READ_WRITE_TOKEN,
-      addRandomSuffix: false,
-      allowOverwrite: true,
     });
   } catch (error) {
     return processingError(
       "updateCategoryCover:blob",
       error,
-      "Errore durante il salvataggio della copertina su storage."
+      "Errore Vercel Blob: verifica che lo store sia collegato al progetto e che BLOB_READ_WRITE_TOKEN sia valido."
     );
   }
 

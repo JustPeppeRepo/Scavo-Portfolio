@@ -12,6 +12,22 @@ export type ProcessedVariants = {
   hdContentType: "image/jpeg";
 };
 
+/** Genera solo la variante web per il portfolio. */
+export async function processPhotoWeb(
+  input: Buffer
+): Promise<{ web: Buffer; contentType: "image/webp" }> {
+  const web = await sharp(input)
+    .rotate()
+    .resize(WEB_MAX_SIDE, WEB_MAX_SIDE, {
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: WEB_QUALITY })
+    .toBuffer();
+
+  return { web, contentType: "image/webp" };
+}
+
 /** Genera variante web e HD con una sola decodifica sorgente. */
 export async function processPhotoVariants(
   input: Buffer

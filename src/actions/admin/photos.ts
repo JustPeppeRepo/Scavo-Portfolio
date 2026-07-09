@@ -1,16 +1,19 @@
 "use server";
 
-import { del, put } from "@vercel/blob";
+import { del } from "@vercel/blob";
 import { z } from "zod";
 import { getAdminSession } from "@/lib/admin/session";
 import {
+  blobStoreMatchesToken,
+  buildHdPathname,
   buildWebPathname,
   extractUploadIdFromHdUrl,
   fetchBlobWithLimit,
   isAllowedBlobUrl,
 } from "@/lib/blob/photos";
+import { copyBlobToPath, putImageBuffer } from "@/lib/blob/upload";
 import { isProduction, requireAdminEnv } from "@/lib/env";
-import { processPhotoVariants } from "@/lib/images/process-photo";
+import { processPhotoWeb } from "@/lib/images/process-photo";
 import { requirePrisma } from "@/lib/prisma";
 import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
 import { createUploadToken, verifyUploadToken } from "@/lib/upload-token";
@@ -126,14 +129,22 @@ export async function registerPhoto(
     return { error: "Configurazione storage mancante." };
   }
 
+  if (!blobStoreMatchesToken(hdUrl, env.BLOB_READ_WRITE_TOKEN)) {
+    return {
+      error:
+        "Store Blob non allineato: verifica BLOB_READ_WRITE_TOKEN nel progetto Vercel.",
+    };
+  }
+
   const inputBuffer = await fetchBlobWithLimit(hdUrl);
   if (!inputBuffer) {
     return { error: "Impossibile leggere l'immagine HD." };
   }
 
-  let variants: Awaited<ReturnType<typeof processPhotoVariants>>;
+  let web: Buffer;
+  let webContentType: "image/webp";
   try {
-    variants = await processPhotoVariants(inputBuffer);
+    ({ web, contentType: webContentType } = await processPhotoWeb(inputBuffer));
   } catch (error) {
     return processingError(
       "registerPhoto:sharp",
@@ -143,32 +154,25 @@ export async function registerPhoto(
   }
 
   const webPath = buildWebPathname(uploadId);
-  const hdPath = `photos/${uploadId}/hd.jpg`;
+  const hdPath = buildHdPathname(uploadId, hdUrl);
 
-  let webBlob: Awaited<ReturnType<typeof put>>;
-  let hdBlob: Awaited<ReturnType<typeof put>>;
+  let webBlob: Awaited<ReturnType<typeof putImageBuffer>>;
+  let hdBlob: Awaited<ReturnType<typeof copyBlobToPath>>;
   try {
-    [webBlob, hdBlob] = await Promise.all([
-      put(webPath, variants.web, {
-        access: "public",
-        contentType: variants.webContentType,
-        token: env.BLOB_READ_WRITE_TOKEN,
-        addRandomSuffix: false,
-        allowOverwrite: true,
-      }),
-      put(hdPath, variants.hd, {
-        access: "public",
-        contentType: variants.hdContentType,
-        token: env.BLOB_READ_WRITE_TOKEN,
-        addRandomSuffix: false,
-        allowOverwrite: true,
-      }),
-    ]);
+    webBlob = await putImageBuffer(webPath, web, {
+      contentType: webContentType,
+      token: env.BLOB_READ_WRITE_TOKEN,
+    });
+    hdBlob = await copyBlobToPath(
+      hdUrl,
+      hdPath,
+      env.BLOB_READ_WRITE_TOKEN
+    );
   } catch (error) {
     return processingError(
       "registerPhoto:blob",
       error,
-      "Errore durante il salvataggio su storage."
+      "Errore Vercel Blob: verifica che lo store sia collegato al progetto e che BLOB_READ_WRITE_TOKEN sia valido."
     );
   }
 
