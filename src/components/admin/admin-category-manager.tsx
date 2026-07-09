@@ -157,26 +157,7 @@ function CategoryRow({ category }: { category: CategoryRecord }) {
 
       const result = await updateCategoryCover({}, formData);
       setCoverState(result);
-    } catch (error) {
-      // #region agent log
-      fetch("http://127.0.0.1:7730/ingest/dddb0bba-538e-432e-a568-0921968b62bc", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "42004e" },
-        body: JSON.stringify({
-          sessionId: "42004e",
-          runId: "cover-upload",
-          hypothesisId: "H5",
-          location: "admin-category-manager.tsx:handleCoverUpload-error",
-          message: "client cover upload failed",
-          data: {
-            errorMessage: error instanceof Error ? error.message : String(error),
-            categoryId: category.id,
-            fileName: file.name,
-          },
-          timestamp: Date.now(),
-        }),
-      }).catch(() => {});
-      // #endregion
+    } catch {
       setCoverState({ error: "Upload copertina fallito." });
     } finally {
       setCoverPending(false);

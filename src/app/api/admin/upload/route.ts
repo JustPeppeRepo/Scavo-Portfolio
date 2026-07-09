@@ -78,26 +78,7 @@ function resolveUploadPathname(
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const origin = request.headers.get("origin");
-  const originAllowed = isAllowedOrigin(request);
-
-  // #region agent log
-  fetch("http://127.0.0.1:7730/ingest/dddb0bba-538e-432e-a568-0921968b62bc", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "42004e" },
-    body: JSON.stringify({
-      sessionId: "42004e",
-      runId: "upload-build-fix",
-      hypothesisId: "H1",
-      location: "src/app/api/admin/upload/route.ts:POST-entry",
-      message: "upload route hit",
-      data: { origin, originAllowed, authUrl: getBetterAuthUrl() },
-      timestamp: Date.now(),
-    }),
-  }).catch(() => {});
-  // #endregion
-
-  if (!originAllowed) {
+  if (!isAllowedOrigin(request)) {
     return NextResponse.json({ error: "Origine non consentita" }, { status: 403 });
   }
 
@@ -148,30 +129,6 @@ export async function POST(request: Request): Promise<NextResponse> {
           throw new Error("Pathname upload non allineato tra client e server");
         }
 
-        // #region agent log
-        fetch("http://127.0.0.1:7730/ingest/dddb0bba-538e-432e-a568-0921968b62bc", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Debug-Session-Id": "42004e",
-          },
-          body: JSON.stringify({
-            sessionId: "42004e",
-            runId: "upload-build-fix",
-            hypothesisId: "H4",
-            location: "src/app/api/admin/upload/route.ts:onBeforeGenerateToken",
-            message: "token constraints resolved",
-            data: {
-              pathname,
-              purpose: payload.purpose ?? "photo",
-              uploadId: payload.uploadId ?? null,
-              storeIdPrefix: storeId.slice(0, 4),
-            },
-            timestamp: Date.now(),
-          }),
-        }).catch(() => {});
-        // #endregion
-
         return {
           allowedContentTypes: ["image/jpeg", "image/png", "image/webp"],
           maximumSizeInBytes: MAX_FILE_BYTES,
@@ -194,22 +151,6 @@ export async function POST(request: Request): Promise<NextResponse> {
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : "Upload fallito";
-
-    // #region agent log
-    fetch("http://127.0.0.1:7730/ingest/dddb0bba-538e-432e-a568-0921968b62bc", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "42004e" },
-      body: JSON.stringify({
-        sessionId: "42004e",
-        runId: "upload-build-fix",
-        hypothesisId: "H3",
-        location: "src/app/api/admin/upload/route.ts:POST-error",
-        message: "handleUpload failed",
-        data: { errorMessage },
-        timestamp: Date.now(),
-      }),
-    }).catch(() => {});
-    // #endregion
 
     return NextResponse.json({ error: errorMessage }, { status: 400 });
   }

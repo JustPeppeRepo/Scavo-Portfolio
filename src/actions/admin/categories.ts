@@ -7,7 +7,6 @@ import {
   buildCategoryCoverPathname,
   fetchBlobWithLimit,
   isAllowedBlobUrl,
-  extractCategoryCoverUploadIdFromPathname,
   isCategoryCoverHdPathname,
 } from "@/lib/blob/photos";
 import {
@@ -246,19 +245,7 @@ export async function updateCategoryCover(
     return { error: "URL immagine non consentito." };
   }
 
-  let pathname: string;
-  try {
-    pathname = new URL(hdUrl).pathname;
-  } catch {
-    return { error: "URL immagine non valido." };
-  }
-
-  if (!isCategoryCoverHdPathname(pathname, categoryId, uploadId)) {
-    return { error: "Percorso upload copertina non valido." };
-  }
-
-  const urlUploadId = extractCategoryCoverUploadIdFromPathname(pathname);
-  if (!urlUploadId || urlUploadId !== uploadId) {
+  if (!isCategoryCoverHdPathname(new URL(hdUrl).pathname, categoryId, uploadId)) {
     return { error: "Percorso upload copertina non valido." };
   }
 
@@ -294,7 +281,9 @@ export async function updateCategoryCover(
       allowOverwrite: true,
     });
 
-    await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN });
+    await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(
+      () => undefined
+    );
 
     if (category.coverUrl && isAllowedBlobUrl(category.coverUrl)) {
       await del(category.coverUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(
@@ -310,7 +299,8 @@ export async function updateCategoryCover(
     revalidatePublicCategoryPaths(category.slug);
 
     return { success: "Copertina aggiornata." };
-  } catch {
+  } catch (error) {
+    console.error("[updateCategoryCover]", error);
     try {
       await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN });
     } catch {

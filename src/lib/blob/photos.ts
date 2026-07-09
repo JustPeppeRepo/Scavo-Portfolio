@@ -61,22 +61,44 @@ export function buildCategoryCoverPathname(categoryId: number): string {
   return `categories/${categoryId}/cover.webp`;
 }
 
+/** Rimuove lo slash iniziale da URL.pathname Blob. */
+export function normalizeBlobPathname(pathname: string): string {
+  return pathname.startsWith("/") ? pathname.slice(1) : pathname;
+}
+
 export function isCategoryCoverHdPathname(
   pathname: string,
   categoryId: number,
   uploadId?: string
 ): boolean {
+  const normalized = normalizeBlobPathname(pathname);
   const pattern = new RegExp(`^categories/${categoryId}/upload/[^/]+/hd\\.`);
-  if (!pattern.test(pathname)) return false;
+  if (!pattern.test(normalized)) return false;
   if (!uploadId) return true;
-  return pathname.startsWith(`categories/${categoryId}/upload/${uploadId}/hd.`);
+  return normalized.startsWith(
+    `categories/${categoryId}/upload/${uploadId}/hd.`
+  );
 }
 
 export function extractCategoryCoverUploadIdFromPathname(
   pathname: string
 ): string | null {
-  const match = pathname.match(/\/categories\/\d+\/upload\/([^/]+)\/hd\./);
+  const normalized = normalizeBlobPathname(pathname);
+  const match = normalized.match(
+    /^categories\/\d+\/upload\/([^/]+)\/hd\./
+  );
   return match?.[1] ?? null;
+}
+
+/** Estrae l'ID upload copertina dall'URL blob. */
+export function extractCategoryCoverUploadIdFromHdUrl(
+  url: string
+): string | null {
+  try {
+    return extractCategoryCoverUploadIdFromPathname(new URL(url).pathname);
+  } catch {
+    return null;
+  }
 }
 
 /** Estrae l'ID upload dal pathname `photos/uploads/{id}/hd.*`. */
@@ -94,8 +116,14 @@ export function extractUploadIdFromHdUrl(url: string): string | null {
   }
 }
 
-/** Scarica un blob con limite dimensione. */
-export async function fetchBlobWithLimit(url: string): Promise<Buffer | null> {
+const FETCH_RETRIES = 3;
+const FETCH_RETRY_DELAY_MS = 300;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchBlobOnce(url: string): Promise<Buffer | null> {
   const response = await fetch(url, { cache: "no-store" });
   if (!response.ok) return null;
 
@@ -105,4 +133,14 @@ export async function fetchBlobWithLimit(url: string): Promise<Buffer | null> {
   const buffer = Buffer.from(await response.arrayBuffer());
   if (buffer.byteLength > MAX_FETCH_BYTES) return null;
   return buffer;
+}
+
+/** Scarica un blob con limite dimensione (retry breve post-upload). */
+export async function fetchBlobWithLimit(url: string): Promise<Buffer | null> {
+  for (let attempt = 0; attempt < FETCH_RETRIES; attempt++) {
+    if (attempt > 0) await sleep(FETCH_RETRY_DELAY_MS);
+    const buffer = await fetchBlobOnce(url);
+    if (buffer) return buffer;
+  }
+  return null;
 }

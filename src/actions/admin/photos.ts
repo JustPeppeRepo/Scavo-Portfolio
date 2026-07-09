@@ -132,16 +132,20 @@ export async function registerPhoto(
         contentType: variants.webContentType,
         token: env.BLOB_READ_WRITE_TOKEN,
         addRandomSuffix: false,
+        allowOverwrite: true,
       }),
       put(hdPath, variants.hd, {
         access: "public",
         contentType: variants.hdContentType,
         token: env.BLOB_READ_WRITE_TOKEN,
         addRandomSuffix: false,
+        allowOverwrite: true,
       }),
     ]);
 
-    await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN });
+    await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(
+      () => undefined
+    );
 
     await requirePrisma().portfolioPhoto.create({
       data: {
@@ -156,7 +160,8 @@ export async function registerPhoto(
     revalidatePath("/portfolio", "layout");
 
     return { success: "Foto aggiunta al portfolio." };
-  } catch {
+  } catch (error) {
+    console.error("[registerPhoto]", error);
     try {
       await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN });
     } catch {
