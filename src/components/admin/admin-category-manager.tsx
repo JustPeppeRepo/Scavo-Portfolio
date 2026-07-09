@@ -12,6 +12,7 @@ import {
   type CategoryActionState,
 } from "@/actions/admin/categories";
 import type { CategoryRecord } from "@/lib/categories";
+import { buildCategoryCoverHdPathname } from "@/lib/blob/photos";
 
 const initialState: CategoryActionState = {};
 
@@ -130,7 +131,9 @@ function CategoryRow({ category }: { category: CategoryRecord }) {
         return;
       }
 
-      const blob = await upload(file.name, file, {
+      const pathname = buildCategoryCoverHdPathname(category.id, file.name);
+
+      const blob = await upload(pathname, file, {
         access: "public",
         handleUploadUrl: "/api/admin/upload",
         clientPayload: JSON.stringify({
@@ -148,7 +151,26 @@ function CategoryRow({ category }: { category: CategoryRecord }) {
 
       const result = await updateCategoryCover({}, formData);
       setCoverState(result);
-    } catch {
+    } catch (error) {
+      // #region agent log
+      fetch("http://127.0.0.1:7730/ingest/dddb0bba-538e-432e-a568-0921968b62bc", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "42004e" },
+        body: JSON.stringify({
+          sessionId: "42004e",
+          runId: "cover-upload",
+          hypothesisId: "H5",
+          location: "admin-category-manager.tsx:handleCoverUpload-error",
+          message: "client cover upload failed",
+          data: {
+            errorMessage: error instanceof Error ? error.message : String(error),
+            categoryId: category.id,
+            fileName: file.name,
+          },
+          timestamp: Date.now(),
+        }),
+      }).catch(() => {});
+      // #endregion
       setCoverState({ error: "Upload copertina fallito." });
     } finally {
       setCoverPending(false);

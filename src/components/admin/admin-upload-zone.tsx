@@ -4,6 +4,7 @@ import { upload } from "@vercel/blob/client";
 import { useCallback, useState } from "react";
 import { issueUploadToken, registerPhoto } from "@/actions/admin/photos";
 import type { CategoryRecord } from "@/lib/categories";
+import { buildHdUploadPathname } from "@/lib/blob/photos";
 
 type UploadItem = {
   id: string;
@@ -62,7 +63,9 @@ export function AdminUploadZone({
         return;
       }
 
-      const blob = await upload(item.file.name, item.file, {
+      const pathname = buildHdUploadPathname(item.file.name, uploadId);
+
+      const blob = await upload(pathname, item.file, {
         access: "public",
         handleUploadUrl: "/api/admin/upload",
         clientPayload: JSON.stringify({
