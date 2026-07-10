@@ -1,5 +1,4 @@
-export const TITOLETTO_INLINE_CLASS =
-  "uppercase tracking-[0.2em] sm:tracking-[0.25em]";
+export const TITOLETTO_INLINE_CLASS = "font-display";
 
 export function isAllCapsWord(token: string): boolean {
   const letters = token.replace(/[^\p{L}]/gu, "");

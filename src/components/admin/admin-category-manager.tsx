@@ -64,7 +64,7 @@ export function AdminCategoryManager({ categories }: Props) {
         <PageDescriptionField
           name="pageDescription"
           maxLength={CATEGORY_FIELD_LIMITS.pageDescription}
-          placeholder="Testo per /portfolio/[slug]. Parole in MAIUSCOLO → stile titoletto."
+          placeholder="Testo per /portfolio/[slug]. Parole in MAIUSCOLO → font display."
         />
         <button
           type="submit"
@@ -175,7 +175,7 @@ function PageDescriptionField({
       />
       <p className="text-xs text-muted">
         Le parole scritte interamente in MAIUSCOLO (es. MODA, EDITORIALE) usano
-        lo stesso stile dei titoletti del sito.
+        il font display del sito.
       </p>
       {value.trim() ? (
         <div
