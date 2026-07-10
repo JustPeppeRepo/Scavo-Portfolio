@@ -84,24 +84,24 @@ function SocialIconLink({
   );
 }
 
-function MapPlaceholder() {
+function ContactMap() {
   return (
-    <div className="relative w-full">
+    <div className="relative w-full px-4 sm:px-6 lg:px-8">
       <div
         className="pointer-events-none absolute -left-3 -top-3 h-full w-full border border-accent/40 sm:-left-4 sm:-top-4 md:left-0 md:top-0"
         aria-hidden
       />
 
-      <div className="relative overflow-hidden border border-accent/60 bg-surface">
-        <div className="relative aspect-[4/3] w-full md:aspect-[5/4]">
-          <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-            <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
-              Mappa
-            </p>
-            <p className="max-w-xs text-sm leading-relaxed text-muted/70">
-              Placeholder per embed Google Maps — Milano &amp; Catania
-            </p>
-          </div>
+      <div className="relative mx-auto w-full max-w-full overflow-hidden border border-accent/60 bg-surface lg:max-w-md xl:max-w-lg">
+        <div className="relative aspect-[4/3] w-full lg:aspect-[3/2]">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3137.7038555281147!2d13.183945275711364!3d38.14707857189403!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1319ed5e622382f7%3A0xb7eeaee0c93d7dab!2sSimona%20Scavo%20Fotografia!5e0!3m2!1sit!2sit!4v1783687481411!5m2!1sit!2sit"
+            className="h-full w-full border-0"
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            title="Simona Scavo Fotografia"
+            allowFullScreen
+          />
         </div>
 
         <div
@@ -117,7 +117,7 @@ export function ContactSection() {
   const { email, social } = siteConfig;
 
   return (
-    <section className="px-5 pb-12 pt-2 sm:px-8 md:px-12 md:pb-24 md:pt-4">
+    <section className="px-6 pb-12 pt-2 sm:px-10 md:px-16 lg:px-20 md:pb-24 md:pt-4">
       <div className="grid gap-10 md:grid-cols-12 md:items-start md:gap-8 lg:gap-12 xl:gap-16">
         <motion.div
           className="@container min-w-0 md:col-span-5 lg:col-span-4 lg:max-w-sm xl:max-w-md"
@@ -162,13 +162,13 @@ export function ContactSection() {
         </motion.div>
 
         <motion.div
-          className="min-w-0 md:col-span-7 lg:col-span-8"
+          className="min-w-0 px-2 sm:px-4 md:col-span-7 lg:col-span-7 lg:px-6"
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 1, delay: 0.15, ease: EASE }}
         >
-          <MapPlaceholder />
+          <ContactMap />
         </motion.div>
       </div>
     </section>

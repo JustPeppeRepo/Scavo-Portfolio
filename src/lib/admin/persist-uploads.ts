@@ -1,12 +1,15 @@
 import { del } from "@vercel/blob";
 import { z } from "zod";
 import {
+  blobUrlWithoutSearch,
+  blobUrlsSameAsset,
   buildCategoryCoverPathname,
   buildWebPathname,
   extractUploadIdFromHdUrl,
   fetchBlobWithLimit,
   isAllowedBlobUrl,
   isCategoryCoverHdPathname,
+  withBlobCacheBust,
 } from "@/lib/blob/photos";
 import { formatBlobError, putImageBuffer } from "@/lib/blob/upload";
 import { requireAdminEnv } from "@/lib/env";
@@ -199,8 +202,17 @@ export async function persistCategoryCover(
 
   await del(hdUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(() => undefined);
 
-  if (category.coverUrl && isAllowedBlobUrl(category.coverUrl)) {
-    await del(category.coverUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(
+  const previousCoverUrl = category.coverUrl
+    ? blobUrlWithoutSearch(category.coverUrl)
+    : null;
+  const newCoverUrl = blobUrlWithoutSearch(coverBlob.url);
+
+  if (
+    previousCoverUrl &&
+    isAllowedBlobUrl(previousCoverUrl) &&
+    !blobUrlsSameAsset(previousCoverUrl, newCoverUrl)
+  ) {
+    await del(previousCoverUrl, { token: env.BLOB_READ_WRITE_TOKEN }).catch(
       () => undefined
     );
   }
@@ -208,7 +220,7 @@ export async function persistCategoryCover(
   try {
     await db.portfolioCategory.update({
       where: { id: categoryId },
-      data: { coverUrl: coverBlob.url },
+      data: { coverUrl: withBlobCacheBust(coverBlob.url) },
     });
   } catch (error) {
     try {

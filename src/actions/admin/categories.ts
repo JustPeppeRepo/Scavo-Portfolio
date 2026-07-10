@@ -4,6 +4,7 @@ import { del } from "@vercel/blob";
 import { z } from "zod";
 import { persistCategoryCover } from "@/lib/admin/persist-uploads";
 import {
+  blobUrlWithoutSearch,
   isAllowedBlobUrl,
 } from "@/lib/blob/photos";
 import {
@@ -173,7 +174,7 @@ export async function deleteCategory(
   if (category.coverUrl && isAllowedBlobUrl(category.coverUrl)) {
     try {
       const token = requireAdminEnv().BLOB_READ_WRITE_TOKEN;
-      await del(category.coverUrl, { token });
+      await del(blobUrlWithoutSearch(category.coverUrl), { token });
     } catch {
       // best-effort
     }

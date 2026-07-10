@@ -66,6 +66,32 @@ export function isAllowedBlobUrl(url: string): boolean {
   }
 }
 
+/** URL blob senza query/hash — utile per delete e confronti asset. */
+export function blobUrlWithoutSearch(url: string): string {
+  const parsed = new URL(url);
+  parsed.search = "";
+  parsed.hash = "";
+  return parsed.toString();
+}
+
+/** Confronta due URL blob ignorando query/hash. */
+export function blobUrlsSameAsset(a: string, b: string): boolean {
+  try {
+    const left = new URL(a);
+    const right = new URL(b);
+    return left.origin === right.origin && left.pathname === right.pathname;
+  } catch {
+    return a === b;
+  }
+}
+
+/** Aggiunge parametro versione per invalidare cache CDN/browser/Next Image. */
+export function withBlobCacheBust(url: string, version: number = Date.now()): string {
+  const parsed = new URL(url);
+  parsed.searchParams.set("v", String(version));
+  return parsed.toString();
+}
+
 /** Estrae pathname sicuro per nuovi upload HD. */
 export function buildHdUploadPathname(
   filename: string,
