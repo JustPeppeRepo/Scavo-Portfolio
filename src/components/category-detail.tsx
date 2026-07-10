@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { FormattedDescription } from "@/components/formatted-description";
 import { SiteNav } from "@/components/site-nav";
 import {
   splitPageDescription,
@@ -70,7 +71,7 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
                 key={paragraph.slice(0, 40)}
                 className="whitespace-pre-line"
               >
-                {paragraph}
+                <FormattedDescription text={paragraph} />
               </p>
             ))}
           </div>

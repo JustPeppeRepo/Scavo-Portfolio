@@ -14,6 +14,7 @@ import {
 } from "@/actions/admin/categories";
 import type { CategoryRecord } from "@/lib/categories";
 import { buildCategoryCoverHdPathname } from "@/lib/blob/photos";
+import { FormattedDescription } from "@/components/formatted-description";
 
 const initialState: CategoryActionState = {};
 
@@ -60,13 +61,10 @@ export function AdminCategoryManager({ categories }: Props) {
           maxLength={CATEGORY_FIELD_LIMITS.description}
           placeholder="Testo visibile in homepage (Invio per andare a capo)"
         />
-        <CategoryField
-          label="Descrizione pagina categoria"
+        <PageDescriptionField
           name="pageDescription"
-          multiline
-          rows={3}
           maxLength={CATEGORY_FIELD_LIMITS.pageDescription}
-          placeholder="Testo esteso per /portfolio/[slug]"
+          placeholder="Testo per /portfolio/[slug]. Parole in MAIUSCOLO → stile titoletto."
         />
         <button
           type="submit"
@@ -146,6 +144,52 @@ function CategoryField({
           className={fieldInputClass}
         />
       )}
+    </label>
+  );
+}
+
+function PageDescriptionField({
+  name,
+  defaultValue = "",
+  maxLength,
+  placeholder,
+}: {
+  name: string;
+  defaultValue?: string;
+  maxLength: number;
+  placeholder?: string;
+}) {
+  const [value, setValue] = useState(defaultValue);
+
+  return (
+    <label className="block space-y-1 text-sm">
+      <span>Descrizione pagina categoria</span>
+      <textarea
+        name={name}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        placeholder={placeholder}
+        rows={3}
+        maxLength={maxLength}
+        className={fieldTextareaClass}
+      />
+      <p className="text-xs text-muted">
+        Le parole scritte interamente in MAIUSCOLO (es. MODA, EDITORIALE) usano
+        lo stesso stile dei titoletti del sito.
+      </p>
+      {value.trim() ? (
+        <div
+          aria-live="polite"
+          className="rounded-lg border border-border bg-background p-3"
+        >
+          <p className="mb-2 text-xs uppercase tracking-[0.2em] text-muted/80">
+            Anteprima
+          </p>
+          <p className="whitespace-pre-line text-sm leading-relaxed text-muted">
+            <FormattedDescription text={value} />
+          </p>
+        </div>
+      ) : null}
     </label>
   );
 }
@@ -270,12 +314,10 @@ function CategoryRow({ category }: { category: CategoryRecord }) {
             rows={2}
             maxLength={CATEGORY_FIELD_LIMITS.description}
           />
-          <CategoryField
-            label="Descrizione pagina categoria"
+          <PageDescriptionField
+            key={`${category.id}-${category.pageDescription}`}
             name="pageDescription"
             defaultValue={category.pageDescription}
-            multiline
-            rows={3}
             maxLength={CATEGORY_FIELD_LIMITS.pageDescription}
           />
           <label className="block space-y-1 text-sm">

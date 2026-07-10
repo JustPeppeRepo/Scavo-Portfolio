@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
+import { FormattedDescription } from "@/components/formatted-description";
 import type { CategoryServiceItem } from "@/lib/categories";
 import { viewportRevealProps } from "@/components/reveal";
 
@@ -95,7 +96,7 @@ function ServiceRow({
         </p>
         {item.pageExcerpt && item.pageExcerpt !== item.description ? (
           <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-muted/90 sm:text-base">
-            {item.pageExcerpt}
+            <FormattedDescription text={item.pageExcerpt} />
           </p>
         ) : null}
         <div className="mt-6 flex flex-col gap-3 sm:mt-8">
