@@ -11,6 +11,7 @@ import {
   categoryExists,
   ensureUniqueSlug,
 } from "@/lib/categories";
+import { CATEGORY_FIELD_LIMITS } from "@/lib/category-form";
 import { getAdminSession } from "@/lib/admin/session";
 import { requireAdminEnv } from "@/lib/env";
 import { requirePrisma } from "@/lib/prisma";
@@ -23,13 +24,6 @@ export type CategoryActionState = {
   success?: string;
   uploadToken?: string;
 };
-
-export const CATEGORY_FIELD_LIMITS = {
-  name: 80,
-  description: 1000,
-  pageDescription: 2000,
-  sortOrder: { min: 0, max: 999 },
-} as const;
 
 const nameSchema = z.string().trim().min(1).max(CATEGORY_FIELD_LIMITS.name);
 const descriptionSchema = z.string().trim().max(CATEGORY_FIELD_LIMITS.description);

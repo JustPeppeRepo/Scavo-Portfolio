@@ -5,13 +5,13 @@ import { upload } from "@vercel/blob/client";
 import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
 import {
-  CATEGORY_FIELD_LIMITS,
   createCategory,
   deleteCategory,
   issueCategoryCoverUploadToken,
   updateCategory,
   type CategoryActionState,
 } from "@/actions/admin/categories";
+import { CATEGORY_FIELD_LIMITS } from "@/lib/category-form";
 import type { CategoryRecord } from "@/lib/categories";
 import { buildCategoryCoverHdPathname } from "@/lib/blob/photos";
 import { FormattedDescription } from "@/components/formatted-description";
