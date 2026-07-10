@@ -151,7 +151,12 @@ export function categoryMetaDescription(
   name: string
 ): string {
   const source = pageDescription.trim() || description.trim();
-  if (source) return source.length > 160 ? `${source.slice(0, 157)}…` : source;
+  if (source) {
+    const normalized = source.replace(/\s+/g, " ").trim();
+    return normalized.length > 160
+      ? `${normalized.slice(0, 157)}…`
+      : normalized;
+  }
   return `Portfolio fotografico di Simona Scavo: categoria ${name}.`;
 }
 

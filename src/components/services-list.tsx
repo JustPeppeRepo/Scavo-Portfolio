@@ -90,11 +90,11 @@ function ServiceRow({
             {item.name}
           </Link>
         </h2>
-        <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
+        <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-muted sm:text-base">
           {item.description}
         </p>
         {item.pageExcerpt && item.pageExcerpt !== item.description ? (
-          <p className="mt-4 text-sm leading-relaxed text-muted/90 sm:text-base">
+          <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-muted/90 sm:text-base">
             {item.pageExcerpt}
           </p>
         ) : null}

@@ -75,7 +75,7 @@ function CaseRow({
               {item.name}
             </Link>
           </h3>
-          <p className="mt-4 text-sm leading-relaxed text-muted sm:mt-6 md:text-base">
+          <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-muted sm:mt-6 md:text-base">
             {item.description}
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:mt-8">

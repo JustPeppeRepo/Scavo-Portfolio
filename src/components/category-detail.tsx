@@ -51,7 +51,7 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
               {category.name}
             </h1>
             {category.description ? (
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-muted sm:text-base">
+              <p className="mt-4 max-w-md whitespace-pre-line text-sm leading-relaxed text-muted sm:text-base">
                 {category.description}
               </p>
             ) : null}
@@ -66,7 +66,12 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
         <section className="border-t border-border px-5 py-16 sm:px-8 md:px-12 md:py-24">
           <div className="mx-auto max-w-2xl space-y-6 text-sm leading-relaxed text-muted sm:text-base md:text-lg">
             {paragraphs.map((paragraph) => (
-              <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+              <p
+                key={paragraph.slice(0, 40)}
+                className="whitespace-pre-line"
+              >
+                {paragraph}
+              </p>
             ))}
           </div>
         </section>

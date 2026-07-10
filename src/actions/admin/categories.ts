@@ -24,9 +24,19 @@ export type CategoryActionState = {
   uploadToken?: string;
 };
 
-const nameSchema = z.string().trim().min(1).max(80);
-const descriptionSchema = z.string().trim().max(200);
-const pageDescriptionSchema = z.string().trim().max(2000);
+export const CATEGORY_FIELD_LIMITS = {
+  name: 80,
+  description: 1000,
+  pageDescription: 2000,
+  sortOrder: { min: 0, max: 999 },
+} as const;
+
+const nameSchema = z.string().trim().min(1).max(CATEGORY_FIELD_LIMITS.name);
+const descriptionSchema = z.string().trim().max(CATEGORY_FIELD_LIMITS.description);
+const pageDescriptionSchema = z
+  .string()
+  .trim()
+  .max(CATEGORY_FIELD_LIMITS.pageDescription);
 
 const createSchema = z.object({
   name: nameSchema,
@@ -36,7 +46,11 @@ const createSchema = z.object({
 
 const updateSchema = createSchema.extend({
   id: z.coerce.number().int().positive(),
-  sortOrder: z.coerce.number().int().min(0).max(999),
+  sortOrder: z.coerce
+    .number()
+    .int()
+    .min(CATEGORY_FIELD_LIMITS.sortOrder.min)
+    .max(CATEGORY_FIELD_LIMITS.sortOrder.max),
 });
 
 const deleteSchema = z.object({
