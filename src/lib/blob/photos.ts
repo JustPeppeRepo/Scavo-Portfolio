@@ -92,6 +92,20 @@ export function withBlobCacheBust(url: string, version: number = Date.now()): st
   return parsed.toString();
 }
 
+/** MIME type affidabile per upload client Blob (Windows spesso lascia file.type vuoto). */
+export function normalizeImageContentType(file: File): string {
+  const type = file.type?.toLowerCase() ?? "";
+  if (type === "image/jpg" || type === "image/pjpeg") return "image/jpeg";
+  if (type === "image/jpeg" || type === "image/png" || type === "image/webp") {
+    return type;
+  }
+
+  const ext = file.name.split(".").pop()?.toLowerCase();
+  if (ext === "png") return "image/png";
+  if (ext === "webp") return "image/webp";
+  return "image/jpeg";
+}
+
 /** Estrae pathname sicuro per nuovi upload HD. */
 export function buildHdUploadPathname(
   filename: string,
