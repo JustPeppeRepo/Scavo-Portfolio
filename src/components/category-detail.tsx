@@ -28,7 +28,7 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
         <SiteNav />
 
         <div className="mt-12 grid items-end gap-8 md:mt-16 md:grid-cols-12 md:gap-10">
-          <div className="md:col-span-7">
+          <div className="w-full md:col-span-5 lg:col-span-4 xl:max-w-[420px]">
             {category.coverUrl ? (
               <div className="relative aspect-[4/5] overflow-hidden md:aspect-[5/6]">
                 <Image
@@ -36,14 +36,14 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
                   alt={`${category.name} — Simona Scavo`}
                   fill
                   priority
-                  sizes="(max-width: 768px) 100vw, 55vw"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1280px) 42vw, 33vw"
                   className="object-cover"
                 />
               </div>
             ) : null}
           </div>
 
-          <div className="md:col-span-5 md:pb-4">
+          <div className="md:col-span-5 md:col-start-7 md:pb-4 lg:col-span-4 lg:col-start-8">
             <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
               Portfolio
             </p>

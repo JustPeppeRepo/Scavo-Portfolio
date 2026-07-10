@@ -56,8 +56,8 @@ function ServiceRow({
       }`}
     >
       <motion.div
-        className={`md:col-span-5 ${
-          reversed ? "md:col-start-8 lg:col-start-7" : ""
+        className={`w-full md:col-span-4 lg:col-span-3 xl:max-w-[380px] ${
+          reversed ? "md:col-start-9 lg:col-start-10" : ""
         }`}
         {...viewportRevealProps({ y: 50 })}
       >
@@ -69,7 +69,7 @@ function ServiceRow({
             src={item.coverUrl}
             alt={`${item.name} — Simona Scavo`}
             fill
-            sizes="(max-width: 768px) 100vw, 40vw"
+            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 28vw"
             priority={index === 0}
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
@@ -77,8 +77,8 @@ function ServiceRow({
       </motion.div>
 
       <motion.div
-        className={`flex flex-col md:col-span-6 md:pt-4 ${
-          reversed ? "md:col-start-1 md:row-start-1" : "md:col-start-7"
+        className={`flex flex-col md:col-span-6 md:pt-4 lg:col-span-5 ${
+          reversed ? "md:col-start-1 md:row-start-1" : "md:col-start-6 lg:col-start-5"
         }`}
         {...viewportRevealProps({ y: 50, delay: 0.15 })}
       >
