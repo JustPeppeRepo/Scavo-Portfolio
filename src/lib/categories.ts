@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { slugifyCategoryName } from "@/lib/slug";
+import { isProduction } from "@/lib/env";
+import { withTimeout } from "@/lib/with-timeout";
+
+const DEV_DB_TIMEOUT_MS = 5_000;
 
 export type CategoryRecord = {
   id: number;
@@ -70,10 +74,15 @@ export async function getAllCategories(): Promise<CategoryRecord[]> {
   if (!prisma) return getFallbackCategories();
 
   try {
-    const rows = await prisma.portfolioCategory.findMany({
+    const query = prisma.portfolioCategory.findMany({
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       include: { _count: { select: { photos: true } } },
     });
+    const rows = isProduction
+      ? await query
+      : await withTimeout(query, DEV_DB_TIMEOUT_MS);
+
+    if (rows === "timeout") return getFallbackCategories();
     return rows.map(mapCategory);
   } catch {
     return getFallbackCategories();

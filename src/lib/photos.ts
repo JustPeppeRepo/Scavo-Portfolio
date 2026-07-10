@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import type { Photo } from "@/lib/types";
+import { isProduction } from "@/lib/env";
+import { withTimeout } from "@/lib/with-timeout";
+
+const DEV_DB_TIMEOUT_MS = 5_000;
 
 const unsplash = (id: string, w: number, q: number) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=${q}`;
@@ -31,7 +35,7 @@ export async function getPhotos(): Promise<Photo[]> {
   if (!prisma) return FALLBACK_PHOTOS;
 
   try {
-    const photos = await prisma.portfolioPhoto.findMany({
+    const query = prisma.portfolioPhoto.findMany({
       orderBy: { createdAt: "desc" },
       select: {
         id: true,
@@ -41,6 +45,11 @@ export async function getPhotos(): Promise<Photo[]> {
         category: { select: { name: true } },
       },
     });
+    const photos = isProduction
+      ? await query
+      : await withTimeout(query, DEV_DB_TIMEOUT_MS);
+
+    if (photos === "timeout") return FALLBACK_PHOTOS;
     if (photos.length === 0) return FALLBACK_PHOTOS;
 
     return photos.map((p) => ({

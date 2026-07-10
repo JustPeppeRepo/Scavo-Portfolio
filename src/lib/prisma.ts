@@ -9,7 +9,12 @@ const globalForPrisma = globalThis as unknown as {
 
 function createClient(): PrismaClient | undefined {
   if (!env.DATABASE_URL) return undefined;
-  const pool = new Pool({ connectionString: env.DATABASE_URL });
+  const pool = new Pool({
+    connectionString: env.DATABASE_URL,
+    // Evita hang infiniti in dev se Neon non è raggiungibile dal locale.
+    connectionTimeoutMillis: 5_000,
+    max: 5,
+  });
   return new PrismaClient({ adapter: new PrismaPg(pool) });
 }
 
