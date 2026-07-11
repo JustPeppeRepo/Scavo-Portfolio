@@ -19,6 +19,7 @@ export function AdminPhotoTable({
   photos: Photo[];
   categories: CategoryRecord[];
 }) {
+  const [showGallery, setShowGallery] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkCategoryId, setBulkCategoryId] = useState(
     categories[0]?.id ?? 0
@@ -57,12 +58,37 @@ export function AdminPhotoTable({
     <section className="rounded-2xl border border-border bg-surface p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-serif text-xl">Galleria ({photos.length})</h2>
-        {selected.size > 0 ? (
-          <span className="text-sm text-muted">{selected.size} selezionate</span>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-3">
+          {selected.size > 0 ? (
+            <span className="text-sm text-muted">
+              {selected.size} selezionate
+            </span>
+          ) : null}
+          {photos.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => {
+                setShowGallery((visible) => {
+                  if (visible) setSelected(new Set());
+                  return !visible;
+                });
+              }}
+              className="rounded-lg border border-border px-4 py-2 text-sm"
+            >
+              {showGallery ? "Nascondi galleria" : "Mostra galleria"}
+            </button>
+          ) : null}
+        </div>
       </div>
 
-      {selected.size > 0 ? (
+      {!showGallery && photos.length > 0 ? (
+        <p className="text-sm text-muted">
+          Le anteprime non sono caricate finché non apri la galleria, così si
+          evitano richieste inutili allo storage.
+        </p>
+      ) : null}
+
+      {showGallery && selected.size > 0 ? (
         <div className="mb-4 flex flex-col gap-3 rounded-xl border border-border bg-background p-4 sm:flex-row sm:flex-wrap sm:items-end">
           <label className="block w-full space-y-1 text-sm sm:w-auto">
             <span>Nuova categoria (bulk)</span>
@@ -116,17 +142,19 @@ export function AdminPhotoTable({
         </div>
       ) : null}
 
-      {deleteState.error || updateState.error ? (
+      {showGallery && (deleteState.error || updateState.error) ? (
         <p className="mb-3 text-sm text-red-600" role="alert">
           {deleteState.error ?? updateState.error}
         </p>
       ) : null}
-      {deleteState.success || updateState.success ? (
+      {showGallery && (deleteState.success || updateState.success) ? (
         <p className="mb-3 text-sm text-green-700" role="status">
           {deleteState.success ?? updateState.success}
         </p>
       ) : null}
 
+      {showGallery ? (
+        <>
       <div className="space-y-3 md:hidden">
         {photos.map((photo) => (
           <label
@@ -202,6 +230,8 @@ export function AdminPhotoTable({
           </tbody>
         </table>
       </div>
+        </>
+      ) : null}
 
       {photos.length === 0 ? (
         <p className="text-sm text-muted">Nessuna foto nel database.</p>

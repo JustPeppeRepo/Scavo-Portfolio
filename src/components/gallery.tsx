@@ -14,6 +14,7 @@ const Lightbox = dynamic(
 );
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const PHOTOS_PAGE_SIZE = 100;
 
 export function Gallery({
   photos,
@@ -25,6 +26,7 @@ export function Gallery({
   const router = useRouter();
   const [filter, setFilter] = useState<string | null>(initialFilter);
   const [selected, setSelected] = useState<Photo | null>(null);
+  const [visibleCount, setVisibleCount] = useState(PHOTOS_PAGE_SIZE);
 
   const categories = useMemo(
     () => [...new Set(photos.map((p) => p.categoria))],
@@ -34,10 +36,13 @@ export function Gallery({
   const visible = filter
     ? photos.filter((p) => p.categoria === filter)
     : photos;
+  const displayed = visible.slice(0, visibleCount);
+  const hasMore = visible.length > visibleCount;
 
   const applyFilter = useCallback(
     (next: string | null) => {
       setFilter(next);
+      setVisibleCount(PHOTOS_PAGE_SIZE);
       const path = next
         ? `/portfolio?categoria=${encodeURIComponent(next)}`
         : "/portfolio";
@@ -79,7 +84,7 @@ export function Gallery({
         className="columns-1 gap-4 sm:columns-2 sm:gap-5 lg:columns-3"
       >
         <AnimatePresence mode="popLayout">
-          {visible.map((photo, i) => (
+          {displayed.map((photo, i) => (
             <PhotoCard
               key={photo.id}
               photo={photo}
@@ -89,6 +94,20 @@ export function Gallery({
           ))}
         </AnimatePresence>
       </motion.div>
+
+      {hasMore ? (
+        <div className="mt-10 flex justify-center sm:mt-14">
+          <button
+            type="button"
+            onClick={() =>
+              setVisibleCount((count) => count + PHOTOS_PAGE_SIZE)
+            }
+            className="border border-border px-6 py-3 text-xs uppercase tracking-[0.2em] transition-colors hover:border-accent hover:text-accent"
+          >
+            Carica altre foto ({visible.length - visibleCount} rimanenti)
+          </button>
+        </div>
+      ) : null}
 
       <AnimatePresence>
         {selected && (

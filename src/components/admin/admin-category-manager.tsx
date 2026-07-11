@@ -11,7 +11,6 @@ import {
 } from "@/actions/admin/categories";
 import { CATEGORY_FIELD_LIMITS } from "@/lib/category-form";
 import type { CategoryRecord } from "@/lib/categories";
-import { FormattedDescription } from "@/components/formatted-description";
 
 const initialState: CategoryActionState = {};
 
@@ -156,15 +155,12 @@ function PageDescriptionField({
   maxLength: number;
   placeholder?: string;
 }) {
-  const [value, setValue] = useState(defaultValue);
-
   return (
     <label className="block space-y-1 text-sm">
       <span>Descrizione pagina categoria</span>
       <textarea
         name={name}
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
+        defaultValue={defaultValue}
         placeholder={placeholder}
         rows={3}
         maxLength={maxLength}
@@ -174,19 +170,6 @@ function PageDescriptionField({
         Le parole scritte interamente in MAIUSCOLO (es. MODA, EDITORIALE) usano
         lo stesso stile delle etichette di sezione del sito.
       </p>
-      {value.trim() ? (
-        <div
-          aria-live="polite"
-          className="rounded-lg border border-border bg-background p-3"
-        >
-          <p className="mb-2 text-xs uppercase tracking-[0.2em] text-muted/80">
-            Anteprima
-          </p>
-          <p className="whitespace-pre-line text-sm leading-relaxed text-muted">
-            <FormattedDescription text={value} />
-          </p>
-        </div>
-      ) : null}
     </label>
   );
 }
