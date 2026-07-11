@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { SafeImage } from "@/components/SafeImage";
 import { FormattedDescription } from "@/components/formatted-description";
 import { SiteNav } from "@/components/site-nav";
 import {
@@ -32,7 +32,7 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
           <div className="w-full md:col-span-5 lg:col-span-4 xl:max-w-[420px]">
             {category.coverUrl ? (
               <div className="relative aspect-[4/5] overflow-hidden md:aspect-[5/6]">
-                <Image
+                <SafeImage
                   src={category.coverUrl}
                   alt={`${category.name} — Simona Scavo`}
                   fill
@@ -89,7 +89,7 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
                 key={photo.id}
                 className="relative aspect-[3/4] overflow-hidden bg-surface"
               >
-                <Image
+                <SafeImage
                   src={photo.foto_web}
                   alt={`${category.name} — anteprima ${index + 1}`}
                   fill

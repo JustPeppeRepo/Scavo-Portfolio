@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import { SafeImage } from "@/components/SafeImage";
 import { motion } from "motion/react";
 import { FormattedDescription } from "@/components/formatted-description";
 import type { CategoryServiceItem } from "@/lib/categories";
@@ -66,7 +66,7 @@ function ServiceRow({
           href={item.href}
           className="group relative block aspect-[4/5] overflow-hidden md:aspect-[5/6]"
         >
-          <Image
+          <SafeImage
             src={item.coverUrl}
             alt={`${item.name} — Simona Scavo`}
             fill

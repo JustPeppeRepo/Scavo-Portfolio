@@ -1,19 +1,16 @@
 "use client";
 
-import Image from "next/image";
-import { upload } from "@vercel/blob/client";
+import { SafeImage } from "@/components/SafeImage";
 import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
 import {
   createCategory,
   deleteCategory,
-  issueCategoryCoverUploadToken,
   updateCategory,
   type CategoryActionState,
 } from "@/actions/admin/categories";
 import { CATEGORY_FIELD_LIMITS } from "@/lib/category-form";
 import type { CategoryRecord } from "@/lib/categories";
-import { buildCategoryCoverHdPathname } from "@/lib/blob/photos";
 import { FormattedDescription } from "@/components/formatted-description";
 
 const initialState: CategoryActionState = {};
@@ -212,45 +209,13 @@ function CategoryRow({ category }: { category: CategoryRecord }) {
     setCoverState({});
 
     try {
-      const uploadId = crypto.randomUUID();
-      const tokenResult = await issueCategoryCoverUploadToken(
-        category.id,
-        uploadId
-      );
-      if (tokenResult.error || !tokenResult.uploadToken) {
-        setCoverState({
-          error: tokenResult.error ?? "Token upload non disponibile",
-        });
-        return;
-      }
-
-      const pathname = buildCategoryCoverHdPathname(
-        category.id,
-        file.name,
-        uploadId
-      );
-
-      const blob = await upload(pathname, file, {
-        access: "public",
-        handleUploadUrl: "/api/admin/upload",
-        contentType: file.type || "image/jpeg",
-        clientPayload: JSON.stringify({
-          filename: file.name,
-          purpose: "category-cover",
-          categoryId: category.id,
-          uploadId,
-        }),
-      });
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("categoryId", String(category.id));
 
       const response = await fetch("/api/admin/category-cover", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          categoryId: category.id,
-          hdUrl: blob.url,
-          uploadId,
-          uploadToken: tokenResult.uploadToken,
-        }),
+        body: formData,
       });
 
       const result = (await response.json()) as {
@@ -275,7 +240,7 @@ function CategoryRow({ category }: { category: CategoryRecord }) {
       <div className="flex flex-col gap-4 lg:flex-row">
         <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-lg bg-surface sm:w-40">
           {category.coverUrl ? (
-            <Image
+            <SafeImage
               src={category.coverUrl}
               alt={`Copertina ${category.name}`}
               fill

@@ -1,31 +1,17 @@
 "use server";
 
-import { del } from "@vercel/blob";
 import { z } from "zod";
-import { persistPortfolioPhoto } from "@/lib/admin/persist-uploads";
+import { persistPortfolioPhotoFromBuffer } from "@/lib/admin/persist-uploads";
 import { getAdminSession } from "@/lib/admin/session";
-import { requireAdminEnv } from "@/lib/env";
 import { requirePrisma } from "@/lib/prisma";
 import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
-import { isAllowedBlobUrl } from "@/lib/blob/photos";
-import { createUploadToken } from "@/lib/upload-token";
+import { isAllowedStorageUrl } from "@/lib/r2";
+import { deleteStorageObject } from "@/lib/storage/upload";
 
 export type PhotoActionState = {
   error?: string;
   success?: string;
-  uploadToken?: string;
 };
-
-const registerSchema = z.object({
-  hdUrl: z.string().url(),
-  categoryId: z.coerce.number().int().positive(),
-  uploadId: z.string().uuid(),
-  uploadToken: z.string().min(1),
-});
-
-const issueTokenSchema = z.object({
-  uploadId: z.string().uuid(),
-});
 
 const idsSchema = z.object({
   ids: z.array(z.coerce.number().int().positive()).min(1).max(200),
@@ -43,24 +29,7 @@ async function guardAdmin(): Promise<PhotoActionState | null> {
   return null;
 }
 
-export async function issueUploadToken(
-  uploadId: string
-): Promise<PhotoActionState> {
-  const denied = await guardAdmin();
-  if (denied) return denied;
-
-  const session = await getAdminSession();
-  if (!session) return { error: "Sessione non valida." };
-
-  const parsed = issueTokenSchema.safeParse({ uploadId });
-  if (!parsed.success) return { error: "ID upload non valido." };
-
-  return {
-    uploadToken: createUploadToken(parsed.data.uploadId, session.user.id),
-  };
-}
-
-/** Preferire POST /api/admin/register-photo dal client. */
+/** Preferire POST /api/admin/register-photo (multipart) dal client. */
 export async function registerPhoto(
   _prev: PhotoActionState,
   formData: FormData
@@ -68,20 +37,21 @@ export async function registerPhoto(
   const denied = await guardAdmin();
   if (denied) return denied;
 
-  const session = await getAdminSession();
-  if (!session) return { error: "Sessione non valida." };
+  const file = formData.get("file");
+  if (!(file instanceof File)) {
+    return { error: "File mancante." };
+  }
 
-  const parsed = registerSchema.safeParse({
-    hdUrl: formData.get("hdUrl"),
-    categoryId: formData.get("categoryId"),
-    uploadId: formData.get("uploadId"),
-    uploadToken: formData.get("uploadToken"),
-  });
-  if (!parsed.success) return { error: "Dati non validi." };
+  const categoryId = Number(formData.get("categoryId"));
+  if (!Number.isInteger(categoryId) || categoryId <= 0) {
+    return { error: "Categoria non valida." };
+  }
 
-  return persistPortfolioPhoto({
-    ...parsed.data,
-    userId: session.user.id,
+  const inputBuffer = Buffer.from(await file.arrayBuffer());
+  return persistPortfolioPhotoFromBuffer({
+    inputBuffer,
+    filename: file.name,
+    categoryId,
   });
 }
 
@@ -144,23 +114,16 @@ export async function deletePhotos(
     return { error: "Selezione non valida." };
   }
 
-  let token: string;
-  try {
-    token = requireAdminEnv().BLOB_READ_WRITE_TOKEN;
-  } catch {
-    return { error: "Configurazione storage mancante." };
-  }
-
   const photos = await requirePrisma().portfolioPhoto.findMany({
     where: { id: { in: parsed.data.ids } },
     select: { id: true, foto_web: true, foto_hd: true },
   });
 
-  const blobUrls = photos.flatMap((p) => [p.foto_web, p.foto_hd]);
+  const storageUrls = photos.flatMap((p) => [p.foto_web, p.foto_hd]);
   await Promise.all(
-    blobUrls
-      .filter((url) => isAllowedBlobUrl(url))
-      .map((url) => del(url, { token }).catch(() => undefined))
+    storageUrls
+      .filter((url) => isAllowedStorageUrl(url))
+      .map((url) => deleteStorageObject(url))
   );
 
   await requirePrisma().portfolioPhoto.deleteMany({

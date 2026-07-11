@@ -1,28 +1,22 @@
 "use server";
 
-import { del } from "@vercel/blob";
 import { z } from "zod";
-import { persistCategoryCover } from "@/lib/admin/persist-uploads";
-import {
-  blobUrlWithoutSearch,
-  isAllowedBlobUrl,
-} from "@/lib/blob/photos";
+import { persistCategoryCoverFromBuffer } from "@/lib/admin/persist-uploads";
+import { storageUrlWithoutSearch, isAllowedStorageUrl } from "@/lib/r2";
 import {
   categoryExists,
   ensureUniqueSlug,
 } from "@/lib/categories";
 import { CATEGORY_FIELD_LIMITS } from "@/lib/category-form";
 import { getAdminSession } from "@/lib/admin/session";
-import { requireAdminEnv } from "@/lib/env";
 import { requirePrisma } from "@/lib/prisma";
 import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
 import { slugifyCategoryName } from "@/lib/slug";
-import { createUploadToken } from "@/lib/upload-token";
+import { deleteStorageObject } from "@/lib/storage/upload";
 
 export type CategoryActionState = {
   error?: string;
   success?: string;
-  uploadToken?: string;
 };
 
 const nameSchema = z.string().trim().min(1).max(CATEGORY_FIELD_LIMITS.name);
@@ -49,18 +43,6 @@ const updateSchema = createSchema.extend({
 
 const deleteSchema = z.object({
   id: z.coerce.number().int().positive(),
-});
-
-const coverSchema = z.object({
-  categoryId: z.coerce.number().int().positive(),
-  hdUrl: z.string().url(),
-  uploadId: z.string().uuid(),
-  uploadToken: z.string().min(1),
-});
-
-const issueCoverTokenSchema = z.object({
-  categoryId: z.coerce.number().int().positive(),
-  uploadId: z.string().uuid(),
 });
 
 async function revalidatePublicCategoryPaths(slug?: string, previousSlug?: string) {
@@ -179,13 +161,8 @@ export async function deleteCategory(
     };
   }
 
-  if (category.coverUrl && isAllowedBlobUrl(category.coverUrl)) {
-    try {
-      const token = requireAdminEnv().BLOB_READ_WRITE_TOKEN;
-      await del(blobUrlWithoutSearch(category.coverUrl), { token });
-    } catch {
-      // best-effort
-    }
+  if (category.coverUrl && isAllowedStorageUrl(category.coverUrl)) {
+    await deleteStorageObject(storageUrlWithoutSearch(category.coverUrl));
   }
 
   await db.portfolioCategory.delete({ where: { id: category.id } });
@@ -195,28 +172,7 @@ export async function deleteCategory(
   return { success: "Categoria eliminata." };
 }
 
-export async function issueCategoryCoverUploadToken(
-  categoryId: number,
-  uploadId: string
-): Promise<CategoryActionState> {
-  const denied = await guardAdmin();
-  if (denied) return denied;
-
-  const session = await getAdminSession();
-  if (!session) return { error: "Sessione non valida." };
-
-  const parsed = issueCoverTokenSchema.safeParse({ categoryId, uploadId });
-  if (!parsed.success) return { error: "Parametri upload non validi." };
-
-  if (!(await categoryExists(parsed.data.categoryId))) {
-    return { error: "Categoria non trovata." };
-  }
-
-  return {
-    uploadToken: createUploadToken(parsed.data.uploadId, session.user.id),
-  };
-}
-
+/** Preferire POST /api/admin/category-cover (multipart) dal client. */
 export async function updateCategoryCover(
   _prev: CategoryActionState,
   formData: FormData
@@ -224,19 +180,20 @@ export async function updateCategoryCover(
   const denied = await guardAdmin();
   if (denied) return denied;
 
-  const session = await getAdminSession();
-  if (!session) return { error: "Sessione non valida." };
+  const file = formData.get("file");
+  if (!(file instanceof File)) {
+    return { error: "File copertina mancante." };
+  }
 
-  const parsed = coverSchema.safeParse({
-    categoryId: formData.get("categoryId"),
-    hdUrl: formData.get("hdUrl"),
-    uploadId: formData.get("uploadId"),
-    uploadToken: formData.get("uploadToken"),
-  });
-  if (!parsed.success) return { error: "Dati copertina non validi." };
+  const categoryId = Number(formData.get("categoryId"));
+  if (!Number.isInteger(categoryId) || categoryId <= 0) {
+    return { error: "Categoria non valida." };
+  }
 
-  return persistCategoryCover({
-    ...parsed.data,
-    userId: session.user.id,
-  });
+  if (!(await categoryExists(categoryId))) {
+    return { error: "Categoria non trovata." };
+  }
+
+  const inputBuffer = Buffer.from(await file.arrayBuffer());
+  return persistCategoryCoverFromBuffer({ inputBuffer, categoryId });
 }

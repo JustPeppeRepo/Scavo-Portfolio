@@ -23,6 +23,8 @@
 # misc
 .DS_Store
 *.pem
+.minio-data/
+.minio-bin/
 
 # debug
 npm-debug.log*

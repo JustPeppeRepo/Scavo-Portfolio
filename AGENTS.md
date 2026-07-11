@@ -14,7 +14,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Contesto in una riga
 
-Portfolio fotografico Next.js 16 per Simona Scavo; foto su Vercel Blob + metadati in `PortfolioPhoto` (Neon); admin interno su `/admin` con Better Auth.
+Portfolio fotografico Next.js 16 per Simona Scavo; foto su Cloudflare R2 (MinIO in dev) + metadati in `PortfolioPhoto` (Neon); admin interno su `/admin` con Better Auth.
 
 ## Regole rapide
 
@@ -23,6 +23,6 @@ Portfolio fotografico Next.js 16 per Simona Scavo; foto su Vercel Blob + metadat
 - Env vars: importare sempre da `src/lib/env.ts`
 - Prisma: singleton in `src/lib/prisma.ts`; `requirePrisma()` per admin/auth
 - Lightbox: caricare HD solo on-demand, mai in griglia
-- Admin: upload solo HD → `sharp` genera `foto_web`; tutte le mutazioni richiedono sessione
+- Admin: upload HD → sharp genera `foto_web` su R2/MinIO; tutte le mutazioni richiedono sessione
 - Signup disabilitato: un solo admin creato con `npm run admin:create`
 - Non lasciare `npm run dev` in background se l'utente deve avviarlo dal proprio IDE

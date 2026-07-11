@@ -1,14 +1,8 @@
 "use client";
 
-import { upload } from "@vercel/blob/client";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
-import { issueUploadToken } from "@/actions/admin/photos";
 import type { CategoryRecord } from "@/lib/categories";
-import {
-  buildHdUploadPathname,
-  normalizeImageContentType,
-} from "@/lib/blob/photos";
 
 type UploadItem = {
   id: string;
@@ -73,46 +67,25 @@ export function AdminUploadZone({
     item: UploadItem,
     batchCategoryId: number
   ): Promise<boolean> {
-    updateItem(item.id, { status: "uploading", message: "Caricamento HD..." });
+    updateItem(item.id, {
+      status: "uploading",
+      message: "Caricamento e ottimizzazione...",
+    });
 
     try {
-      const uploadId = crypto.randomUUID();
-      const tokenResult = await issueUploadToken(uploadId);
-      if (tokenResult.error || !tokenResult.uploadToken) {
-        updateItem(item.id, {
-          status: "error",
-          message: tokenResult.error ?? "Token upload non disponibile",
-        });
-        return false;
-      }
-
-      const pathname = buildHdUploadPathname(item.file.name, uploadId);
-      const contentType = normalizeImageContentType(item.file);
-
-      const blob = await upload(pathname, item.file, {
-        access: "public",
-        handleUploadUrl: "/api/admin/upload",
-        contentType,
-        clientPayload: JSON.stringify({
-          filename: item.file.name,
-          uploadId,
-        }),
-      });
-
-      updateItem(item.id, { status: "processing", message: "Ottimizzazione..." });
+      const formData = new FormData();
+      formData.append("file", item.file);
+      formData.append("categoryId", String(batchCategoryId));
 
       const response = await fetch("/api/admin/register-photo", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          hdUrl: blob.url,
-          categoryId: batchCategoryId,
-          uploadId,
-          uploadToken: tokenResult.uploadToken,
-        }),
+        body: formData,
       });
 
-      const result = (await response.json()) as { error?: string; success?: string };
+      const result = (await response.json()) as {
+        error?: string;
+        success?: string;
+      };
       if (!response.ok || result.error) {
         updateItem(item.id, {
           status: "error",

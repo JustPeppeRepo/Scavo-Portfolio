@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SafeImage } from "@/components/SafeImage";
 import { useActionState, useState } from "react";
 import {
   deletePhotos,
@@ -140,7 +140,7 @@ export function AdminPhotoTable({
               aria-label={`Seleziona foto ${photo.id}`}
             />
             <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-md">
-              <Image
+              <SafeImage
                 src={photo.foto_web}
                 alt={photo.categoria}
                 fill
@@ -186,7 +186,7 @@ export function AdminPhotoTable({
                 </td>
                 <td className="px-2 py-3">
                   <div className="relative h-16 w-24 overflow-hidden rounded-md bg-background">
-                    <Image
+                    <SafeImage
                       src={photo.foto_web}
                       alt={photo.categoria}
                       fill

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import { SafeImage } from "@/components/SafeImage";
 import { motion } from "motion/react";
 import type { CategoryShowcaseItem } from "@/lib/categories";
 import { viewportRevealProps } from "@/components/reveal";
@@ -55,7 +55,7 @@ function CaseRow({
             href={item.href}
             className="group relative block aspect-4/3 overflow-hidden md:aspect-3/2"
           >
-            <Image
+            <SafeImage
               src={item.coverUrl}
               alt={`${item.name} — Simona Scavo`}
               fill

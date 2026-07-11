@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { normalizePgConnectionString } from "@/lib/database-url";
+import { getR2BucketName, getS3Client } from "@/lib/r2";
 
 // DATABASE_URL è opzionale in dev: senza DB il sito usa le foto di esempio
 // (vedi src/lib/photos.ts). Obbligatoria per admin e Better Auth.
@@ -10,8 +11,13 @@ const envSchema = z.object({
     .default("development"),
   BETTER_AUTH_SECRET: z.string().min(32).optional(),
   BETTER_AUTH_URL: z.string().url().optional(),
-  BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
   NEXT_PUBLIC_SITE_URL: z.string().url().optional(),
+  R2_ACCOUNT_ID: z.string().min(1).optional(),
+  R2_ACCESS_KEY_ID: z.string().min(1).optional(),
+  R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+  R2_BUCKET_NAME: z.string().min(1).optional(),
+  R2_ENDPOINT_LOCAL: z.string().url().optional(),
+  R2_PUBLIC_DOMAIN: z.string().min(1).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -59,21 +65,24 @@ export function getBetterAuthUrl(): string {
 
 export type AdminEnv = {
   DATABASE_URL: string;
-  BLOB_READ_WRITE_TOKEN: string;
 };
 
-/** Env richieste dalle route admin (upload, mutazioni). */
+/** Env richieste dalle route admin (mutazioni DB). */
 export function requireAdminEnv(): AdminEnv {
   const DATABASE_URL = process.env.DATABASE_URL ?? env.DATABASE_URL;
-  const BLOB_READ_WRITE_TOKEN = (
-    process.env.BLOB_READ_WRITE_TOKEN ?? env.BLOB_READ_WRITE_TOKEN
-  )?.trim();
-  if (!DATABASE_URL || !BLOB_READ_WRITE_TOKEN) {
-    throw new Error(
-      "Admin richiede DATABASE_URL e BLOB_READ_WRITE_TOKEN"
-    );
+  if (!DATABASE_URL) {
+    throw new Error("Admin richiede DATABASE_URL");
   }
-  return { DATABASE_URL, BLOB_READ_WRITE_TOKEN };
+  return { DATABASE_URL };
+}
+
+/** Verifica credenziali R2/MinIO per upload ed eliminazione file. */
+export function requireStorageEnv(): void {
+  getS3Client();
+  getR2BucketName();
+  if (isProduction && !isBuildPhase() && !env.R2_PUBLIC_DOMAIN?.trim()) {
+    throw new Error("R2_PUBLIC_DOMAIN è obbligatorio in produzione");
+  }
 }
 
 /** Validazione env obbligatorie all'avvio runtime in produzione. */
@@ -83,4 +92,5 @@ export function validateRuntimeEnv(): void {
   getBetterAuthSecret();
   getBetterAuthUrl();
   requireAdminEnv();
+  requireStorageEnv();
 }

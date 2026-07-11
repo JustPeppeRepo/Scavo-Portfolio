@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/SafeImage";
 import { motion } from "motion/react";
 import type { Photo } from "@/lib/types";
 
@@ -58,7 +58,7 @@ function LightboxContent({
         transition={{ duration: 0.6, ease: EASE }}
         onClick={(e) => e.stopPropagation()}
       >
-        <Image
+        <SafeImage
           src={photo.foto_web}
           alt={`${photo.categoria} — Simona Scavo`}
           fill
@@ -67,7 +67,7 @@ function LightboxContent({
           onLoad={() => setWebReady(true)}
         />
         {loadHd ? (
-          <Image
+          <SafeImage
             src={photo.foto_hd}
             alt=""
             fill

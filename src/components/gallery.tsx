@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/SafeImage";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import type { Photo } from "@/lib/types";
@@ -124,7 +124,7 @@ function PhotoCard({
         className="relative block w-full cursor-zoom-in text-left"
         aria-label={`Apri anteprima: ${photo.categoria}`}
       >
-        <Image
+        <SafeImage
           src={photo.foto_web}
           alt={`${photo.categoria} — Simona Scavo`}
           width={900}
