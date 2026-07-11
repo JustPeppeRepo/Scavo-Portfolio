@@ -1,29 +1,31 @@
 import { NextResponse } from "next/server";
-import { persistPortfolioPhotoFromBuffer } from "@/lib/admin/persist-uploads";
+import { z } from "zod";
+import {
+  persistPortfolioPhotoFromBuffer,
+  persistPortfolioPhotoFromHdKey,
+} from "@/lib/admin/persist-uploads";
+import { validateImageUpload } from "@/lib/admin/upload-validation";
 import { getAuth } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const MAX_FILE_BYTES = 50 * 1024 * 1024;
+const presignedCompleteSchema = z.object({
+  uploadId: z.string().uuid(),
+  hdKey: z.string().trim().min(1),
+  filename: z.string().trim().min(1).max(255),
+  categoryId: z.coerce.number().int().positive(),
+});
 
-const ALLOWED_INPUT_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/jpg",
-  "image/pjpeg",
-]);
-
-export async function POST(request: Request): Promise<NextResponse> {
+async function requireAdminSession(request: Request) {
   const session = await getAuth().api.getSession({
     headers: request.headers,
   });
+  if (!session?.user?.id) return null;
+  return session;
+}
 
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
-  }
-
+async function handleMultipart(request: Request): Promise<NextResponse> {
   let formData: FormData;
   try {
     formData = await request.formData();
@@ -36,23 +38,13 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Campo file mancante." }, { status: 400 });
   }
 
-  if (file.size === 0) {
-    return NextResponse.json({ error: "File vuoto." }, { status: 400 });
-  }
-
-  if (file.size > MAX_FILE_BYTES) {
-    return NextResponse.json(
-      { error: "File troppo grande (max 50 MB)." },
-      { status: 400 }
-    );
-  }
-
-  const inputType = (file.type || "image/jpeg").toLowerCase();
-  if (!ALLOWED_INPUT_TYPES.has(inputType)) {
-    return NextResponse.json(
-      { error: "Formato non supportato. Usa JPEG, PNG o WebP." },
-      { status: 400 }
-    );
+  const validation = validateImageUpload({
+    size: file.size,
+    type: file.type,
+    name: file.name,
+  });
+  if (!validation.ok) {
+    return NextResponse.json({ error: validation.error }, { status: 400 });
   }
 
   const categoryId = Number(formData.get("categoryId"));
@@ -78,4 +70,40 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   return NextResponse.json(result);
+}
+
+async function handlePresignedComplete(request: Request): Promise<NextResponse> {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Body JSON non valido." }, { status: 400 });
+  }
+
+  const parsed = presignedCompleteSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Dati non validi." }, { status: 400 });
+  }
+
+  const result = await persistPortfolioPhotoFromHdKey(parsed.data);
+
+  if ("error" in result) {
+    return NextResponse.json(result, { status: 400 });
+  }
+
+  return NextResponse.json(result);
+}
+
+export async function POST(request: Request): Promise<NextResponse> {
+  const session = await requireAdminSession(request);
+  if (!session) {
+    return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
+  }
+
+  const contentType = request.headers.get("content-type") ?? "";
+  if (contentType.includes("application/json")) {
+    return handlePresignedComplete(request);
+  }
+
+  return handleMultipart(request);
 }

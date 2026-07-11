@@ -1,16 +1,21 @@
 import {
   DeleteObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { env, isDevelopment } from "@/lib/env";
 
 type R2StorageConfig = {
   client: S3Client;
   bucketName: string;
   publicDomain: string;
+  uploadOrigin: string;
 };
 
-function requireEnv(name: string, value: string | undefined): string {
+function requireEnvValue(name: string, value: string | undefined): string {
   const trimmed = value?.trim();
   if (!trimmed) {
     throw new Error(`${name} mancante`);
@@ -19,23 +24,21 @@ function requireEnv(name: string, value: string | undefined): string {
 }
 
 function buildR2StorageConfig(): R2StorageConfig {
-  const isDevelopment = process.env.NODE_ENV === "development";
-
-  const accessKeyId = requireEnv(
+  const accessKeyId = requireEnvValue(
     "R2_ACCESS_KEY_ID",
-    process.env.R2_ACCESS_KEY_ID
+    env.R2_ACCESS_KEY_ID
   );
-  const secretAccessKey = requireEnv(
+  const secretAccessKey = requireEnvValue(
     "R2_SECRET_ACCESS_KEY",
-    process.env.R2_SECRET_ACCESS_KEY
+    env.R2_SECRET_ACCESS_KEY
   );
-  const bucketName = requireEnv("R2_BUCKET_NAME", process.env.R2_BUCKET_NAME);
+  const bucketName = requireEnvValue("R2_BUCKET_NAME", env.R2_BUCKET_NAME);
 
   if (isDevelopment) {
     const endpoint =
-      process.env.R2_ENDPOINT_LOCAL?.trim() ?? "http://127.0.0.1:9000";
+      env.R2_ENDPOINT_LOCAL?.trim() ?? "http://127.0.0.1:9000";
     const publicDomain =
-      process.env.R2_PUBLIC_DOMAIN?.trim() ??
+      env.R2_PUBLIC_DOMAIN?.trim() ??
       `${endpoint.replace(/\/$/, "")}/${bucketName}`;
 
     return {
@@ -47,14 +50,15 @@ function buildR2StorageConfig(): R2StorageConfig {
       }),
       bucketName,
       publicDomain: publicDomain.replace(/\/$/, ""),
+      uploadOrigin: endpoint.replace(/\/$/, ""),
     };
   }
 
-  const accountId = requireEnv("R2_ACCOUNT_ID", process.env.R2_ACCOUNT_ID);
+  const accountId = requireEnvValue("R2_ACCOUNT_ID", env.R2_ACCOUNT_ID);
   const endpoint = `https://${accountId}.r2.cloudflarestorage.com`;
-  const publicDomain = requireEnv(
+  const publicDomain = requireEnvValue(
     "R2_PUBLIC_DOMAIN",
-    process.env.R2_PUBLIC_DOMAIN
+    env.R2_PUBLIC_DOMAIN
   ).replace(/\/$/, "");
 
   return {
@@ -65,6 +69,7 @@ function buildR2StorageConfig(): R2StorageConfig {
     }),
     bucketName,
     publicDomain,
+    uploadOrigin: endpoint,
   };
 }
 
@@ -92,6 +97,11 @@ export function getR2BucketName(): string {
 /** Dominio pubblico configurato (senza slash finale). */
 export function getR2PublicDomain(): string {
   return getR2StorageConfig().publicDomain;
+}
+
+/** Endpoint S3 per upload diretto (presigned PUT dal browser). */
+export function getR2UploadOrigin(): string {
+  return getR2StorageConfig().uploadOrigin;
 }
 
 /** Normalizza una object key (senza slash iniziale). */
@@ -193,6 +203,55 @@ export async function deleteObject(urlOrKey: string): Promise<void> {
       Bucket: getR2BucketName(),
       Key: key,
     })
+  );
+}
+
+/** Verifica che un oggetto esista nel bucket. */
+export async function objectExists(key: string): Promise<boolean> {
+  try {
+    await getS3Client().send(
+      new HeadObjectCommand({
+        Bucket: getR2BucketName(),
+        Key: normalizeObjectKey(key),
+      })
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Scarica un oggetto dal bucket come Buffer. */
+export async function getObjectBuffer(key: string): Promise<Buffer | null> {
+  try {
+    const response = await getS3Client().send(
+      new GetObjectCommand({
+        Bucket: getR2BucketName(),
+        Key: normalizeObjectKey(key),
+      })
+    );
+    if (!response.Body) return null;
+    return Buffer.from(await response.Body.transformToByteArray());
+  } catch {
+    return null;
+  }
+}
+
+/** URL presigned PUT per upload diretto browser → R2/MinIO. */
+export async function createPresignedPutUrl(
+  key: string,
+  contentType: string,
+  expiresInSec = 900
+): Promise<string> {
+  return getSignedUrl(
+    getS3Client(),
+    new PutObjectCommand({
+      Bucket: getR2BucketName(),
+      Key: normalizeObjectKey(key),
+      ContentType: contentType,
+      CacheControl: "public, max-age=31536000, immutable",
+    }),
+    { expiresIn: expiresInSec }
   );
 }
 

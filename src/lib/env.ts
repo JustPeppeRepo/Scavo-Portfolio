@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { normalizePgConnectionString } from "@/lib/database-url";
-import { getR2BucketName, getS3Client } from "@/lib/r2";
 
 /** Vercel (e altri host) possono iniettare "" invece di omettere la variabile. */
 function emptyToUndefined(value: unknown): unknown {
@@ -37,6 +36,8 @@ const envSchema = z.object({
   R2_BUCKET_NAME: optionalNonEmptyString(),
   R2_ENDPOINT_LOCAL: optionalUrl(),
   R2_PUBLIC_DOMAIN: optionalNonEmptyString(),
+  UPSTASH_REDIS_REST_URL: optionalUrl(),
+  UPSTASH_REDIS_REST_TOKEN: optionalNonEmptyString(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -56,6 +57,7 @@ export const env = {
     : undefined,
 };
 export const isProduction = env.NODE_ENV === "production";
+export const isDevelopment = env.NODE_ENV === "development";
 
 const DEV_AUTH_SECRET =
   "dev-only-better-auth-secret-32chars-minimum-length";
@@ -97,11 +99,34 @@ export function requireAdminEnv(): AdminEnv {
 
 /** Verifica credenziali R2/MinIO per upload ed eliminazione file. */
 export function requireStorageEnv(): void {
-  getS3Client();
-  getR2BucketName();
-  if (isProduction && !isBuildPhase() && !env.R2_PUBLIC_DOMAIN?.trim()) {
-    throw new Error("R2_PUBLIC_DOMAIN è obbligatorio in produzione");
+  if (!env.R2_ACCESS_KEY_ID?.trim()) {
+    throw new Error("R2_ACCESS_KEY_ID mancante");
   }
+  if (!env.R2_SECRET_ACCESS_KEY?.trim()) {
+    throw new Error("R2_SECRET_ACCESS_KEY mancante");
+  }
+  if (!env.R2_BUCKET_NAME?.trim()) {
+    throw new Error("R2_BUCKET_NAME mancante");
+  }
+  if (isProduction && !isBuildPhase()) {
+    if (!env.R2_PUBLIC_DOMAIN?.trim()) {
+      throw new Error("R2_PUBLIC_DOMAIN è obbligatorio in produzione");
+    }
+    if (!env.R2_ACCOUNT_ID?.trim()) {
+      throw new Error("R2_ACCOUNT_ID è obbligatorio in produzione");
+    }
+  }
+}
+
+/** Upstash Redis REST (rate limit distribuito); opzionale. */
+export function getUpstashRedisRest(): {
+  url: string;
+  token: string;
+} | null {
+  const url = env.UPSTASH_REDIS_REST_URL?.trim();
+  const token = env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (!url || !token) return null;
+  return { url: url.replace(/\/$/, ""), token };
 }
 
 /** Validazione env obbligatorie all'avvio runtime in produzione. */

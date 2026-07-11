@@ -2,6 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
+import {
+  MULTIPART_MAX_BYTES,
+  shouldUsePresignedUpload,
+} from "@/lib/admin/upload-validation";
+import { normalizeImageContentType } from "@/lib/storage/photos";
 import type { CategoryRecord } from "@/lib/categories";
 
 type UploadItem = {
@@ -42,6 +47,81 @@ function uploadErrorMessage(error: unknown): string {
   return "Upload o elaborazione fallita";
 }
 
+function formatMultipartLimitMb(): string {
+  return String(Math.round(MULTIPART_MAX_BYTES / (1024 * 1024)));
+}
+
+async function uploadViaMultipart(
+  file: File,
+  categoryId: number
+): Promise<{ error?: string; success?: string }> {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("categoryId", String(categoryId));
+
+  const response = await fetch("/api/admin/register-photo", {
+    method: "POST",
+    body: formData,
+  });
+
+  return (await response.json()) as { error?: string; success?: string };
+}
+
+async function uploadViaPresigned(
+  file: File,
+  categoryId: number
+): Promise<{ error?: string; success?: string }> {
+  const contentType = normalizeImageContentType(file);
+
+  const presignResponse = await fetch("/api/admin/presign-photo", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      filename: file.name,
+      contentType,
+      fileSize: file.size,
+      categoryId,
+    }),
+  });
+
+  const presign = (await presignResponse.json()) as {
+    error?: string;
+    uploadId?: string;
+    hdKey?: string;
+    putUrl?: string;
+    contentType?: string;
+  };
+
+  if (!presignResponse.ok || presign.error || !presign.putUrl || !presign.hdKey) {
+    return { error: presign.error ?? "Presign fallito." };
+  }
+
+  const putResponse = await fetch(presign.putUrl, {
+    method: "PUT",
+    headers: { "Content-Type": presign.contentType ?? contentType },
+    body: file,
+  });
+
+  if (!putResponse.ok) {
+    return {
+      error: `Upload diretto su R2 fallito (${putResponse.status}). Verifica CORS sul bucket.`,
+    };
+  }
+
+  const registerResponse = await fetch("/api/admin/register-photo", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      uploadId: presign.uploadId,
+      hdKey: presign.hdKey,
+      filename: file.name,
+      categoryId,
+    }),
+  });
+
+  return (await registerResponse.json()) as { error?: string; success?: string };
+}
+
 export function AdminUploadZone({
   categories,
   defaultCategoryId,
@@ -67,29 +147,24 @@ export function AdminUploadZone({
     item: UploadItem,
     batchCategoryId: number
   ): Promise<boolean> {
+    const usePresigned = shouldUsePresignedUpload(item.file.size);
+
     updateItem(item.id, {
       status: "uploading",
-      message: "Caricamento e ottimizzazione...",
+      message: usePresigned
+        ? "Upload diretto su R2..."
+        : "Caricamento e ottimizzazione...",
     });
 
     try {
-      const formData = new FormData();
-      formData.append("file", item.file);
-      formData.append("categoryId", String(batchCategoryId));
+      const result = usePresigned
+        ? await uploadViaPresigned(item.file, batchCategoryId)
+        : await uploadViaMultipart(item.file, batchCategoryId);
 
-      const response = await fetch("/api/admin/register-photo", {
-        method: "POST",
-        body: formData,
-      });
-
-      const result = (await response.json()) as {
-        error?: string;
-        success?: string;
-      };
-      if (!response.ok || result.error) {
+      if (result.error) {
         updateItem(item.id, {
           status: "error",
-          message: result.error ?? "Registrazione foto fallita",
+          message: result.error,
         });
         return false;
       }
@@ -140,7 +215,9 @@ export function AdminUploadZone({
       <h2 className="mb-4 font-serif text-xl">Carica foto HD</h2>
       <p className="mb-4 text-sm text-muted">
         Carica una o più immagini ad alta definizione. Il sistema genererà
-        automaticamente la versione ottimizzata per il portfolio.
+        automaticamente la versione ottimizzata per il portfolio. File oltre{" "}
+        {formatMultipartLimitMb()} MB usano upload diretto su Cloudflare R2
+        (consigliato in produzione su Vercel).
       </p>
 
       {categories.length === 0 ? (

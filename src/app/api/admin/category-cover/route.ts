@@ -1,19 +1,10 @@
 import { NextResponse } from "next/server";
 import { persistCategoryCoverFromBuffer } from "@/lib/admin/persist-uploads";
+import { validateImageUpload } from "@/lib/admin/upload-validation";
 import { getAuth } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
-
-const MAX_FILE_BYTES = 50 * 1024 * 1024;
-
-const ALLOWED_INPUT_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/jpg",
-  "image/pjpeg",
-]);
 
 export async function POST(request: Request): Promise<NextResponse> {
   const session = await getAuth().api.getSession({
@@ -36,23 +27,13 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Campo file mancante." }, { status: 400 });
   }
 
-  if (file.size === 0) {
-    return NextResponse.json({ error: "File vuoto." }, { status: 400 });
-  }
-
-  if (file.size > MAX_FILE_BYTES) {
-    return NextResponse.json(
-      { error: "File troppo grande (max 50 MB)." },
-      { status: 400 }
-    );
-  }
-
-  const inputType = (file.type || "image/jpeg").toLowerCase();
-  if (!ALLOWED_INPUT_TYPES.has(inputType)) {
-    return NextResponse.json(
-      { error: "Formato non supportato. Usa JPEG, PNG o WebP." },
-      { status: 400 }
-    );
+  const validation = validateImageUpload({
+    size: file.size,
+    type: file.type,
+    name: file.name,
+  });
+  if (!validation.ok) {
+    return NextResponse.json({ error: validation.error }, { status: 400 });
   }
 
   const categoryId = Number(formData.get("categoryId"));

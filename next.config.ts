@@ -18,6 +18,64 @@ function parsePublicDomainPattern(
   }
 }
 
+function tryOrigin(raw: string | undefined): string | null {
+  if (!raw?.trim()) return null;
+  try {
+    return new URL(raw.trim()).origin;
+  } catch {
+    return null;
+  }
+}
+
+function buildContentSecurityPolicy(): string {
+  const imgSrc = [
+    "'self'",
+    "data:",
+    "blob:",
+    "https://images.unsplash.com",
+    "https://*.r2.dev",
+    "http://127.0.0.1:9000",
+    "http://localhost:9000",
+  ];
+
+  const r2Origin = tryOrigin(process.env.R2_PUBLIC_DOMAIN);
+  if (r2Origin) imgSrc.push(r2Origin);
+
+  const connectSrc = [
+    "'self'",
+    "https://vitals.vercel-insights.com",
+    "http://127.0.0.1:9000",
+    "http://localhost:9000",
+  ];
+
+  for (const candidate of [
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.BETTER_AUTH_URL,
+  ]) {
+    const origin = tryOrigin(candidate);
+    if (origin && !connectSrc.includes(origin)) connectSrc.push(origin);
+  }
+
+  const accountId = process.env.R2_ACCOUNT_ID?.trim();
+  if (accountId) {
+    connectSrc.push(`https://${accountId}.r2.cloudflarestorage.com`);
+  }
+
+  return [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
+    "style-src 'self' 'unsafe-inline'",
+    `img-src ${imgSrc.join(" ")}`,
+    "font-src 'self'",
+    `connect-src ${connectSrc.join(" ")}`,
+    "frame-src https://www.google.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
+
 const r2PublicPattern = parsePublicDomainPattern(process.env.R2_PUBLIC_DOMAIN);
 
 const securityHeaders = [
@@ -28,13 +86,16 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=()",
   },
+  {
+    key: "Content-Security-Policy",
+    value: buildContentSecurityPolicy(),
+  },
 ];
 
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
-      // MinIO locale (development)
       {
         protocol: "http",
         hostname: "127.0.0.1",
@@ -47,13 +108,11 @@ const nextConfig: NextConfig = {
         port: "9000",
         pathname: "/**",
       },
-      // Cloudflare R2 public bucket (*.r2.dev)
       {
         protocol: "https",
         hostname: "*.r2.dev",
         pathname: "/**",
       },
-      // Dominio custom / pub R2 da R2_PUBLIC_DOMAIN
       ...(r2PublicPattern
         ? [
             {

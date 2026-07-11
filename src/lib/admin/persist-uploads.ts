@@ -1,5 +1,9 @@
 import {
+  buildPublicObjectUrl,
   isAllowedStorageUrl,
+  getObjectBuffer,
+  normalizeObjectKey,
+  objectExists,
   storageUrlWithoutSearch,
   storageUrlsSameAsset,
   withStorageCacheBust,
@@ -99,6 +103,96 @@ export async function persistPortfolioPhotoFromBuffer(input: {
     });
   } catch (error) {
     await deleteStorageObject(hdUploaded.url);
+    await deleteStorageObject(webUploaded.url);
+    return fail(
+      "persistPortfolioPhoto:db",
+      error,
+      "Errore durante il salvataggio nel database."
+    );
+  }
+
+  safeRevalidatePublicPaths();
+  return { success: "Foto aggiunta al portfolio." };
+}
+
+/** Completa la registrazione dopo upload HD presigned diretto su R2. */
+export async function persistPortfolioPhotoFromHdKey(input: {
+  uploadId: string;
+  hdKey: string;
+  filename: string;
+  categoryId: number;
+}): Promise<PersistResult> {
+  const { uploadId, hdKey, filename, categoryId } = input;
+
+  try {
+    requireStorageEnv();
+  } catch {
+    return { error: "Configurazione storage mancante." };
+  }
+
+  const expectedHdKey = buildHdPathname(uploadId, filename);
+  if (normalizeObjectKey(hdKey) !== expectedHdKey) {
+    return { error: "Key HD non valida." };
+  }
+
+  const category = await requirePrisma().portfolioCategory.findUnique({
+    where: { id: categoryId },
+    select: { id: true },
+  });
+  if (!category) return { error: "Categoria non valida." };
+
+  if (!(await objectExists(expectedHdKey))) {
+    return {
+      error: "File HD non trovato su storage. Ripeti l'upload.",
+    };
+  }
+
+  const inputBuffer = await getObjectBuffer(expectedHdKey);
+  if (!inputBuffer) {
+    return { error: "Impossibile leggere il file HD dallo storage." };
+  }
+
+  const webKey = buildWebPathname(uploadId);
+
+  let web: Buffer;
+  let webContentType: "image/webp";
+  try {
+    ({ web, contentType: webContentType } = await processPhotoWeb(inputBuffer));
+  } catch (error) {
+    await deleteStorageObject(expectedHdKey);
+    return fail(
+      "persistPortfolioPhoto:sharp",
+      error,
+      "Impossibile elaborare l'immagine. Verifica formato e dimensione."
+    );
+  }
+
+  let webUploaded: Awaited<ReturnType<typeof putImageBuffer>>;
+  try {
+    webUploaded = await putImageBuffer(webKey, web, {
+      contentType: webContentType,
+    });
+  } catch (error) {
+    await deleteStorageObject(expectedHdKey);
+    return fail(
+      "persistPortfolioPhoto:storage",
+      error,
+      "Errore storage durante il salvataggio della versione web."
+    );
+  }
+
+  const hdUrl = buildPublicObjectUrl(expectedHdKey);
+
+  try {
+    await requirePrisma().portfolioPhoto.create({
+      data: {
+        foto_web: webUploaded.url,
+        foto_hd: hdUrl,
+        categoryId,
+      },
+    });
+  } catch (error) {
+    await deleteStorageObject(expectedHdKey);
     await deleteStorageObject(webUploaded.url);
     return fail(
       "persistPortfolioPhoto:db",
