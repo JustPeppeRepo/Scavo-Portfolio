@@ -5,6 +5,7 @@ import { SafeImage } from "@/components/SafeImage";
 import { motion } from "motion/react";
 import { FormattedDescription } from "@/components/formatted-description";
 import type { CategoryServiceItem } from "@/lib/categories";
+import { TITOLETTO_CLASS } from "@/lib/rich-text";
 import { viewportRevealProps } from "@/components/reveal";
 
 export function ServicesList({ items }: { items: CategoryServiceItem[] }) {
@@ -27,7 +28,7 @@ export function ServicesList({ items }: { items: CategoryServiceItem[] }) {
         className="mb-12 md:mb-20"
         {...viewportRevealProps({ y: 30 })}
       >
-        <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
+        <p className={TITOLETTO_CLASS}>
           Categorie
         </p>
       </motion.div>

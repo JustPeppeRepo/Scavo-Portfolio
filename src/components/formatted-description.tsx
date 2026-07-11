@@ -10,29 +10,49 @@ type FormattedDescriptionProps = {
   className?: string;
 };
 
+function isWhitespace(token: string): boolean {
+  return /^\s+$/.test(token);
+}
+
 export function FormattedDescription({
   text,
   className,
 }: FormattedDescriptionProps) {
   const tokens = tokenizePreserveWhitespace(text);
+  const nodes: React.ReactNode[] = [];
+  let index = 0;
 
-  return (
-    <span className={className}>
-      {tokens.map((token, index) => {
-        if (/^\s+$/.test(token)) {
-          return <Fragment key={index}>{token}</Fragment>;
+  while (index < tokens.length) {
+    const token = tokens[index];
+
+    if (isAllCapsWord(token)) {
+      let run = token;
+      index++;
+
+      while (index < tokens.length) {
+        if (!isWhitespace(tokens[index])) break;
+
+        const space = tokens[index];
+        const nextToken = tokens[index + 1];
+        if (nextToken !== undefined && isAllCapsWord(nextToken)) {
+          run += space + nextToken;
+          index += 2;
+        } else {
+          break;
         }
+      }
 
-        if (isAllCapsWord(token)) {
-          return (
-            <span key={index} className={TITOLETTO_INLINE_CLASS}>
-              {token}
-            </span>
-          );
-        }
+      nodes.push(
+        <span key={`titoletto-${nodes.length}`} className={TITOLETTO_INLINE_CLASS}>
+          {run}
+        </span>
+      );
+      continue;
+    }
 
-        return <Fragment key={index}>{token}</Fragment>;
-      })}
-    </span>
-  );
+    nodes.push(<Fragment key={index}>{token}</Fragment>);
+    index++;
+  }
+
+  return <span className={className}>{nodes}</span>;
 }

@@ -172,7 +172,7 @@ function PageDescriptionField({
       />
       <p className="text-xs text-muted">
         Le parole scritte interamente in MAIUSCOLO (es. MODA, EDITORIALE) usano
-        il font display del sito.
+        lo stesso stile delle etichette di sezione del sito.
       </p>
       {value.trim() ? (
         <div
