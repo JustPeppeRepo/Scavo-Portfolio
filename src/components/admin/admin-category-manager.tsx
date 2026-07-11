@@ -128,6 +128,7 @@ function CategoryField({
           required={required}
           rows={rows}
           maxLength={maxLength}
+          spellCheck={false}
           className={fieldTextareaClass}
         />
       ) : (
@@ -137,6 +138,7 @@ function CategoryField({
           placeholder={placeholder}
           required={required}
           maxLength={maxLength}
+          spellCheck={false}
           className={fieldInputClass}
         />
       )}
@@ -164,6 +166,7 @@ function PageDescriptionField({
         placeholder={placeholder}
         rows={3}
         maxLength={maxLength}
+        spellCheck={false}
         className={fieldTextareaClass}
       />
       <p className="text-xs text-muted">

@@ -11,6 +11,8 @@ export default function AdminRootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-background text-foreground">{children}</div>
+    <div lang="it" className="min-h-screen bg-background text-foreground">
+      {children}
+    </div>
   );
 }
