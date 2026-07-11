@@ -133,6 +133,10 @@ export function ContactSection() {
             Sono sempre interessata a nuove collaborazioni in moda, ritratti,
             editoriale e campagne visive. Scrivimi per discutere il tuo
             progetto.
+            <br />
+            Ricevo in studio solo su{" "}
+            <strong className="font-medium text-foreground">prenotazione</strong>
+            .
           </p>
 
           <a

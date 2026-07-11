@@ -51,11 +51,11 @@ Modelli `User`, `Session`, `Account`, `Verification`. Signup disabilitato; un so
 
 | Route | Contenuto |
 |-------|-----------|
-| `/` | Hero, showcase categorie da DB, about, contact |
+| `/` | Hero, showcase categorie da DB, about, contatti |
 | `/portfolio` | Gallery con filtro `?categoria=` sincronizzato all'URL |
 | `/portfolio/[slug]` | Dettaglio categoria: copertina, `pageDescription`, anteprima foto, link alla gallery filtrata |
 | `/servizi` | Lista servizi da categorie con almeno 1 foto (`pageExcerpt` dal primo paragrafo di `pageDescription`) |
-| `/contact` | Email, social, mappa Google Maps embed |
+| `/contatti` | Email, social, mappa Google Maps embed |
 
 **Titoletti nelle descrizioni**: parole interamente MAIUSCOLE in `pageDescription` vengono renderizzate con `font-display` via `FormattedDescription` (`src/lib/rich-text.ts`).
 
@@ -171,7 +171,7 @@ POST /api/admin/category-cover   (file + categoryId) → persistCategoryCoverFro
 - `opengraph-image.tsx` dinamico; favicon statico `src/app/icon.svg` (sostituisce `icon.tsx` per compatibilità build)
 - JSON-LD con `sameAs` e `image`
 - `generateMetadata` per `/portfolio/[slug]` (OG da `coverUrl`)
-- Sitemap: `/`, `/portfolio`, `/servizi`, `/portfolio/[slug]`, `/contact`
+- Sitemap: `/`, `/portfolio`, `/servizi`, `/portfolio/[slug]`, `/contatti`
 - `robots.txt` disallow `/admin`
 - `not-found.tsx` con `noindex`
 - Link social reali in `src/lib/site.ts` (Instagram, Facebook, WhatsApp)
@@ -181,7 +181,7 @@ POST /api/admin/category-cover   (file + categoryId) → persistCategoryCoverFro
 ## UI / UX recenti
 
 - Pulsante WhatsApp fisso (`WhatsAppFloat` in layout root)
-- Mappa Google Maps nella sezione contact
+- Mappa Google Maps nella sezione contatti
 - Layout showcase/servizi con copertine sfalsate
 - `theme-init.js` + `suppressHydrationWarning` per tema (fix hydration)
 - Skip link “Vai al contenuto”

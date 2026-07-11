@@ -75,6 +75,15 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      {
+        source: "/contact",
+        destination: "/contatti",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

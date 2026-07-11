@@ -50,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     })),
     {
-      url: `${siteConfig.url}/contact`,
+      url: `${siteConfig.url}/contatti`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.7,

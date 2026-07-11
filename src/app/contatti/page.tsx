@@ -7,12 +7,12 @@ export const metadata = createPageMetadata({
   title: "Contatti",
   description:
     "Contatta Simona Scavo per collaborazioni in fotografia moda, ritratti ed editoriale.",
-  path: "/contact",
+  path: "/contatti",
 });
 
 export const revalidate = 60;
 
-export default function ContactPage() {
+export default function ContattiPage() {
   return (
     <main id="main-content">
       <ContactHero />

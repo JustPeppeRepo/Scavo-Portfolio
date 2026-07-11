@@ -6,11 +6,11 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ThemeToggle } from "@/components/theme-toggle";
 
-const NAV_LINKS = [
+export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/servizi", label: "Servizi" },
-  { href: "/contact", label: "Contact" },
+  { href: "/contatti", label: "Contatti" },
 ] as const;
 
 type SiteNavProps = {

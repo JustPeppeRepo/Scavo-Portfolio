@@ -57,9 +57,9 @@ export function HomeHero() {
               key={i}
               className="text-[0.65rem] uppercase tracking-[0.35em] text-muted/50 sm:text-xs sm:tracking-[0.4em]"
             >
-              Contattami — Contattami — Contattami — Contattami — Contattami
+              NewBorn — Maternity — Smash Cake — Foto di Famiglia — Still Life — Eventi — Visual Branding
               —&nbsp;
-              Contattami — Contattami — Contattami — Contattami — Contattami
+              NewBorn — Maternity — Smash Cake — Foto di Famiglia — Still Life — Eventi — Visual Branding
               —&nbsp;
             </span>
           ))}
