@@ -1,10 +1,8 @@
 "use server";
 
 import { z } from "zod";
-import { persistCategoryCoverFromBuffer } from "@/lib/admin/persist-uploads";
 import { storageUrlWithoutSearch, isAllowedStorageUrl } from "@/lib/r2";
 import {
-  categoryExists,
   ensureUniqueSlug,
 } from "@/lib/categories";
 import { CATEGORY_FIELD_LIMITS } from "@/lib/category-form";
@@ -170,30 +168,4 @@ export async function deleteCategory(
   revalidatePublicCategoryPaths(category.slug);
 
   return { success: "Categoria eliminata." };
-}
-
-/** Preferire POST /api/admin/category-cover (multipart) dal client. */
-export async function updateCategoryCover(
-  _prev: CategoryActionState,
-  formData: FormData
-): Promise<CategoryActionState> {
-  const denied = await guardAdmin();
-  if (denied) return denied;
-
-  const file = formData.get("file");
-  if (!(file instanceof File)) {
-    return { error: "File copertina mancante." };
-  }
-
-  const categoryId = Number(formData.get("categoryId"));
-  if (!Number.isInteger(categoryId) || categoryId <= 0) {
-    return { error: "Categoria non valida." };
-  }
-
-  if (!(await categoryExists(categoryId))) {
-    return { error: "Categoria non trovata." };
-  }
-
-  const inputBuffer = Buffer.from(await file.arrayBuffer());
-  return persistCategoryCoverFromBuffer({ inputBuffer, categoryId });
 }

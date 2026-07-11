@@ -7,6 +7,6 @@ export type SafeImageProps = ImageProps;
  * Le immagini sono già compresse lato server (sharp → R2/MinIO):
  * evita la ri-ottimizzazione Vercel Image Optimization.
  */
-export function SafeImage({ unoptimized: _ignored, ...props }: SafeImageProps) {
-  return <Image {...props} unoptimized />;
+export function SafeImage(props: SafeImageProps) {
+  return <Image {...props} unoptimized alt={props.alt ?? ""} />;
 }

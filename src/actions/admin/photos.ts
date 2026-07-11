@@ -1,7 +1,6 @@
 "use server";
 
 import { z } from "zod";
-import { persistPortfolioPhotoFromBuffer } from "@/lib/admin/persist-uploads";
 import { getAdminSession } from "@/lib/admin/session";
 import { requirePrisma } from "@/lib/prisma";
 import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
@@ -27,32 +26,6 @@ async function guardAdmin(): Promise<PhotoActionState | null> {
     return { error: "Sessione non valida. Effettua di nuovo il login." };
   }
   return null;
-}
-
-/** Preferire POST /api/admin/register-photo (multipart) dal client. */
-export async function registerPhoto(
-  _prev: PhotoActionState,
-  formData: FormData
-): Promise<PhotoActionState> {
-  const denied = await guardAdmin();
-  if (denied) return denied;
-
-  const file = formData.get("file");
-  if (!(file instanceof File)) {
-    return { error: "File mancante." };
-  }
-
-  const categoryId = Number(formData.get("categoryId"));
-  if (!Number.isInteger(categoryId) || categoryId <= 0) {
-    return { error: "Categoria non valida." };
-  }
-
-  const inputBuffer = Buffer.from(await file.arrayBuffer());
-  return persistPortfolioPhotoFromBuffer({
-    inputBuffer,
-    filename: file.name,
-    categoryId,
-  });
 }
 
 export async function updatePhotoCategory(
@@ -120,15 +93,16 @@ export async function deletePhotos(
   });
 
   const storageUrls = photos.flatMap((p) => [p.foto_web, p.foto_hd]);
+
+  await requirePrisma().portfolioPhoto.deleteMany({
+    where: { id: { in: parsed.data.ids } },
+  });
+
   await Promise.all(
     storageUrls
       .filter((url) => isAllowedStorageUrl(url))
       .map((url) => deleteStorageObject(url))
   );
-
-  await requirePrisma().portfolioPhoto.deleteMany({
-    where: { id: { in: parsed.data.ids } },
-  });
 
   safeRevalidatePublicPaths();
 

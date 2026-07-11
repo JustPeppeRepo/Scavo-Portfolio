@@ -39,58 +39,7 @@ const envSchema = z.object({
   R2_PUBLIC_DOMAIN: optionalNonEmptyString(),
 });
 
-// #region agent log
-fetch("http://127.0.0.1:7730/ingest/dddb0bba-538e-432e-a568-0921968b62bc", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "X-Debug-Session-Id": "66e97b",
-  },
-  body: JSON.stringify({
-    sessionId: "66e97b",
-    runId: "pre-fix",
-    hypothesisId: "A",
-    location: "src/lib/env.ts:pre-parse",
-    message: "R2 env raw lengths before Zod parse",
-    data: {
-      phase: process.env.NEXT_PHASE ?? null,
-      nodeEnv: process.env.NODE_ENV ?? null,
-      r2BucketNameLen: process.env.R2_BUCKET_NAME?.length ?? null,
-      r2PublicDomainLen: process.env.R2_PUBLIC_DOMAIN?.length ?? null,
-      r2BucketNameDefined: process.env.R2_BUCKET_NAME !== undefined,
-      r2PublicDomainDefined: process.env.R2_PUBLIC_DOMAIN !== undefined,
-    },
-    timestamp: Date.now(),
-  }),
-}).catch(() => {});
-// #endregion
-
 const parsed = envSchema.safeParse(process.env);
-
-// #region agent log
-fetch("http://127.0.0.1:7730/ingest/dddb0bba-538e-432e-a568-0921968b62bc", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "X-Debug-Session-Id": "66e97b",
-  },
-  body: JSON.stringify({
-    sessionId: "66e97b",
-    runId: "pre-fix",
-    hypothesisId: "A",
-    location: "src/lib/env.ts:post-parse",
-    message: "Zod env parse result",
-    data: {
-      success: parsed.success,
-      hasR2BucketName: parsed.success ? Boolean(parsed.data.R2_BUCKET_NAME) : null,
-      hasR2PublicDomain: parsed.success
-        ? Boolean(parsed.data.R2_PUBLIC_DOMAIN)
-        : null,
-    },
-    timestamp: Date.now(),
-  }),
-}).catch(() => {});
-// #endregion
 
 if (!parsed.success) {
   throw new Error(

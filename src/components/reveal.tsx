@@ -1,9 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useSyncExternalStore } from "react";
+import { motion } from "motion/react";
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
+
+function subscribeReducedMotion(onChange: () => void): () => void {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function getReducedMotionSnapshot(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 export function viewportRevealProps({
   y = 40,
@@ -31,16 +41,13 @@ export function Reveal({
   delay?: number;
   className?: string;
 }) {
-  const reduceMotion = useReducedMotion();
-  const [mounted, setMounted] = useState(false);
+  const reduceMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    () => false
+  );
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const shouldReduce = mounted && reduceMotion;
-
-  if (shouldReduce) {
+  if (reduceMotion) {
     return <span className={`block ${className ?? ""}`}>{children}</span>;
   }
 

@@ -2,6 +2,7 @@ import { AdminCategoryManager } from "@/components/admin/admin-category-manager"
 import { AdminPhotoTable } from "@/components/admin/admin-photo-table";
 import { AdminUploadZone } from "@/components/admin/admin-upload-zone";
 import { AdminSignOutButton } from "@/components/admin/admin-sign-out-button";
+import { AdminStorageUsage } from "@/components/admin/admin-storage-usage";
 import { getAllCategories } from "@/lib/categories";
 import { requirePrisma } from "@/lib/prisma";
 
@@ -35,7 +36,10 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-8 pb-10">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <AdminStorageUsage />
+        </div>
         <AdminSignOutButton />
       </div>
       <AdminCategoryManager categories={categories} />

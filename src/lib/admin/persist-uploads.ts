@@ -73,9 +73,14 @@ export async function persistPortfolioPhotoFromBuffer(input: {
     hdUploaded = await putImageBuffer(hdKey, inputBuffer, {
       contentType: hdContentType,
     });
-    webUploaded = await putImageBuffer(webKey, web, {
-      contentType: webContentType,
-    });
+    try {
+      webUploaded = await putImageBuffer(webKey, web, {
+        contentType: webContentType,
+      });
+    } catch (error) {
+      await deleteStorageObject(hdUploaded.url);
+      throw error;
+    }
   } catch (error) {
     return fail(
       "persistPortfolioPhoto:storage",
@@ -154,13 +159,6 @@ export async function persistCategoryCoverFromBuffer(input: {
   }
 
   const newCoverUrl = storageUrlWithoutSearch(coverUploaded.url);
-  if (
-    previousCoverUrl &&
-    isAllowedStorageUrl(previousCoverUrl) &&
-    !storageUrlsSameAsset(previousCoverUrl, newCoverUrl)
-  ) {
-    await deleteStorageObject(previousCoverUrl);
-  }
 
   try {
     await db.portfolioCategory.update({
@@ -174,6 +172,14 @@ export async function persistCategoryCoverFromBuffer(input: {
       error,
       "Errore durante il salvataggio della copertina nel database."
     );
+  }
+
+  if (
+    previousCoverUrl &&
+    isAllowedStorageUrl(previousCoverUrl) &&
+    !storageUrlsSameAsset(previousCoverUrl, newCoverUrl)
+  ) {
+    await deleteStorageObject(previousCoverUrl);
   }
 
   safeRevalidatePublicPaths({ slug: category.slug, includeAdmin: true });
