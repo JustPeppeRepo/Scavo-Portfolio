@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { getBetterAuthSecret, getBetterAuthUrl } from "@/lib/env";
+import { getBetterAuthSecret, getBetterAuthUrl, isProduction } from "@/lib/env";
 import { requirePrisma } from "@/lib/prisma";
 
 let authInstance: ReturnType<typeof betterAuth> | undefined;
@@ -28,7 +28,7 @@ export function getAuth(): ReturnType<typeof betterAuth> {
         },
       },
       advanced: {
-        useSecureCookies: process.env.NODE_ENV === "production",
+        useSecureCookies: isProduction,
       },
     }) as ReturnType<typeof betterAuth>;
   }

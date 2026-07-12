@@ -1,9 +1,14 @@
+import { unstable_cache } from "next/cache";
 import { ListObjectsV2Command } from "@aws-sdk/client-s3";
 import { requireStorageEnv } from "@/lib/env";
 import { getR2BucketName, getS3Client } from "@/lib/r2";
 
 /** Quota storage gratuita Cloudflare R2 (piano Free). */
 export const R2_FREE_STORAGE_BYTES = 10 * 1024 ** 3;
+
+export const R2_USAGE_CACHE_TAG = "r2-bucket-usage";
+
+const USAGE_CACHE_SECONDS = 120;
 
 export type StorageUsage = {
   totalBytes: number;
@@ -37,6 +42,15 @@ export async function getBucketStorageUsage(): Promise<StorageUsage> {
   } while (continuationToken);
 
   return { totalBytes, objectCount };
+}
+
+/** Usage con cache 2 min; usa refreshStorageUsageCache() per invalidare. */
+export async function getCachedBucketStorageUsage(): Promise<StorageUsage> {
+  return unstable_cache(
+    getBucketStorageUsage,
+    ["r2-bucket-usage-v1"],
+    { revalidate: USAGE_CACHE_SECONDS, tags: [R2_USAGE_CACHE_TAG] }
+  )();
 }
 
 export function formatStorageBytes(bytes: number): string {

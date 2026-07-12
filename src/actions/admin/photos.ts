@@ -1,10 +1,12 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { z } from "zod";
 import { getAdminSession } from "@/lib/admin/session";
 import { requirePrisma } from "@/lib/prisma";
 import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
 import { isAllowedStorageUrl } from "@/lib/r2";
+import { R2_USAGE_CACHE_TAG } from "@/lib/storage/usage";
 import { deleteStorageObject } from "@/lib/storage/upload";
 
 export type PhotoActionState = {
@@ -105,6 +107,12 @@ export async function deletePhotos(
   );
 
   safeRevalidatePublicPaths();
+
+  try {
+    updateTag(R2_USAGE_CACHE_TAG);
+  } catch {
+    // best-effort
+  }
 
   return { success: `${photos.length} foto eliminate.` };
 }

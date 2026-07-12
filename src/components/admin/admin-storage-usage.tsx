@@ -1,9 +1,10 @@
 import {
   formatStorageBytes,
-  getBucketStorageUsage,
+  getCachedBucketStorageUsage,
   R2_FREE_STORAGE_BYTES,
   storageUsagePercent,
 } from "@/lib/storage/usage";
+import { AdminStorageUsageRefresh } from "@/components/admin/admin-storage-usage-refresh";
 
 function usageTone(percent: number): "ok" | "warn" | "danger" {
   if (percent >= 90) return "danger";
@@ -24,11 +25,12 @@ const MESSAGE: Record<ReturnType<typeof usageTone>, string | null> = {
 };
 
 export async function AdminStorageUsage() {
-  let usage: Awaited<ReturnType<typeof getBucketStorageUsage>> | null = null;
+  let usage: Awaited<ReturnType<typeof getCachedBucketStorageUsage>> | null =
+    null;
   let error: string | null = null;
 
   try {
-    usage = await getBucketStorageUsage();
+    usage = await getCachedBucketStorageUsage();
   } catch {
     error = "Impossibile leggere lo spazio su R2. Verifica le credenziali storage.";
   }
@@ -69,11 +71,14 @@ export async function AdminStorageUsage() {
             <span className="text-muted">/ {freeLabel} gratuiti</span>
           </p>
         </div>
-        <p className="text-sm text-muted">
-          {usage.objectCount}{" "}
-          {usage.objectCount === 1 ? "file" : "file"} ·{" "}
-          {remainingLabel} disponibili
-        </p>
+        <div className="flex items-center gap-2">
+          <p className="text-sm text-muted">
+            {usage.objectCount}{" "}
+            {usage.objectCount === 1 ? "file" : "file"} · {remainingLabel}{" "}
+            disponibili
+          </p>
+          <AdminStorageUsageRefresh />
+        </div>
       </div>
 
       <div
@@ -91,8 +96,8 @@ export async function AdminStorageUsage() {
       </div>
 
       <p className="mt-2 text-xs text-muted">
-        {percent.toFixed(1)}% del piano Free (10 GB/mese). Include versioni HD e
-        web di ogni foto più le copertine categorie.
+        {percent.toFixed(1)}% del piano Free (10 GB/mese). Dati in cache 2 min —
+        usa Aggiorna per ricalcolare.
       </p>
 
       {hint ? (

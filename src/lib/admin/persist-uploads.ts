@@ -10,6 +10,7 @@ import {
 } from "@/lib/r2";
 import {
   buildCategoryCoverPathname,
+  buildCoverSourcePathname,
   buildHdPathname,
   buildWebPathname,
   contentTypeFromFilename,
@@ -19,12 +20,23 @@ import {
   formatStorageError,
   putImageBuffer,
 } from "@/lib/storage/upload";
+import { revalidateTag } from "next/cache";
 import { requireStorageEnv } from "@/lib/env";
+import { validateImageBuffer } from "@/lib/admin/upload-buffer-validation";
 import { processCoverWeb, processPhotoWeb } from "@/lib/images/process-photo";
 import { requirePrisma } from "@/lib/prisma";
+import { R2_USAGE_CACHE_TAG } from "@/lib/storage/usage";
 import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
 
 export type PersistResult = { success: string } | { error: string };
+
+function bumpStorageUsageCache(): void {
+  try {
+    revalidateTag(R2_USAGE_CACHE_TAG, { expire: 0 });
+  } catch {
+    // best-effort
+  }
+}
 
 function fail(scope: string, error: unknown, fallback: string): PersistResult {
   console.error(`[${scope}]`, error);
@@ -53,6 +65,11 @@ export async function persistPortfolioPhotoFromBuffer(input: {
     select: { id: true },
   });
   if (!category) return { error: "Categoria non valida." };
+
+  const bufferValidation = await validateImageBuffer(inputBuffer);
+  if (!bufferValidation.ok) {
+    return { error: bufferValidation.error };
+  }
 
   const uploadId = crypto.randomUUID();
   const hdKey = buildHdPathname(uploadId, filename);
@@ -112,6 +129,7 @@ export async function persistPortfolioPhotoFromBuffer(input: {
   }
 
   safeRevalidatePublicPaths();
+  bumpStorageUsageCache();
   return { success: "Foto aggiunta al portfolio." };
 }
 
@@ -150,6 +168,12 @@ export async function persistPortfolioPhotoFromHdKey(input: {
   const inputBuffer = await getObjectBuffer(expectedHdKey);
   if (!inputBuffer) {
     return { error: "Impossibile leggere il file HD dallo storage." };
+  }
+
+  const bufferValidation = await validateImageBuffer(inputBuffer);
+  if (!bufferValidation.ok) {
+    await deleteStorageObject(expectedHdKey);
+    return { error: bufferValidation.error };
   }
 
   const webKey = buildWebPathname(uploadId);
@@ -202,7 +226,52 @@ export async function persistPortfolioPhotoFromHdKey(input: {
   }
 
   safeRevalidatePublicPaths();
+  bumpStorageUsageCache();
   return { success: "Foto aggiunta al portfolio." };
+}
+
+/** Completa copertina dopo upload sorgente presigned su R2. */
+export async function persistCategoryCoverFromSourceKey(input: {
+  categoryId: number;
+  uploadId: string;
+  sourceKey: string;
+  filename: string;
+}): Promise<PersistResult> {
+  const { categoryId, uploadId, sourceKey, filename } = input;
+
+  try {
+    requireStorageEnv();
+  } catch {
+    return { error: "Configurazione storage mancante." };
+  }
+
+  const expectedKey = buildCoverSourcePathname(categoryId, uploadId, filename);
+  if (normalizeObjectKey(sourceKey) !== expectedKey) {
+    return { error: "Key sorgente copertina non valida." };
+  }
+
+  if (!(await objectExists(expectedKey))) {
+    return {
+      error: "File copertina non trovato su storage. Ripeti l'upload.",
+    };
+  }
+
+  const inputBuffer = await getObjectBuffer(expectedKey);
+  if (!inputBuffer) {
+    return { error: "Impossibile leggere la copertina dallo storage." };
+  }
+
+  const bufferValidation = await validateImageBuffer(inputBuffer);
+  if (!bufferValidation.ok) {
+    await deleteStorageObject(expectedKey);
+    return { error: bufferValidation.error };
+  }
+
+  const result = await persistCategoryCoverFromBuffer({ inputBuffer, categoryId });
+  if ("success" in result) {
+    await deleteStorageObject(expectedKey);
+  }
+  return result;
 }
 
 export async function persistCategoryCoverFromBuffer(input: {
@@ -223,6 +292,11 @@ export async function persistCategoryCoverFromBuffer(input: {
     select: { id: true, slug: true, coverUrl: true },
   });
   if (!category) return { error: "Categoria non trovata." };
+
+  const bufferValidation = await validateImageBuffer(inputBuffer);
+  if (!bufferValidation.ok) {
+    return { error: bufferValidation.error };
+  }
 
   let web: Buffer;
   let contentType: "image/webp";
@@ -277,5 +351,6 @@ export async function persistCategoryCoverFromBuffer(input: {
   }
 
   safeRevalidatePublicPaths({ slug: category.slug, includeAdmin: true });
+  bumpStorageUsageCache();
   return { success: "Copertina aggiornata." };
 }

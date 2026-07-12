@@ -90,11 +90,10 @@ export type AdminEnv = {
 
 /** Env richieste dalle route admin (mutazioni DB). */
 export function requireAdminEnv(): AdminEnv {
-  const DATABASE_URL = process.env.DATABASE_URL ?? env.DATABASE_URL;
-  if (!DATABASE_URL) {
+  if (!env.DATABASE_URL) {
     throw new Error("Admin richiede DATABASE_URL");
   }
-  return { DATABASE_URL };
+  return { DATABASE_URL: env.DATABASE_URL };
 }
 
 /** Verifica credenziali R2/MinIO per upload ed eliminazione file. */

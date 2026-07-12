@@ -1,6 +1,6 @@
 # Simona Scavo — Memoria di progetto
 
-Ultimo aggiornamento: 2026-07-11
+Ultimo aggiornamento: 2026-07-12
 
 ## Regola implementazione
 
@@ -19,8 +19,10 @@ Ultimo aggiornamento: 2026-07-11
 | Admin `/admin` (Better Auth) | ✅ |
 | Gestione categorie + copertine | ✅ |
 | Pipeline upload HD → web (sharp + R2/MinIO) | ✅ |
+| Upload presigned R2 per file > 4 MB | ✅ |
+| Widget spazio R2 in admin (10 GB free) | ✅ |
 | Storage Cloudflare R2 (MinIO dev provvisorio) | ✅ |
-| Sicurezza admin (sessione, rate limit, headers) | ✅ |
+| Sicurezza admin (sessione, rate limit, CSP, headers) | ✅ |
 | SEO (OG, JSON-LD, sitemap categorie) | ✅ |
 | Performance (lightbox lazy HD, dynamic import) | ✅ |
 | Responsività + a11y (gallery URL, touch, skip link) | ✅ |
@@ -65,11 +67,17 @@ Modelli `User`, `Session`, `Account`, `Verification`. Signup disabilitato; un so
 
 ## Admin (`/admin`)
 
+### Widget storage R2 (`admin-storage-usage`)
+
+- Mostra spazio usato / 10 GB gratuiti Cloudflare R2, barra progresso e avvisi al 75% / 90%
+- Calcolo via `ListObjectsV2` con **cache 2 min**; pulsante **Aggiorna** invalida cache
+- Si aggiorna anche dopo upload/eliminazione foto
+
 ### Gestione categorie (`admin-category-manager`)
 
 - Crea / modifica / elimina categorie
 - Campi: nome, descrizione breve, descrizione pagina (`pageDescription`), ordine (`sortOrder` 0–999)
-- Upload copertina: multipart → sharp web → R2/MinIO → `coverUrl` con cache-bust (`?v=`)
+- Upload copertina: multipart (≤ 4 MB) o presigned PUT su R2 (> 4 MB) → sharp web → `coverUrl` con cache-bust (`?v=`)
 - Limiti campo in `src/lib/category-form.ts` (nome 80, descrizione 1000, pageDescription 2000)
 
 ### Upload foto (`admin-upload-zone`)
@@ -77,6 +85,7 @@ Modelli `User`, `Session`, `Account`, `Verification`. Signup disabilitato; un so
 - Richiede almeno una categoria creata
 - Batch multi-file con concorrenza 3
 - Select categoria per batch (non testo libero)
+- File ≤ 4 MB: multipart su Vercel; file > 4 MB: presigned PUT diretto su R2
 - Tabella foto: modifica categoria singola / bulk, eliminazione singola / bulk
 
 ### Protezione accesso
@@ -95,31 +104,48 @@ Neon resta il database. **Solo i file immagine** sono su object storage S3-compa
 - **Development**: MinIO su `http://127.0.0.1:9000` (provvisorio)
 - **Production**: Cloudflare R2
 
-Client ibrido in `src/lib/r2.ts` (`@aws-sdk/client-s3`).
+Client ibrido in `src/lib/r2.ts` (`@aws-sdk/client-s3` + presigned PUT).
+
+### CORS (obbligatorio per upload presigned in produzione)
+
+In dev: `npm run storage:setup` configura CORS MinIO.
+
+In prod: Cloudflare dashboard → bucket R2 → Settings → CORS. Template in [`docs/r2-cors-production.json`](./r2-cors-production.json) (sostituire origin con URL del sito). Methods: `GET`, `PUT`, `HEAD`.
 
 ---
 
-## Pipeline upload (2026-07-11)
+## Pipeline upload (2026-07-12)
 
-Flusso **server-side unificato** (multipart, niente upload client diretto):
+Flusso **ibrido** — multipart sotto 4 MB, presigned sopra (limite body Vercel):
 
 ```
-POST /api/admin/register-photo   (file + categoryId) → persistPortfolioPhotoFromBuffer()
-POST /api/admin/category-cover   (file + categoryId) → persistCategoryCoverFromBuffer()
+≤ 4 MB:
+  POST /api/admin/register-photo (multipart) → persistPortfolioPhotoFromBuffer()
+  POST /api/admin/category-cover (multipart) → persistCategoryCoverFromBuffer()
+
+> 4 MB:
+  POST /api/admin/presign-photo → PUT R2 → POST register-photo (JSON) → persistPortfolioPhotoFromHdKey()
+  POST /api/admin/presign-category-cover → PUT R2 → POST category-cover (JSON) → persistCategoryCoverFromSourceKey()
 ```
+
+Validazione: metadati file + **sharp metadata** sui buffer (formato reale JPEG/PNG/WebP).
 
 ### Route API
 
 | Route | Ruolo |
 |-------|-------|
-| `POST /api/admin/register-photo` | Sharp web + upload HD/web su R2 + insert `PortfolioPhoto` |
-| `POST /api/admin/category-cover` | Sharp cover web + update `coverUrl`, cleanup copertina precedente |
+| `POST /api/admin/presign-photo` | URL presigned PUT per HD |
+| `POST /api/admin/register-photo` | Multipart o completamento presigned |
+| `POST /api/admin/presign-category-cover` | URL presigned PUT sorgente copertina |
+| `POST /api/admin/category-cover` | Multipart o completamento presigned copertina |
 
 ### Logica condivisa (`src/lib/admin/persist-uploads.ts`)
 
 - `processPhotoWeb` / `processCoverWeb` (sharp)
 - `putImageBuffer` → `PutObjectCommand` su R2/MinIO (`src/lib/storage/upload.ts`)
-- Rollback oggetti storage su errore DB; cleanup copertina precedente
+- Rollback oggetti storage su errore DB; rollback HD se web fallisce
+- Delete foto: prima Neon, poi cleanup R2
+- Delete copertina precedente **dopo** update DB
 - `isAllowedStorageUrl` — accetta solo URL sotto `R2_PUBLIC_DOMAIN`
 - `safeRevalidatePublicPaths()` post-mutazione
 
@@ -130,6 +156,7 @@ POST /api/admin/category-cover   (file + categoryId) → persistCategoryCoverFro
 | Foto HD | `photos/{uploadId}/hd.{ext}` |
 | Foto web | `photos/{uploadId}/web.webp` |
 | Cover web | `categories/{categoryId}/cover.webp` |
+| Cover sorgente (presigned) | `categories/{categoryId}/incoming/{uploadId}/source.{ext}` |
 
 ### Parametri sharp
 
@@ -157,9 +184,11 @@ POST /api/admin/category-cover   (file + categoryId) → persistCategoryCoverFro
 ## Sicurezza
 
 - Signup disabilitato (`disableSignUp: true`)
-- Proxy cookie sessione su admin
+- Proxy cookie sessione su admin; sessione validata server-side su layout/API/SA
 - Rate limit login: 10 tentativi / 15 min per IP (`src/lib/rate-limit.ts`)
-- Security headers in `next.config.ts`
+  - **Upstash Redis REST** se `UPSTASH_REDIS_REST_*` configurati (distribuito su Vercel)
+  - Altrimenti fallback in-memory per istanza
+- Security headers + **Content-Security-Policy** in `next.config.ts`
 - `trustedOrigins` in Better Auth
 - URL storage consentiti solo sotto `R2_PUBLIC_DOMAIN` configurato
 - Env obbligatorie in prod runtime (`validateRuntimeEnv`, `requireAdminEnv`, `requireStorageEnv`)
@@ -172,7 +201,7 @@ POST /api/admin/category-cover   (file + categoryId) → persistCategoryCoverFro
 - JSON-LD con `sameAs` e `image`
 - `generateMetadata` per `/portfolio/[slug]` (OG da `coverUrl`)
 - Sitemap: `/`, `/portfolio`, `/servizi`, `/portfolio/[slug]`, `/contatti`
-- `robots.txt` disallow `/admin`
+- `robots.txt` disallow `/admin` e `/api/admin`
 - `not-found.tsx` con `noindex`
 - Link social reali in `src/lib/site.ts` (Instagram, Facebook, WhatsApp)
 
@@ -193,17 +222,20 @@ POST /api/admin/category-cover   (file + categoryId) → persistCategoryCoverFro
 
 | Path | Ruolo |
 |------|-------|
-| `src/lib/r2.ts` | Client S3 ibrido, URL pubblici, put/delete |
+| `src/lib/r2.ts` | Client S3, URL pubblici, put/delete/presign |
 | `src/lib/storage/upload.ts` | `putImageBuffer`, `deleteStorageObject` |
-| `src/lib/storage/photos.ts` | Object keys, MIME, fetch con retry |
+| `src/lib/storage/photos.ts` | Object keys, MIME |
+| `src/lib/storage/usage.ts` | Calcolo spazio R2 + cache |
 | `src/lib/admin/persist-uploads.ts` | Persistenza foto e copertine |
+| `src/lib/admin/upload-validation.ts` | Limiti file, sharp metadata |
 | `src/lib/revalidate-public.ts` | Revalidazione cache pagine pubbliche |
 | `src/lib/prisma.ts` | Singleton Prisma + `requirePrisma()` |
 | `src/lib/env.ts` | Unico accesso env; helper auth/admin/storage |
 | `src/proxy.ts` | Gate admin (cookie sessione) |
 | `src/components/SafeImage.tsx` | next/image con `unoptimized` |
-| `src/actions/admin/categories.ts` | CRUD categorie + cover |
-| `src/actions/admin/photos.ts` | Delete/bulk, register (SA legacy) |
+| `src/components/admin/admin-storage-usage.tsx` | Widget quota R2 |
+| `src/actions/admin/categories.ts` | CRUD categorie |
+| `src/actions/admin/photos.ts` | Delete/bulk, update categoria |
 
 ---
 
@@ -213,32 +245,18 @@ POST /api/admin/category-cover   (file + categoryId) → persistCategoryCoverFro
 - **Vercel Blob** (`@vercel/blob`, `/api/admin/upload`, token HMAC upload)
 - **`src/lib/blob/`** — sostituito da `src/lib/r2.ts` + `src/lib/storage/`
 - **`icon.tsx`** — sostituito da `icon.svg` statico
+- **Server Actions legacy** `registerPhoto` / `updateCategoryCover` — sostituite da API multipart/presigned
 
 ---
 
-## Revisione base (2026-07-08)
+## Changelog 2026-07-12
 
-Contenuti ancora validi dalla revisione iniziale:
-
-- Sharp single-pass con `.clone()` dove servono varianti multiple
-- Lightbox: HD lazy dopo web ready; `next/dynamic`
-- `priority` su prima immagine gallery e prima card showcase
-- Gallery: filtri URL `?categoria=`, categoria visibile su touch
-- Card admin mobile (no tabella orizzontale)
-- Footer con link social
-
----
-
-## Changelog 2026-07-09 → 2026-07-11
-
-- Categorie dinamiche in DB con admin CRUD e copertine
-- Pagina `/servizi` e route `/portfolio/[slug]`
-- Riscrittura pipeline upload (handleUpload + API dedicate register/cover)
-- Fix multipli upload conflitti, build, hydration, link social, layout copertine
-- Dev: timeout DB, `--webpack`, fallback senza Neon
-- Formattazione titoletti MAIUSCOLI nelle descrizioni pagina
-- Migrazione storage Vercel Blob → R2/MinIO (upload server-side multipart)
-- `SafeImage` per evitare doppia ottimizzazione Vercel
+- Upload ibrido multipart + presigned R2 (> 4 MB) per foto e copertine
+- Widget admin spazio R2 con cache e pulsante Aggiorna
+- CSP, validazione immagini con sharp metadata, env centralizzata in `r2.ts`
+- Rate limit login con Upstash opzionale
+- Rollback storage migliorato; delete foto DB-first
+- `.env.example`, template CORS produzione
 
 ---
 
@@ -258,8 +276,10 @@ Vedi [`.env.example`](.env.example).
 | `R2_ACCOUNT_ID` | — | Obbligatoria |
 | `R2_PUBLIC_DOMAIN` | MinIO bucket URL | Obbligatoria (pub R2 o custom) |
 | `NEXT_PUBLIC_SITE_URL` | Consigliata | Consigliata (SEO) |
+| `UPSTASH_REDIS_REST_URL` | — | Consigliata (rate limit distribuito) |
+| `UPSTASH_REDIS_REST_TOKEN` | — | Consigliata (rate limit distribuito) |
 
-MinIO dev: creare bucket e policy lettura pubblica. Prod: abilitare public access su R2 o dominio custom.
+MinIO dev: `npm run storage:setup` (bucket, policy lettura, CORS). Prod: public access + CORS su R2 (vedi `docs/r2-cors-production.json`).
 
 ## Comandi
 
@@ -268,6 +288,7 @@ npm run dev          # next dev --webpack
 npm run build        # prisma generate && next build
 npm run lint
 npm run admin:create # richiede ADMIN_EMAIL + ADMIN_PASSWORD
+npm run storage:setup # MinIO dev: bucket + CORS
 npx prisma migrate dev
 npx prisma db seed   # opzionale: 12 foto demo
 ```

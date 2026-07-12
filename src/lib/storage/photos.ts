@@ -12,6 +12,18 @@ export function buildCategoryCoverPathname(categoryId: number): string {
   return `categories/${categoryId}/cover.webp`;
 }
 
+export function buildCoverSourcePathname(
+  categoryId: number,
+  uploadId: string,
+  filename: string
+): string {
+  const ext = filename.split(".").pop()?.toLowerCase() ?? "jpg";
+  const safeExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "jpg";
+  return `categories/${categoryId}/incoming/${uploadId}/source.${
+    safeExt === "jpeg" ? "jpg" : safeExt
+  }`;
+}
+
 export function contentTypeFromFilename(filename: string): string {
   const ext = filename.split(".").pop()?.toLowerCase();
   if (ext === "png") return "image/png";

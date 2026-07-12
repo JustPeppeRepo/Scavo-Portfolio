@@ -1,0 +1,11 @@
+[
+  {
+    "AllowedOrigins": [
+      "https://TUO-DOMINIO.it"
+    ],
+    "AllowedMethods": ["GET", "PUT", "HEAD"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3600
+  }
+]

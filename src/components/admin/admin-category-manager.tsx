@@ -10,6 +10,7 @@ import {
   type CategoryActionState,
 } from "@/actions/admin/categories";
 import { CATEGORY_FIELD_LIMITS } from "@/lib/category-form";
+import { uploadCategoryCover } from "@/lib/admin/client-cover-upload";
 import type { CategoryRecord } from "@/lib/categories";
 
 const initialState: CategoryActionState = {};
@@ -195,21 +196,9 @@ function CategoryRow({ category }: { category: CategoryRecord }) {
     setCoverState({});
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("categoryId", String(category.id));
-
-      const response = await fetch("/api/admin/category-cover", {
-        method: "POST",
-        body: formData,
-      });
-
-      const result = (await response.json()) as {
-        error?: string;
-        success?: string;
-      };
-      if (!response.ok || result.error) {
-        setCoverState({ error: result.error ?? "Upload copertina fallito." });
+      const result = await uploadCategoryCover(file, category.id);
+      if (result.error) {
+        setCoverState({ error: result.error });
         return;
       }
       setCoverState(result);
