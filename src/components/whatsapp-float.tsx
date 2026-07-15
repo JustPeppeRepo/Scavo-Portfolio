@@ -1,10 +1,15 @@
 import { siteConfig } from "@/lib/site";
+import {
+  MOBILE_FAB_BOTTOM_CLASS,
+  MOBILE_FAB_RIGHT_CLASS,
+  MOBILE_FAB_SIZE_CLASS,
+} from "@/lib/mobile-floating-actions";
 
 function WhatsAppIcon() {
   return (
     <svg
-      width="28"
-      height="28"
+      width="30"
+      height="30"
       viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden
@@ -21,7 +26,7 @@ export function WhatsAppFloat() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Contatta Simona Scavo su WhatsApp"
-      className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] sm:bottom-6 sm:right-6"
+      className={`fixed z-50 flex ${MOBILE_FAB_SIZE_CLASS} ${MOBILE_FAB_BOTTOM_CLASS} ${MOBILE_FAB_RIGHT_CLASS} items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]`}
     >
       <WhatsAppIcon />
     </a>
