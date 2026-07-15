@@ -12,18 +12,14 @@ export function CategoryShowcase({ items }: { items: CategoryShowcaseItem[] }) {
   return (
     <section className="px-5 pb-20 sm:px-8 md:px-12 md:pb-32">
       <motion.div
-        className="mb-12 md:mb-24"
+        className="mb-12 md:mb-16"
         {...viewportRevealProps({ y: 30 })}
       >
-        <h2 className="font-display text-[clamp(2rem,7vw,3.25rem)] leading-none tracking-tight text-foreground">
+        <h2 className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
           <Link href="/servizi" className="transition-colors hover:text-accent">
             Servizi
           </Link>
         </h2>
-        <div
-          className="mt-4 h-px w-14 bg-accent sm:mt-5 sm:w-16"
-          aria-hidden
-        />
       </motion.div>
 
       <div className="flex flex-col">

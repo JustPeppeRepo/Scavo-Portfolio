@@ -10,7 +10,9 @@ export function JsonLd() {
     image: `${siteConfig.url}/opengraph-image`,
     jobTitle: "Fotografa",
     description: siteConfig.description,
-    sameAs: Object.values(siteConfig.social),
+    sameAs: Object.values(siteConfig.social).filter((url) =>
+      url.startsWith("http"),
+    ),
     knowsAbout: ["Fotografia di moda", "Ritratti", "Fotografia editoriale"],
   };
 

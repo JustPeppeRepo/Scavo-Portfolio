@@ -47,12 +47,12 @@ export function Footer() {
         <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
           Hai un progetto in mente?
         </p>
-        <a
-          href={`mailto:${siteConfig.email}`}
+        <Link
+          href="/contatti"
           className="mt-4 block font-display text-[clamp(2rem,10vw,5.5rem)] italic leading-none transition-colors hover:text-accent"
         >
           Contattami
-        </a>
+        </Link>
       </motion.div>
 
       <div className="mt-16 flex flex-col gap-4 text-xs uppercase tracking-[0.2em] text-muted sm:mt-20 sm:flex-row sm:items-center sm:justify-between sm:tracking-[0.25em]">
@@ -74,24 +74,43 @@ export function Footer() {
             </span>
           ))}
         </div>
-        <div className="flex gap-3">
+        <div className="flex items-start gap-2 mr-20 sm:mr-24">
           <a
             href={siteConfig.social.instagram}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Instagram"
-            className="flex h-10 w-10 items-center justify-center border border-accent/60 bg-surface text-muted transition-colors hover:border-accent hover:text-accent"
+            aria-label="Instagram — Generale"
+            className="flex shrink-0 flex-col items-center gap-1"
           >
-            <InstagramIcon />
+            <span className="flex h-10 w-10 items-center justify-center border border-accent/60 bg-surface text-muted transition-colors hover:border-accent hover:text-accent">
+              <InstagramIcon />
+            </span>
+            <span className="text-[0.55rem] uppercase tracking-[0.12em] text-muted">
+              Generale
+            </span>
           </a>
           <a
             href={siteConfig.social.facebook}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Facebook"
-            className="flex h-10 w-10 items-center justify-center border border-accent/60 bg-surface text-muted transition-colors hover:border-accent hover:text-accent"
+            className="flex h-10 w-10 shrink-0 items-center justify-center border border-accent/60 bg-surface text-muted transition-colors hover:border-accent hover:text-accent"
           >
             <FacebookIcon />
+          </a>
+          <a
+            href={siteConfig.social.instagramMaternity}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram — Maternity"
+            className="flex shrink-0 flex-col items-center gap-1"
+          >
+            <span className="flex h-10 w-10 items-center justify-center border border-pink-300/70 bg-pink-50 text-pink-600 transition-colors hover:border-pink-400 hover:text-pink-700 dark:border-pink-400/50 dark:bg-pink-950/40 dark:text-pink-300 dark:hover:border-pink-300 dark:hover:text-pink-200">
+              <InstagramIcon />
+            </span>
+            <span className="text-[0.55rem] uppercase tracking-[0.12em] text-pink-600 dark:text-pink-300">
+              Maternity
+            </span>
           </a>
         </div>
       </div>

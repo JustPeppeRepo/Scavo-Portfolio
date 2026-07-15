@@ -18,7 +18,7 @@ export function HomeHero() {
         <h1 className="font-display text-[clamp(2.75rem,15vw,9rem)] leading-[0.9] tracking-tight">
           <Reveal delay={0.2}>Fotografa</Reveal>
           <Reveal delay={0.35} className="text-right italic text-accent">
-            Creativa
+            Simona Scavo
           </Reveal>
         </h1>
 
