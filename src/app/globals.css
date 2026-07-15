@@ -15,12 +15,12 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --theme-bg: #f7f4ef;
+  --theme-bg: #faf7f3;
   --theme-fg: #0d0d0d;
   --theme-muted: #5c5852;
   --theme-border: rgb(13 13 13 / 0.12);
   --theme-accent: #8a7355;
-  --theme-surface: #efeae3;
+  --theme-surface: #f4f1eb;
   --theme-grain: 0.035;
 }
 
