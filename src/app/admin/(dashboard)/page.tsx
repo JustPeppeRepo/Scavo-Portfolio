@@ -1,4 +1,5 @@
 import { AdminCategoryManager } from "@/components/admin/admin-category-manager";
+import { AdminGoogleReviews } from "@/components/admin/admin-google-reviews";
 import { AdminPhotoTable } from "@/components/admin/admin-photo-table";
 import { AdminUploadZone } from "@/components/admin/admin-upload-zone";
 import { AdminSignOutButton } from "@/components/admin/admin-sign-out-button";
@@ -37,8 +38,9 @@ export default async function AdminDashboardPage() {
   return (
     <div className="flex flex-1 flex-col gap-8 pb-10">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
           <AdminStorageUsage />
+          <AdminGoogleReviews />
         </div>
         <AdminSignOutButton />
       </div>

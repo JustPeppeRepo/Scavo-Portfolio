@@ -4,13 +4,23 @@ import Link from "next/link";
 import { SafeImage } from "@/components/SafeImage";
 import { motion } from "motion/react";
 import type { CategoryShowcaseItem } from "@/lib/categories";
+import type { GoogleReviewsData } from "@/lib/google-reviews";
+import { GoogleReviews } from "@/components/google-reviews";
 import { viewportRevealProps } from "@/components/reveal";
 
-export function CategoryShowcase({ items }: { items: CategoryShowcaseItem[] }) {
+export function CategoryShowcase({
+  items,
+  reviews,
+}: {
+  items: CategoryShowcaseItem[];
+  reviews: GoogleReviewsData;
+}) {
   if (items.length === 0) return null;
 
   return (
     <section className="px-5 pb-20 sm:px-8 md:px-12 md:pb-32">
+      <GoogleReviews data={reviews} />
+
       <motion.div
         className="mb-12 md:mb-16"
         {...viewportRevealProps({ y: 30 })}

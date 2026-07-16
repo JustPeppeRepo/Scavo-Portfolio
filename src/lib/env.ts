@@ -38,6 +38,8 @@ const envSchema = z.object({
   R2_PUBLIC_DOMAIN: optionalNonEmptyString(),
   UPSTASH_REDIS_REST_URL: optionalUrl(),
   UPSTASH_REDIS_REST_TOKEN: optionalNonEmptyString(),
+  GOOGLE_PLACES_API_KEY: optionalNonEmptyString(),
+  GOOGLE_PLACES_ID: optionalNonEmptyString(),
 });
 
 const parsed = envSchema.safeParse(process.env);
