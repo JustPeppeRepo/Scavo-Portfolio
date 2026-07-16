@@ -38,7 +38,6 @@ export default function RootLayout({
     <html
       lang="it"
       className={`${playfair.variable} ${grotesk.variable}`}
-      data-theme="light"
       suppressHydrationWarning
     >
       <head>

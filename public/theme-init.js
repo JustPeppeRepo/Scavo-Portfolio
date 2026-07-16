@@ -1,11 +1,16 @@
 (function () {
+  function systemTheme() {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+
   try {
-    var t = localStorage.getItem("theme");
-    document.documentElement.setAttribute(
-      "data-theme",
-      t === "dark" ? "dark" : "light"
-    );
+    var stored = localStorage.getItem("theme");
+    var theme =
+      stored === "dark" || stored === "light" ? stored : systemTheme();
+    document.documentElement.setAttribute("data-theme", theme);
   } catch {
-    document.documentElement.setAttribute("data-theme", "light");
+    document.documentElement.setAttribute("data-theme", systemTheme());
   }
 })();

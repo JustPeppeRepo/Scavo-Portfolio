@@ -16,11 +16,19 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+function systemTheme(): Theme {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
 function readTheme(): Theme {
   if (typeof window === "undefined") return "light";
   const dom = document.documentElement.getAttribute("data-theme");
   if (dom === "dark" || dom === "light") return dom;
-  return localStorage.getItem("theme") === "dark" ? "dark" : "light";
+  const stored = localStorage.getItem("theme");
+  if (stored === "dark" || stored === "light") return stored;
+  return systemTheme();
 }
 
 function applyTheme(theme: Theme) {
