@@ -24,10 +24,10 @@ export function HomeHero() {
 
         <div className="mt-8 flex flex-col gap-6 sm:mt-10 md:mt-14 md:flex-row md:items-end md:justify-between">
           <Reveal delay={0.6}>
-            <p className="max-w-md text-sm leading-relaxed text-muted sm:text-base">
-              Moda, ritratti, editoriale — racconto identità e storie attraverso
-              immagini d&apos;impatto, tra ricerca visiva e istinto.
-            </p>
+            <blockquote className="max-w-md border-l-2 border-accent/50 pl-4 text-base leading-relaxed text-muted md:text-lg">
+              &ldquo;Prima della foto non sapevi che avresti voluto ricordare
+              proprio quella espressione, proprio quel istante.&rdquo;
+            </blockquote>
           </Reveal>
           <motion.div
             initial={{ opacity: 0 }}
