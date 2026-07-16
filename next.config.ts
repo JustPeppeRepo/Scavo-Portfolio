@@ -58,7 +58,15 @@ function buildContentSecurityPolicy(): string {
 
   const accountId = process.env.R2_ACCOUNT_ID?.trim();
   if (accountId) {
-    connectSrc.push(`https://${accountId}.r2.cloudflarestorage.com`);
+    const r2ApiHost = `${accountId}.r2.cloudflarestorage.com`;
+    connectSrc.push(`https://${r2ApiHost}`);
+    // Presigned PUT uses virtual-hosted style: {bucket}.{accountId}.r2.cloudflarestorage.com
+    connectSrc.push(`https://*.${r2ApiHost}`);
+
+    const bucketName = process.env.R2_BUCKET_NAME?.trim();
+    if (bucketName) {
+      connectSrc.push(`https://${bucketName}.${r2ApiHost}`);
+    }
   }
 
   const isDevelopment = process.env.NODE_ENV === "development";
