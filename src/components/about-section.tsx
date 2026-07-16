@@ -3,6 +3,26 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import { EASE } from "@/components/reveal";
+import { TITOLETTO_CLASS } from "@/lib/rich-text";
+
+const credentials = [
+  {
+    title: "Laurea in Fotografia",
+    detail: "Accademia di Belle Arti di Palermo · 2023",
+  },
+  {
+    title: "Diploma di Specializzazione di I livello in Fotografia",
+    detail: "Accademia di Belle Arti di Palermo · 2020–2023",
+  },
+  {
+    title: "Corso di fotografia (Erasmus)",
+    detail: "Scuola Arte Diez · Madrid",
+  },
+  {
+    title: "Corso di fotografia",
+    detail: "Centro internazionale Letizia Battaglia · Palermo · 2019",
+  },
+] as const;
 
 function PortraitFrame() {
   return (
@@ -96,16 +116,35 @@ export function AboutSection() {
               Ciao. Sono Simona
             </p>
             <p className="mt-5 text-base leading-relaxed text-muted md:mt-6 md:text-lg">
-              Uso la mia passione e le mie competenze per creare immagini che
-              raccontano moda, volti e storie. Lavoro con brand, agenzie e
-              creativi per dare forma a visioni editoriali e campagne visive
-              d&apos;impatto.
+              Fotografa specializzata in{" "}<strong>gravidanza, neonati e famiglia</strong>
+              . Amo la semplicità e le emozioni autentiche: attraverso i miei
+              scatti racconto legami e momenti preziosi da custodire nel tempo.
             </p>
             <p className="mt-5 text-base leading-relaxed text-muted sm:mt-6 md:text-lg">
-              Tra Milano e Catania, unisco ricerca estetica e sensibilità
-              narrativa: ogni scatto è pensato per emozionare, non solo per
-              documentare.
+              Continuo a perfezionarmi per offrire immagini delicate, spontanee e senza tempo con
+              continui corsi di formazione, con la quale 
+              arricchisco il mio sguardo e il mio modo di raccontare ogni storia
+              con autenticità, dolcezza ed emozione.
             </p>
+
+            <div className="mt-8 ml-4 sm:mt-10 sm:ml-6 md:ml-8">
+              <p className={TITOLETTO_CLASS}>Formazione</p>
+              <ul className="mt-5 space-y-4">
+                {credentials.map((item) => (
+                  <li
+                    key={item.title}
+                    className="border-l border-accent/40 pl-4"
+                  >
+                    <p className="text-sm leading-snug text-foreground sm:text-base">
+                      {item.title}
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-muted">
+                      {item.detail}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </motion.div>
         </div>
       </div>
