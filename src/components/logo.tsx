@@ -4,20 +4,14 @@ type LogoProps = {
 
 export function Logo({ className }: LogoProps) {
   return (
-    <span
+    // eslint-disable-next-line @next/next/no-img-element -- SVG switches via prefers-color-scheme inside the file
+    <img
+      src="/logo.svg"
+      alt=""
       aria-hidden
-      className={`inline-block bg-current ${className ?? "h-12 sm:h-16"}`}
-      style={{
-        aspectRatio: "1024 / 682",
-        WebkitMaskImage: "url(/logo.svg)",
-        maskImage: "url(/logo.svg)",
-        WebkitMaskRepeat: "no-repeat",
-        maskRepeat: "no-repeat",
-        WebkitMaskSize: "contain",
-        maskSize: "contain",
-        WebkitMaskPosition: "center",
-        maskPosition: "center",
-      }}
+      width={1024}
+      height={682}
+      className={`block h-12 w-auto max-w-none sm:h-16 ${className ?? ""}`}
     />
   );
 }

@@ -216,7 +216,7 @@ export function SiteNav({ animate = true }: SiteNavProps) {
       <div className="relative flex items-center justify-between gap-4">
         <Link
           href="/"
-          className="shrink-0 transition-colors hover:text-accent"
+          className="group shrink-0 transition-opacity hover:opacity-80"
           aria-label="Simona Scavo"
           aria-current={pathname === "/" ? "page" : undefined}
         >
