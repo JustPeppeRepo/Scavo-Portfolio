@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export const NAV_LINKS = [
@@ -216,9 +217,10 @@ export function SiteNav({ animate = true }: SiteNavProps) {
         <Link
           href="/"
           className="shrink-0 transition-colors hover:text-accent"
+          aria-label="Simona Scavo"
           aria-current={pathname === "/" ? "page" : undefined}
         >
-          Simona Scavo
+          <Logo />
         </Link>
 
         <div className="flex items-center gap-3 md:gap-5">
