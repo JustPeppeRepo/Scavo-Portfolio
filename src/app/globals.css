@@ -21,7 +21,39 @@
   --theme-border: rgb(13 13 13 / 0.12);
   --theme-accent: #8a7355;
   --theme-surface: #f4f1eb;
-  --theme-grain: 0.035;
+  --theme-grain: 0.1;
+  --theme-grain-blend: multiply;
+  --theme-bg-glow:
+    radial-gradient(
+      ellipse 90% 70% at 10% 6%,
+      rgb(138 115 85 / 0.28),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 80% 60% at 92% 94%,
+      rgb(138 115 85 / 0.22),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 95% 75% at 50% 0%,
+      rgb(255 253 250 / 1),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse 85% 65% at 78% 22%,
+      rgb(244 241 235 / 1),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse 75% 55% at 18% 90%,
+      rgb(92 88 82 / 0.14),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse 60% 45% at 50% 55%,
+      rgb(138 115 85 / 0.06),
+      transparent 50%
+    );
 }
 
 [data-theme="dark"] {
@@ -33,6 +65,28 @@
   --theme-accent: #c8b89a;
   --theme-surface: #161616;
   --theme-grain: 0.05;
+  --theme-grain-blend: soft-light;
+  --theme-bg-glow:
+    radial-gradient(
+      ellipse 85% 65% at 12% 8%,
+      rgb(200 184 154 / 0.09),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse 75% 55% at 88% 92%,
+      rgb(200 184 154 / 0.06),
+      transparent 52%
+    ),
+    radial-gradient(
+      ellipse 90% 70% at 50% 100%,
+      rgb(22 22 22 / 0.9),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse 80% 60% at 28% 72%,
+      rgb(200 184 154 / 0.04),
+      transparent 45%
+    );
 }
 
 @media (prefers-color-scheme: dark) {
@@ -45,6 +99,28 @@
     --theme-accent: #c8b89a;
     --theme-surface: #161616;
     --theme-grain: 0.05;
+    --theme-grain-blend: soft-light;
+    --theme-bg-glow:
+      radial-gradient(
+        ellipse 85% 65% at 12% 8%,
+        rgb(200 184 154 / 0.09),
+        transparent 58%
+      ),
+      radial-gradient(
+        ellipse 75% 55% at 88% 92%,
+        rgb(200 184 154 / 0.06),
+        transparent 52%
+      ),
+      radial-gradient(
+        ellipse 90% 70% at 50% 100%,
+        rgb(22 22 22 / 0.9),
+        transparent 48%
+      ),
+      radial-gradient(
+        ellipse 80% 60% at 28% 72%,
+        rgb(200 184 154 / 0.04),
+        transparent 45%
+      );
   }
 }
 
@@ -53,7 +129,10 @@ html {
 }
 
 body {
-  background: var(--theme-bg);
+  background-color: var(--theme-bg);
+  background-image: var(--theme-bg-glow);
+  background-attachment: fixed;
+  background-size: cover;
   color: var(--theme-fg);
   font-family: var(--font-body), sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -74,6 +153,7 @@ body::after {
   pointer-events: none;
   z-index: 100;
   opacity: var(--theme-grain);
+  mix-blend-mode: var(--theme-grain-blend);
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
