@@ -101,10 +101,24 @@ export function ServiziHero() {
           <Reveal delay={0.2}>Servizi</Reveal>
         </h1>
         <Reveal delay={0.35}>
-          <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted sm:text-base">
-            Moda, ritratti ed editoriale — ogni categoria racconta un approccio
-            diverso alla fotografia.
-          </p>
+          <div className="mt-6 max-w-2xl space-y-4 text-sm leading-relaxed text-muted sm:text-base">
+            <p>
+              Scopri tutto ciò che offro. Questa sezione è una guida completa a
+              360° dei miei servizi: a cosa sono dedicati, come avvengono, cosa
+              sapere prima di prenotarne uno.
+            </p>
+            <p>
+              Se hai domande specifiche o vuoi approfondire ulteriormente, non
+              esitare a{" "}
+              <Link
+                href="/contatti"
+                className="border-b border-accent/60 text-foreground transition-colors hover:border-accent hover:text-accent"
+              >
+                contattarmi
+              </Link>
+              . Sono qui per rispondere a ogni tua curiosità.
+            </p>
+          </div>
         </Reveal>
       </div>
     </header>
