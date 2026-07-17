@@ -57,7 +57,7 @@ function AuthorAvatar({ name, photoUri }: { name: string; photoUri: string | nul
 
   return (
     <div
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-border text-xs font-medium text-muted"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-medium text-accent"
       aria-hidden
     >
       {initials || "?"}
@@ -75,7 +75,7 @@ function ReviewCard({
   const mapsHref = review.googleMapsUri ?? placeMapsUri;
 
   return (
-    <article className="flex h-[240px] w-[240px] shrink-0 flex-col border border-accent/30 bg-surface p-4">
+    <article className="flex h-[240px] w-[240px] shrink-0 flex-col border border-accent/40 bg-accent/20 p-4 text-foreground dark:border-accent/30 dark:bg-surface">
       <StarRating rating={review.rating} />
 
       <blockquote className="mt-3 min-h-0 flex-1 overflow-hidden text-sm leading-snug text-muted">
@@ -87,13 +87,13 @@ function ReviewCard({
           href={mapsHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 shrink-0 text-[0.65rem] uppercase tracking-[0.2em] text-muted transition-colors hover:text-accent"
+          className="mt-2 shrink-0 text-[0.65rem] uppercase tracking-[0.2em] text-muted/80 transition-colors hover:text-accent"
         >
           Leggi tutto su Google →
         </a>
       ) : null}
 
-      <footer className="mt-3 flex shrink-0 items-center gap-3 border-t border-accent/20 pt-3">
+      <footer className="mt-3 flex shrink-0 items-center gap-3 border-t border-accent/25 pt-3 dark:border-accent/20">
         <AuthorAvatar name={review.authorName} photoUri={review.authorPhotoUri} />
         <div className="min-w-0">
           <p className="truncate font-display text-sm italic text-foreground">
