@@ -1,6 +1,6 @@
 # Simona Scavo — Memoria di progetto
 
-Ultimo aggiornamento: 2026-07-12
+Ultimo aggiornamento: 2026-07-17
 
 ## Regola implementazione
 
@@ -23,11 +23,15 @@ Ultimo aggiornamento: 2026-07-12
 | Widget spazio R2 in admin (10 GB free) | ✅ |
 | Storage Cloudflare R2 (MinIO dev provvisorio) | ✅ |
 | Sicurezza admin (sessione, rate limit, CSP, headers) | ✅ |
-| SEO (OG, JSON-LD, sitemap categorie) | ✅ |
+| SEO copy allineato (maternity/newborn/smash cake) | ✅ |
+| SEO tecnico (OG, JSON-LD, sitemap, canonical) | ✅ |
+| Recensioni Google in homepage (Places API) | ✅ codice · ⏳ env prod |
 | Performance (lightbox lazy HD, dynamic import) | ✅ |
 | Responsività + a11y (gallery URL, touch, skip link) | ✅ |
 | Dev locale senza DB (fallback demo) | ✅ |
 | Build + lint | ✅ |
+| Web manifest PWA | ⏳ backlog bassa priorità |
+| JSON-LD recensioni (`AggregateRating`) | ❌ non previsto (policy Google) |
 
 ---
 
@@ -53,7 +57,7 @@ Modelli `User`, `Session`, `Account`, `Verification`. Signup disabilitato; un so
 
 | Route | Contenuto |
 |-------|-----------|
-| `/` | Hero, showcase categorie da DB, about, contatti |
+| `/` | Hero, about, showcase categorie da DB, **recensioni Google** (se env configurate), footer |
 | `/portfolio` | Gallery con filtro `?categoria=` sincronizzato all'URL |
 | `/portfolio/[slug]` | Dettaglio categoria: copertina, `pageDescription`, anteprima foto, link alla gallery filtrata |
 | `/servizi` | Lista servizi da categorie con almeno 1 foto (`pageExcerpt` dal primo paragrafo di `pageDescription`) |
@@ -87,6 +91,12 @@ Modelli `User`, `Session`, `Account`, `Verification`. Signup disabilitato; un so
 - Select categoria per batch (non testo libero)
 - File ≤ 4 MB: multipart su Vercel; file > 4 MB: presigned PUT diretto su R2
 - Tabella foto: modifica categoria singola / bulk, eliminazione singola / bulk
+
+### Recensioni Google (`admin-google-reviews`)
+
+- Mostra conteggio recensioni in homepage e media, se `GOOGLE_PLACES_*` configurati
+- Pulsante **Aggiorna** invalida cache (`google-reviews` tag, 24 h)
+- Senza env: messaggio guida in dashboard (il codice è già pronto)
 
 ### Protezione accesso
 
@@ -195,15 +205,60 @@ Validazione: metadati file + **sharp metadata** sui buffer (formato reale JPEG/P
 
 ---
 
+## Recensioni Google (Places API)
+
+Integrazione **già implementata** — attivazione solo via env (Google Cloud Console).
+
+### Flusso
+
+```
+Google Business Profile (recensioni utenti)
+        ↓
+Places API (New) — server-side, cache 24 h
+        ↓
+Homepage: widget GoogleReviews (testo + stelle + link Maps)
+        ↓
+Admin: widget stato + refresh manuale cache
+```
+
+### File
+
+| Path | Ruolo |
+|------|-------|
+| `src/lib/google-reviews.ts` | Fetch Places API, Zod, cache `unstable_cache` |
+| `src/components/google-reviews.tsx` | UI carousel recensioni in homepage |
+| `src/components/admin/admin-google-reviews.tsx` | Stato in dashboard |
+| `src/actions/admin/reviews.ts` | Invalidazione cache |
+
+### Cosa fa / non fa
+
+| Effetto | Sì / No |
+|---------|---------|
+| Mostra recensioni reali in homepage | ✅ (con env) |
+| Testo recensioni nel HTML indicizzabile | ✅ |
+| Link al profilo Google Maps | ✅ |
+| Stelline rich snippet su `simonascavo.com` in Google Search | ❌ (policy “self-serving”) |
+| Stelline su Google Maps / Business Profile | ✅ (profilo GBP, non il sito) |
+| JSON-LD `AggregateRating` sul sito | ❌ **non previsto** — basso ROI, rischio policy |
+
+> **Nota:** collegare Google Cloud Console **non** cambia strategia: abilita l’API già usata dal codice. Non confondere con markup schema recensioni (backlog esplicitamente escluso).
+
+---
+
 ## SEO e asset
 
-- `opengraph-image.tsx` dinamico; favicon statico `src/app/icon.svg` (sostituisce `icon.tsx` per compatibilità build)
-- JSON-LD con `sameAs` e `image`
+- Copy centralizzato in `src/lib/site.ts` (`description`, `tagline`, `specialty`, `keywords`, `knowsAbout`)
+- Posizionamento: **specializzata in maternity, newborn e smash cake** + altre categorie portfolio
+- `opengraph-image.tsx` dinamico con `siteConfig.tagline`
+- Favicon light/dark: `public/favicon-light.svg`, `public/favicon-dark.svg`
+- JSON-LD `@graph`: `Person` + `LocalBusiness`/`ProfessionalService` (`src/components/json-ld.tsx`)
+- `createPageMetadata()` — canonical, OG, Twitter, robots
 - `generateMetadata` per `/portfolio/[slug]` (OG da `coverUrl`)
+- `/portfolio?categoria=` → **noindex** + canonical verso `/portfolio/[slug]`
 - Sitemap: `/`, `/portfolio`, `/servizi`, `/portfolio/[slug]`, `/contatti`
 - `robots.txt` disallow `/admin` e `/api/admin`
 - `not-found.tsx` con `noindex`
-- Link social reali in `src/lib/site.ts` (Instagram, Facebook, WhatsApp)
+- Link social in `src/lib/site.ts` (Instagram, Facebook, WhatsApp)
 
 ---
 
@@ -236,6 +291,109 @@ Validazione: metadati file + **sharp metadata** sui buffer (formato reale JPEG/P
 | `src/components/admin/admin-storage-usage.tsx` | Widget quota R2 |
 | `src/actions/admin/categories.ts` | CRUD categorie |
 | `src/actions/admin/photos.ts` | Delete/bulk, update categoria |
+| `src/lib/site.ts` | Config sito + SEO copy |
+| `src/lib/metadata.ts` | Helper metadata pagine |
+| `src/lib/google-reviews.ts` | Recensioni Google Places API |
+| `src/components/json-ld.tsx` | Structured data Person + LocalBusiness |
+
+---
+
+## Roadmap — piano operativo (2026-07-17)
+
+### Fase 1 — Recensioni Google (tu, ~30 min)
+
+Obiettivo: far comparire le recensioni in homepage (codice già pronto).
+
+1. **Google Cloud Console** → progetto → **API e servizi** → **Libreria**
+2. Abilita **Places API (New)** (non la vecchia “Places API”)
+3. **Credenziali** → **Crea credenziali** → **Chiave API**
+4. Restringi la chiave (consigliato):
+   - Applicazione: IP server (Vercel) o nessuna restrizione IP se problematico
+   - API: solo **Places API (New)**
+5. **Place ID** dell’attività “Simona Scavo Fotografia”:
+   - [Place ID Finder](https://developers.google.com/maps/documentation/javascript/examples/places-placeid-finder) oppure da URL Maps
+6. Aggiungi env **localmente** (`.env`) e su **Vercel**:
+   ```
+   GOOGLE_PLACES_API_KEY="AIza..."
+   GOOGLE_PLACES_ID="ChIJ..."
+   ```
+7. Redeploy su Vercel
+8. Verifica:
+   - Homepage → sezione “Recensioni” con stelle e testi
+   - `/admin` → widget “Recensioni Google” con conteggio
+   - Dopo nuova recensione su Google → **Aggiorna** in admin (cache 24 h)
+
+**Billing:** Places API è a consumo; per un sito vetrina il costo è di solito trascurabile. Imposta budget/alert in Cloud Console.
+
+---
+
+### Fase 2 — Indicizzazione sito (tu + verifica, ~1 h)
+
+Obiettivo: massimizzare visibilità organica del dominio (non confondere con stelline recensioni in SERP).
+
+#### 2a. Search Console (obbligatorio)
+
+1. [Google Search Console](https://search.google.com/search-console) → aggiungi proprietà `https://simonascavo.com`
+2. Verifica dominio (DNS TXT su registrar, o URL prefix)
+3. Invia sitemap: `https://simonascavo.com/sitemap.xml`
+4. Controlla **Copertura** / **Pagine** dopo 3–7 giorni
+5. Verifica che `/admin` non sia indicizzato
+
+#### 2b. Env produzione SEO
+
+| Variabile | Valore | Perché |
+|-----------|--------|--------|
+| `NEXT_PUBLIC_SITE_URL` | `https://simonascavo.com` | canonical, sitemap, OG corretti |
+
+#### 2c. Google Business Profile (SEO locale — impatto alto)
+
+Le stelline in ricerca locale arrivano **qui**, non dal markup recensioni sul sito.
+
+1. Rivendica/gestisci profilo “Simona Scavo Fotografia”
+2. Allinea **nome, indirizzo, telefono** con `src/lib/site.ts` (Via Cavour 7, Carini)
+3. Categorie: fotografo, fotografia newborn, maternity, ecc.
+4. Foto, orari, descrizione con keyword naturali
+5. Chiedi recensioni ai clienti **su Google** (non solo sul sito)
+6. Collega sito web nel profilo GBP
+
+#### 2d. Contenuti admin (impatto medio)
+
+Per ogni categoria in `/admin`:
+
+- **Descrizione breve** (home/showcase): testo unico, keyword categoria
+- **Descrizione pagina** (`pageDescription`): 2–4 paragrafi, titoletti in MAIUSCOLO dove serve
+- **Copertina** per ogni categoria con foto rappresentativa
+- Almeno 6–12 foto per categoria principale (maternity, newborn, smash cake)
+
+Google indicizza soprattutto `/portfolio/[slug]` e `/servizi`, non le URL filtrate `?categoria=`.
+
+#### 2e. Link e social
+
+- Verifica `instagramMaternity` in `site.ts` (attualmente `#`) → URL reale se esiste profilo dedicato
+- Link al sito da Instagram/Facebook bio
+
+---
+
+### Fase 3 — Verifica post-deploy (checklist)
+
+- [ ] `https://simonascavo.com/robots.txt` → sitemap presente
+- [ ] `https://simonascavo.com/sitemap.xml` → tutte le categorie con foto
+- [ ] View source homepage → `<html lang="it">`, JSON-LD, testo recensioni (se env ok)
+- [ ] [Rich Results Test](https://search.google.com/test/rich-results) → LocalBusiness/Person validi
+- [ ] [PageSpeed Insights](https://pagespeed.web.dev/) → mobile OK
+- [ ] Search Console → nessun errore canonical duplicati su `/portfolio?categoria=`
+
+---
+
+### Backlog codice (bassa priorità, opzionale)
+
+| Task | Priorità | Note |
+|------|----------|------|
+| `manifest.ts` (PWA base) | Bassa | Nome, icone, theme_color |
+| `googleMapsUri` in JSON-LD `sameAs` | Bassa | Solo se recensioni attive |
+| Fix touch target (theme toggle, filter chips) | Media UX | Non SEO |
+| `background-attachment: fixed` su mobile | Media UX | Performance iOS |
+| JSON-LD `AggregateRating` recensioni | **Escluso** | Policy Google self-serving |
 
 ---
 
@@ -248,6 +406,14 @@ Validazione: metadati file + **sharp metadata** sui buffer (formato reale JPEG/P
 - **Server Actions legacy** `registerPhoto` / `updateCategoryCover` — sostituite da API multipart/presigned
 
 ---
+
+## Changelog 2026-07-17
+
+- Audit SEO + responsività; allineamento copy su maternity/newborn/smash cake (`site.ts`, metadata pagine, about, contatti)
+- JSON-LD arricchito: `Person` + `LocalBusiness` in `@graph`
+- Portfolio filtrato `?categoria=` → noindex + canonical verso slug categoria
+- Roadmap operativa: Places API, Search Console, Google Business Profile
+- Documentate recensioni Google (codice esistente vs attivazione env vs schema markup)
 
 ## Changelog 2026-07-12
 
@@ -275,7 +441,9 @@ Vedi [`.env.example`](.env.example).
 | `R2_ENDPOINT_LOCAL` | MinIO (default `127.0.0.1:9000`) | — |
 | `R2_ACCOUNT_ID` | — | Obbligatoria |
 | `R2_PUBLIC_DOMAIN` | MinIO bucket URL | Obbligatoria (pub R2 o custom) |
-| `NEXT_PUBLIC_SITE_URL` | Consigliata | Consigliata (SEO) |
+| `NEXT_PUBLIC_SITE_URL` | Consigliata | **Obbligatoria** (canonical, sitemap, OG) |
+| `GOOGLE_PLACES_API_KEY` | Opzionale | Consigliata (recensioni homepage) |
+| `GOOGLE_PLACES_ID` | Opzionale | Consigliata (Place ID attività Maps) |
 | `UPSTASH_REDIS_REST_URL` | — | Consigliata (rate limit distribuito) |
 | `UPSTASH_REDIS_REST_TOKEN` | — | Consigliata (rate limit distribuito) |
 

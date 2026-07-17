@@ -80,9 +80,13 @@ ADMIN_EMAIL="simona@example.com" ADMIN_PASSWORD="password-sicura-12+" npm run ad
 | `R2_SECRET_ACCESS_KEY` | Sì |
 | `R2_BUCKET_NAME` | Sì |
 | `R2_PUBLIC_DOMAIN` | Sì (dominio pub R2 o custom) |
-| `NEXT_PUBLIC_SITE_URL` | Consigliata (SEO) |
+| `NEXT_PUBLIC_SITE_URL` | Sì (canonical, sitemap, OG) |
+| `GOOGLE_PLACES_API_KEY` | Consigliata (recensioni homepage) |
+| `GOOGLE_PLACES_ID` | Consigliata (Place ID attività Maps) |
 
 Modello dati: `PortfolioCategory` (nome, slug, descrizioni, copertina) + `PortfolioPhoto` collegata via `categoryId`.
+
+**SEO e recensioni:** vedi [docs/PROJECT.md](./docs/PROJECT.md) → sezione *Roadmap — piano operativo*.
 
 ## Struttura
 
