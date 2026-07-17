@@ -19,8 +19,8 @@ export const siteConfig = {
       "https://www.google.com/maps/place/Simona+Scavo+Fotografia/@38.1470786,13.1839453,17z",
   },
   social: {
-    instagram: "https://www.instagram.com/simona_scavo_fotografia_/",
-    instagramMaternity: "#",
+    instagram: "https://www.instagram.com/simona_scavo_fotografia_",
+    instagramMaternity: "https://www.instagram.com/simona.scavo.fotografia",
     facebook: "https://www.facebook.com/simona.scavo.376",
     whatsapp: "https://wa.me/3281806797",
   },
@@ -42,6 +42,7 @@ export const siteConfig = {
     "Simona Scavo",
     "Carini",
     "Palermo",
+    "Sicilia",
   ],
   knowsAbout: [
     "Fotografia maternity",
