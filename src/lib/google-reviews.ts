@@ -124,67 +124,6 @@ async function fetchGoogleReviewsFromApi(): Promise<GoogleReviewsData> {
     .filter((review): review is GoogleReview => review !== null)
     .slice(0, MAX_REVIEWS_PER_REQUEST);
 
-  const photoHosts = [
-    ...new Set(
-      reviews
-        .map((r) => {
-          if (!r.authorPhotoUri) return null;
-          try {
-            return new URL(r.authorPhotoUri).hostname;
-          } catch {
-            return "invalid-url";
-          }
-        })
-        .filter((h): h is string => Boolean(h))
-    ),
-  ];
-
-  // #region agent log
-  fetch("http://127.0.0.1:7524/ingest/19521400-b3b8-46fd-9f72-331e5eaf164b", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Debug-Session-Id": "22a708",
-    },
-    body: JSON.stringify({
-      sessionId: "22a708",
-      runId: "csp-pre-fix",
-      hypothesisId: "H1-H2",
-      location: "google-reviews.ts:fetchGoogleReviewsFromApi",
-      message: "review photo hostnames from API",
-      data: {
-        reviewCount: reviews.length,
-        photoCount: reviews.filter((r) => r.authorPhotoUri).length,
-        photoHosts,
-      },
-      timestamp: Date.now(),
-    }),
-  }).catch(() => {});
-  // #endregion
-
-  // #region agent log
-  fetch("http://127.0.0.1:7524/ingest/19521400-b3b8-46fd-9f72-331e5eaf164b", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Debug-Session-Id": "22a708",
-    },
-    body: JSON.stringify({
-      sessionId: "22a708",
-      runId: "post-fix",
-      hypothesisId: "H4-H5",
-      location: "google-reviews.ts:fetchGoogleReviewsFromApi",
-      message: "new API only fetch result",
-      data: {
-        reviewCount: reviews.length,
-        legacyCall: false,
-        hasMapsUri: Boolean(mapsUri),
-      },
-      timestamp: Date.now(),
-    }),
-  }).catch(() => {});
-  // #endregion
-
   return {
     reviews,
     averageRating: parsed.data.rating ?? null,

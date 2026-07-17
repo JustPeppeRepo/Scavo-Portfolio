@@ -39,15 +39,6 @@ function AuthorAvatar({ name, photoUri }: { name: string; photoUri: string | nul
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
 
-  const photoHost = (() => {
-    if (!photoUri) return null;
-    try {
-      return new URL(photoUri).hostname;
-    } catch {
-      return "invalid-url";
-    }
-  })();
-
   if (photoUri && !failed) {
     return (
       <img
@@ -58,47 +49,7 @@ function AuthorAvatar({ name, photoUri }: { name: string; photoUri: string | nul
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
-        onLoad={() => {
-          // #region agent log
-          fetch("http://127.0.0.1:7524/ingest/19521400-b3b8-46fd-9f72-331e5eaf164b", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Debug-Session-Id": "22a708",
-            },
-            body: JSON.stringify({
-              sessionId: "22a708",
-              runId: "csp-pre-fix",
-              hypothesisId: "H3",
-              location: "google-reviews.tsx:AuthorAvatar:onLoad",
-              message: "avatar image loaded",
-              data: { photoHost, failed: false },
-              timestamp: Date.now(),
-            }),
-          }).catch(() => {});
-          // #endregion
-        }}
-        onError={() => {
-          // #region agent log
-          fetch("http://127.0.0.1:7524/ingest/19521400-b3b8-46fd-9f72-331e5eaf164b", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Debug-Session-Id": "22a708",
-            },
-            body: JSON.stringify({
-              sessionId: "22a708",
-              runId: "csp-pre-fix",
-              hypothesisId: "H1-H3",
-              location: "google-reviews.tsx:AuthorAvatar:onError",
-              message: "avatar image failed (likely CSP)",
-              data: { photoHost, failed: true },
-              timestamp: Date.now(),
-            }),
-          }).catch(() => {});
-          // #endregion
-          setFailed(true);
-        }}
+        onError={() => setFailed(true)}
         className="h-10 w-10 shrink-0 rounded-full object-cover"
       />
     );
