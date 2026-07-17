@@ -11,7 +11,7 @@ export function Logo({ className }: LogoProps) {
       aria-hidden
       width={1024}
       height={682}
-      className={`block h-12 w-auto max-w-none sm:h-16 ${className ?? ""}`}
+      className={`block h-12 w-auto max-w-none sm:h-16 lg:h-12 ${className ?? ""}`}
     />
   );
 }
