@@ -28,7 +28,7 @@ export default function OpenGraphImage() {
           {siteConfig.name}
         </div>
         <div style={{ fontSize: 32, marginTop: 24, opacity: 0.8 }}>
-          Moda · Ritratti · Editoriale
+          {siteConfig.tagline}
         </div>
       </div>
     ),

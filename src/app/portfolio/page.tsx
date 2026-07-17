@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { getPhotos } from "@/lib/photos";
+import { getCategorySlugByName } from "@/lib/categories";
 import { PortfolioHero } from "@/components/hero";
 import { Gallery } from "@/components/gallery";
 import { Footer } from "@/components/footer";
 import { createPageMetadata } from "@/lib/metadata";
+import { siteConfig } from "@/lib/site";
 
 export const revalidate = 60;
 
@@ -17,17 +19,20 @@ export async function generateMetadata({
   const { categoria } = await searchParams;
 
   if (categoria) {
+    const slug = await getCategorySlugByName(categoria);
+
     return createPageMetadata({
       title: `Portfolio — ${categoria}`,
-      description: `Galleria fotografica di Simona Scavo: categoria ${categoria}.`,
+      description: `Galleria fotografica ${categoria} di Simona Scavo, fotografa a Carini (PA).`,
       path: `/portfolio?categoria=${encodeURIComponent(categoria)}`,
+      canonicalPath: slug ? `/portfolio/${slug}` : "/portfolio",
+      noIndex: true,
     });
   }
 
   return createPageMetadata({
     title: "Portfolio",
-    description:
-      "Galleria fotografica di Simona Scavo: moda, ritratti ed editoriale.",
+    description: `Galleria fotografica di Simona Scavo: specializzata in ${siteConfig.specialty}, con servizi anche per famiglia, eventi, still life e visual branding.`,
     path: "/portfolio",
   });
 }

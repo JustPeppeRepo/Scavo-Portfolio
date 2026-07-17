@@ -160,9 +160,10 @@ export function ContactSection() {
             Hai un progetto in mente?
           </p>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:mt-8 md:text-lg">
-            Sono sempre interessata a nuove collaborazioni in moda, ritratti,
-            editoriale e campagne visive. Scrivimi per discutere il tuo
-            progetto.
+            Sono sempre interessata a nuove collaborazioni: la mia specialità è{" "}
+            <strong>maternity, newborn e smash cake</strong>, ma realizzo anche
+            servizi per famiglia, eventi, still life e visual branding. Scrivimi
+            per discutere il tuo progetto.
             <br />
             <strong className="text-sm font-semibold text-foreground underline sm:text-base md:text-lg">
               Ricevo in studio solo su prenotazione.

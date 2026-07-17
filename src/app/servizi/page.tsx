@@ -3,11 +3,11 @@ import { ServicesList } from "@/components/services-list";
 import { Footer } from "@/components/footer";
 import { getServiceCategories } from "@/lib/categories";
 import { createPageMetadata } from "@/lib/metadata";
+import { siteConfig } from "@/lib/site";
 
 export const metadata = createPageMetadata({
   title: "Servizi",
-  description:
-    "Servizi fotografici di Simona Scavo: moda, ritratti ed editoriale. Scopri ogni categoria e il relativo portfolio.",
+  description: `Servizi fotografici di Simona Scavo a Carini (PA): specializzata in ${siteConfig.specialty}. Scopri ogni categoria e il relativo portfolio.`,
   path: "/servizi",
 });
 

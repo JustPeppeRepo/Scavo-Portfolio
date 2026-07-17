@@ -2,11 +2,11 @@ import { ContactHero } from "@/components/hero";
 import { ContactSection } from "@/components/contact-section";
 import { Footer } from "@/components/footer";
 import { createPageMetadata } from "@/lib/metadata";
+import { siteConfig } from "@/lib/site";
 
 export const metadata = createPageMetadata({
   title: "Contatti",
-  description:
-    "Contatta Simona Scavo per collaborazioni in fotografia moda, ritratti ed editoriale.",
+  description: `Contatta Simona Scavo per servizi fotografici a Carini (PA): specializzata in ${siteConfig.specialty}, famiglia, eventi e altro.`,
   path: "/contatti",
 });
 

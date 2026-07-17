@@ -116,9 +116,10 @@ export function AboutSection() {
               Ciao. Sono Simona
             </p>
             <p className="mt-5 text-base leading-relaxed text-muted md:mt-6 md:text-lg">
-              Fotografa specializzata in{" "}<strong>gravidanza, neonati e famiglia</strong>
-              . Amo la semplicità e le emozioni autentiche: attraverso i miei
-              scatti racconto legami e momenti preziosi da custodire nel tempo.
+              Fotografa specializzata in{" "}
+              <strong>gravidanza, neonati, smash cake e famiglia</strong>. Amo la
+              semplicità e le emozioni autentiche: attraverso i miei scatti
+              racconto legami e momenti preziosi da custodire nel tempo.
             </p>
             <p className="mt-5 text-base leading-relaxed text-muted sm:mt-6 md:text-lg">
               Continuo a perfezionarmi per offrire immagini delicate, spontanee e senza tempo con

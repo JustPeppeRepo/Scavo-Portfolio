@@ -12,6 +12,7 @@ export function createPageMetadata({
   title,
   description,
   path = "",
+  canonicalPath,
   noIndex = false,
   ogImageUrl,
   ogImageAlt,
@@ -19,13 +20,14 @@ export function createPageMetadata({
   title?: string;
   description?: string;
   path?: string;
+  canonicalPath?: string;
   noIndex?: boolean;
   ogImageUrl?: string;
   ogImageAlt?: string;
 }): Metadata {
   const pageTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.title;
   const pageDescription = description ?? siteConfig.description;
-  const url = `${siteConfig.url}${path}`;
+  const canonicalUrl = `${siteConfig.url}${canonicalPath ?? path}`;
   const ogImage = ogImageUrl
     ? {
         url: ogImageUrl,
@@ -42,11 +44,11 @@ export function createPageMetadata({
     authors: [{ name: siteConfig.name }],
     creator: siteConfig.name,
     metadataBase: new URL(siteConfig.url),
-    alternates: { canonical: url },
+    alternates: { canonical: canonicalUrl },
     openGraph: {
       type: "website",
       locale: siteConfig.locale,
-      url,
+      url: canonicalUrl,
       siteName: siteConfig.name,
       title: pageTitle,
       description: pageDescription,

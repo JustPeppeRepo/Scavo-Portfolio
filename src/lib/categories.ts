@@ -174,6 +174,11 @@ export async function getCategoryNamesWithPhotos(): Promise<string[]> {
   return categories.filter((c) => c.photoCount > 0).map((c) => c.name);
 }
 
+export async function getCategorySlugByName(name: string): Promise<string | null> {
+  const categories = await getAllCategories();
+  return categories.find((c) => c.name === name)?.slug ?? null;
+}
+
 export async function getCategoryBySlug(
   slug: string
 ): Promise<CategoryDetailRecord | null> {

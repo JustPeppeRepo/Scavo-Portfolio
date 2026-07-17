@@ -6,10 +6,7 @@ import { CategoryShowcase } from "@/components/category-showcase";
 import { Footer } from "@/components/footer";
 import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata = createPageMetadata({
-  description:
-    "Portfolio fotografico di Simona Scavo: moda, ritratti ed editoriale tra Milano e Catania.",
-});
+export const metadata = createPageMetadata({});
 
 export const revalidate = 60;
 
