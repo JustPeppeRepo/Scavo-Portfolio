@@ -3,7 +3,6 @@ import {
   isAllowedStorageUrl,
   getObjectBuffer,
   normalizeObjectKey,
-  objectExists,
   storageUrlWithoutSearch,
   storageUrlsSameAsset,
   withStorageCacheBust,
@@ -115,6 +114,7 @@ export async function persistPortfolioPhotoFromBuffer(input: {
       data: {
         foto_web: webUploaded.url,
         foto_hd: hdUploaded.url,
+        storageBytes: inputBuffer.length + web.length,
         categoryId,
       },
     });
@@ -159,15 +159,11 @@ export async function persistPortfolioPhotoFromHdKey(input: {
   });
   if (!category) return { error: "Categoria non valida." };
 
-  if (!(await objectExists(expectedHdKey))) {
+  const inputBuffer = await getObjectBuffer(expectedHdKey);
+  if (!inputBuffer) {
     return {
       error: "File HD non trovato su storage. Ripeti l'upload.",
     };
-  }
-
-  const inputBuffer = await getObjectBuffer(expectedHdKey);
-  if (!inputBuffer) {
-    return { error: "Impossibile leggere il file HD dallo storage." };
   }
 
   const bufferValidation = await validateImageBuffer(inputBuffer);
@@ -212,6 +208,7 @@ export async function persistPortfolioPhotoFromHdKey(input: {
       data: {
         foto_web: webUploaded.url,
         foto_hd: hdUrl,
+        storageBytes: inputBuffer.length + web.length,
         categoryId,
       },
     });
@@ -250,15 +247,11 @@ export async function persistCategoryCoverFromSourceKey(input: {
     return { error: "Key sorgente copertina non valida." };
   }
 
-  if (!(await objectExists(expectedKey))) {
+  const inputBuffer = await getObjectBuffer(expectedKey);
+  if (!inputBuffer) {
     return {
       error: "File copertina non trovato su storage. Ripeti l'upload.",
     };
-  }
-
-  const inputBuffer = await getObjectBuffer(expectedKey);
-  if (!inputBuffer) {
-    return { error: "Impossibile leggere la copertina dallo storage." };
   }
 
   const bufferValidation = await validateImageBuffer(inputBuffer);
@@ -331,7 +324,10 @@ export async function persistCategoryCoverFromBuffer(input: {
   try {
     await db.portfolioCategory.update({
       where: { id: categoryId },
-      data: { coverUrl: withStorageCacheBust(coverUploaded.url) },
+      data: {
+        coverUrl: withStorageCacheBust(coverUploaded.url),
+        coverStorageBytes: web.length,
+      },
     });
   } catch (error) {
     await deleteStorageObject(coverUploaded.url);

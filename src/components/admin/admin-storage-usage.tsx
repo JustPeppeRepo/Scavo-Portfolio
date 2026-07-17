@@ -1,6 +1,6 @@
 import {
   formatStorageBytes,
-  getCachedBucketStorageUsage,
+  getCachedStorageUsage,
   R2_FREE_STORAGE_BYTES,
   storageUsagePercent,
 } from "@/lib/storage/usage";
@@ -25,12 +25,11 @@ const MESSAGE: Record<ReturnType<typeof usageTone>, string | null> = {
 };
 
 export async function AdminStorageUsage() {
-  let usage: Awaited<ReturnType<typeof getCachedBucketStorageUsage>> | null =
-    null;
+  let usage: Awaited<ReturnType<typeof getCachedStorageUsage>> | null = null;
   let error: string | null = null;
 
   try {
-    usage = await getCachedBucketStorageUsage();
+    usage = await getCachedStorageUsage();
   } catch {
     error = "Impossibile leggere lo spazio su R2. Verifica le credenziali storage.";
   }
@@ -96,8 +95,8 @@ export async function AdminStorageUsage() {
       </div>
 
       <p className="mt-2 text-xs text-muted">
-        {percent.toFixed(1)}% del piano Free (10 GB/mese). Dati in cache 2 min —
-        usa Aggiorna per ricalcolare.
+        {percent.toFixed(1)}% del piano Free (10 GB/mese). Stima da database —
+        usa Sincronizza da R2 per allineare con il bucket.
       </p>
 
       {hint ? (

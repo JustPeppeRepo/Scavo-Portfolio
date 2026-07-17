@@ -24,6 +24,16 @@ export function buildCoverSourcePathname(
   }`;
 }
 
+/** Estrae uploadId da URL foto (photos/{uuid}/web.webp). */
+export function extractUploadIdFromPhotoUrl(url: string): string | null {
+  try {
+    const match = new URL(url).pathname.match(/\/photos\/([^/]+)\//);
+    return match?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function contentTypeFromFilename(filename: string): string {
   const ext = filename.split(".").pop()?.toLowerCase();
   if (ext === "png") return "image/png";

@@ -8,13 +8,14 @@ datasource db {
 }
 
 model PortfolioCategory {
-  id              Int              @id @default(autoincrement())
-  name            String           @unique
-  slug            String           @unique
-  description     String           @default("")
-  pageDescription String           @default("")
-  coverUrl        String?
-  sortOrder       Int              @default(0)
+  id                Int              @id @default(autoincrement())
+  name              String           @unique
+  slug              String           @unique
+  description       String           @default("")
+  pageDescription   String           @default("")
+  coverUrl          String?
+  coverStorageBytes Int              @default(0)
+  sortOrder         Int              @default(0)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   photos          PortfolioPhoto[]
@@ -23,10 +24,11 @@ model PortfolioCategory {
 }
 
 model PortfolioPhoto {
-  id         Int               @id @default(autoincrement())
-  foto_web   String
-  foto_hd    String
-  categoryId Int
+  id           Int               @id @default(autoincrement())
+  foto_web     String
+  foto_hd      String
+  storageBytes Int               @default(0)
+  categoryId   Int
   category   PortfolioCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   createdAt  DateTime          @default(now())
 

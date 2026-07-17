@@ -20,11 +20,17 @@ export async function putImageBuffer(
   return putObject(key, body, options.contentType);
 }
 
-/** Elimina un oggetto storage (URL pubblico o key). Best-effort. */
-export async function deleteStorageObject(urlOrKey: string): Promise<void> {
+/** Elimina un oggetto storage (URL pubblico o key). Best-effort con log su failure. */
+export async function deleteStorageObject(urlOrKey: string): Promise<boolean> {
   try {
     await deleteObject(urlOrKey);
-  } catch {
-    // best-effort cleanup
+    return true;
+  } catch (error) {
+    console.warn(
+      "[storage] delete failed:",
+      urlOrKey,
+      formatStorageError(error)
+    );
+    return false;
   }
 }
