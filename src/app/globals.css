@@ -166,8 +166,21 @@ body::after {
   }
 }
 
+@keyframes marquee-reverse {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
 .animate-marquee {
   animation: marquee 30s linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: marquee-reverse 45s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -176,15 +189,25 @@ body::after {
   }
 
   /* Marquee is decorative ambient motion — keep it running */
-  *:not(.animate-marquee),
-  *:not(.animate-marquee)::before,
-  *:not(.animate-marquee)::after {
+  *:not(.animate-marquee):not(.animate-marquee-reverse),
+  *:not(.animate-marquee):not(.animate-marquee-reverse)::before,
+  *:not(.animate-marquee):not(.animate-marquee-reverse)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 
+  .animate-marquee,
+  .animate-marquee-reverse {
+    animation-duration: inherit;
+    animation-iteration-count: infinite !important;
+  }
+
   .animate-marquee {
     animation: marquee 30s linear infinite !important;
+  }
+
+  .animate-marquee-reverse {
+    animation: marquee-reverse 45s linear infinite !important;
   }
 }

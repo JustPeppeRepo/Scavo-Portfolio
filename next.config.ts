@@ -33,6 +33,7 @@ function buildContentSecurityPolicy(): string {
     "data:",
     "blob:",
     "https://images.unsplash.com",
+    "https://*.googleusercontent.com",
     "https://*.r2.dev",
     "http://127.0.0.1:9000",
     "http://localhost:9000",

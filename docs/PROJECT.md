@@ -74,8 +74,9 @@ Modelli `User`, `Session`, `Account`, `Verification`. Signup disabilitato; un so
 ### Widget storage R2 (`admin-storage-usage`)
 
 - Mostra spazio usato / 10 GB gratuiti Cloudflare R2, barra progresso e avvisi al 75% / 90%
-- Calcolo via `ListObjectsV2` con **cache 2 min**; pulsante **Aggiorna** invalida cache
-- Si aggiorna anche dopo upload/eliminazione foto
+- Stima da **database** (`storageBytes` / `coverStorageBytes`) con **cache 2 min** — zero operazioni R2 in lettura normale
+- Pulsante **Sincronizza da R2** esegue `ListObjectsV2` (Class A) e allinea i totali nel DB; invalida cache tag `r2-bucket-usage`
+- Dopo upload/eliminazione foto i totali DB si aggiornano e la cache usage viene invalidata
 
 ### Gestione categorie (`admin-category-manager`)
 
@@ -280,7 +281,7 @@ Admin: widget stato + refresh manuale cache
 | `src/lib/r2.ts` | Client S3, URL pubblici, put/delete/presign |
 | `src/lib/storage/upload.ts` | `putImageBuffer`, `deleteStorageObject` |
 | `src/lib/storage/photos.ts` | Object keys, MIME |
-| `src/lib/storage/usage.ts` | Calcolo spazio R2 + cache |
+| `src/lib/storage/usage.ts` | Usage R2 da DB + sync manuale LIST + cache |
 | `src/lib/admin/persist-uploads.ts` | Persistenza foto e copertine |
 | `src/lib/admin/upload-validation.ts` | Limiti file, sharp metadata |
 | `src/lib/revalidate-public.ts` | Revalidazione cache pagine pubbliche |
