@@ -11,12 +11,15 @@ import "./globals.css";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
   variable: "--font-playfair",
   display: "swap",
 });
 
 const grotesk = Space_Grotesk({
   subsets: ["latin"],
+  weight: ["400", "500"],
   variable: "--font-grotesk",
   display: "swap",
 });

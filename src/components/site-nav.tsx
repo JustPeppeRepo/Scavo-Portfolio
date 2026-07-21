@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -126,9 +125,7 @@ const stickyMenuButtonClass = `fixed top-8 right-5 z-50 shadow-lg sm:right-8 md:
 const mobileMenuPanelClass =
   "flex flex-col rounded-2xl border border-border bg-surface px-6 py-4 shadow-lg md:hidden";
 
-const stickyMenuPanelClass = `fixed left-5 right-5 top-[6.25rem] z-50 sm:left-8 sm:right-8 ${mobileMenuPanelClass}`;
-
-export function SiteNav({ animate = true }: SiteNavProps) {
+export function SiteNav({ animate: _animate = true }: SiteNavProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [showStickyNav, setShowStickyNav] = useState(false);
@@ -155,7 +152,7 @@ export function SiteNav({ animate = true }: SiteNavProps) {
       ([entry]) => {
         setShowStickyNav(!entry.isIntersecting);
       },
-      { threshold: 0 }
+      { threshold: 0 },
     );
 
     const syncObserver = () => {
@@ -183,36 +180,11 @@ export function SiteNav({ animate = true }: SiteNavProps) {
   const closeMenu = () => setMenuOpen(false);
   const toggleMenu = () => setMenuOpen((open) => !open);
 
-  const mobileMenuPanel = menuOpen ? (
-    <motion.nav
-      id="mobile-nav"
-      initial={{ opacity: 0, y: -8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.2 }}
-      className={`absolute left-0 right-0 top-full z-50 mt-3 ${mobileMenuPanelClass}`}
-      aria-label="Navigazione mobile"
+  return (
+    <header
+      ref={headerRef}
+      className="text-xs uppercase tracking-[0.2em] sm:tracking-[0.25em]"
     >
-      <NavLinks onNavigate={closeMenu} mobile />
-    </motion.nav>
-  ) : null;
-
-  const stickyMobileMenuPanel = menuOpen ? (
-    <motion.nav
-      id="mobile-nav"
-      initial={{ opacity: 0, y: -8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.2 }}
-      className={stickyMenuPanelClass}
-      aria-label="Navigazione mobile"
-    >
-      <NavLinks onNavigate={closeMenu} mobile />
-    </motion.nav>
-  ) : null;
-
-  const inner = (
-    <>
       <div className="relative flex items-center justify-between gap-4">
         <Link
           href="/"
@@ -242,48 +214,53 @@ export function SiteNav({ animate = true }: SiteNavProps) {
           ) : null}
         </div>
 
-        <AnimatePresence>
-          {menuOpen && !showStickyNav ? mobileMenuPanel : null}
-        </AnimatePresence>
+        <div
+          className={`absolute left-0 right-0 top-full z-50 mt-3 grid transition-[grid-template-rows,opacity] duration-200 ease-out md:hidden ${
+            menuOpen && !showStickyNav
+              ? "grid-rows-[1fr] opacity-100"
+              : "pointer-events-none grid-rows-[0fr] opacity-0"
+          }`}
+        >
+          <div className="overflow-hidden">
+            <nav
+              id={!showStickyNav ? "mobile-nav" : undefined}
+              className={mobileMenuPanelClass}
+              aria-label="Navigazione mobile"
+              hidden={!menuOpen || showStickyNav}
+            >
+              <NavLinks onNavigate={closeMenu} mobile />
+            </nav>
+          </div>
+        </div>
       </div>
 
-      <AnimatePresence>
-        {showStickyNav ? (
-          <>
-            <MobileMenuButton
-              open={menuOpen}
-              onToggle={toggleMenu}
-              className={stickyMenuButtonClass}
-            />
-            <AnimatePresence>
-              {menuOpen ? stickyMobileMenuPanel : null}
-            </AnimatePresence>
-          </>
-        ) : null}
-      </AnimatePresence>
-    </>
-  );
-
-  if (!animate) {
-    return (
-      <header
-        ref={headerRef}
-        className="text-xs uppercase tracking-[0.2em] sm:tracking-[0.25em]"
-      >
-        {inner}
-      </header>
-    );
-  }
-
-  return (
-    <motion.header
-      ref={headerRef}
-      className="text-xs uppercase tracking-[0.2em] sm:tracking-[0.25em]"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 1, delay: 1.4 }}
-    >
-      {inner}
-    </motion.header>
+      {showStickyNav ? (
+        <>
+          <MobileMenuButton
+            open={menuOpen}
+            onToggle={toggleMenu}
+            className={stickyMenuButtonClass}
+          />
+          <div
+            className={`fixed left-5 right-5 top-[6.25rem] z-50 grid transition-[grid-template-rows,opacity] duration-200 ease-out sm:left-8 sm:right-8 md:hidden ${
+              menuOpen
+                ? "grid-rows-[1fr] opacity-100"
+                : "pointer-events-none grid-rows-[0fr] opacity-0"
+            }`}
+          >
+            <div className="overflow-hidden">
+              <nav
+                id="mobile-nav"
+                className={mobileMenuPanelClass}
+                aria-label="Navigazione mobile"
+                hidden={!menuOpen}
+              >
+                <NavLinks onNavigate={closeMenu} mobile />
+              </nav>
+            </div>
+          </div>
+        </>
+      ) : null}
+    </header>
   );
 }

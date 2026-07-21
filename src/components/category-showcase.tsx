@@ -4,22 +4,20 @@ import Link from "next/link";
 import { SafeImage } from "@/components/SafeImage";
 import { motion } from "motion/react";
 import type { CategoryShowcaseItem } from "@/lib/categories";
-import type { GoogleReviewsData } from "@/lib/google-reviews";
-import { GoogleReviews } from "@/components/google-reviews";
 import { viewportRevealProps } from "@/components/reveal";
 
 export function CategoryShowcase({
   items,
-  reviews,
+  reviewsSlot,
 }: {
   items: CategoryShowcaseItem[];
-  reviews: GoogleReviewsData;
+  reviewsSlot?: React.ReactNode;
 }) {
   if (items.length === 0) return null;
 
   return (
     <section className="px-5 pb-20 sm:px-8 md:px-12 md:pb-32">
-      <GoogleReviews data={reviews} />
+      {reviewsSlot}
 
       <motion.div
         className="mb-12 md:mb-16"
@@ -72,7 +70,6 @@ function CaseRow({
               alt={`${item.name} — Simona Scavo`}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1280px) 45vw, 38vw"
-              priority={index === 0}
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
           </Link>

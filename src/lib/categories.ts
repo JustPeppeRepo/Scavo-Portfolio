@@ -1,7 +1,11 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { slugifyCategoryName } from "@/lib/slug";
 import { isProduction } from "@/lib/env";
 import { withTimeout } from "@/lib/with-timeout";
+
+export const CATEGORIES_CACHE_TAG = "categories";
+const CATEGORIES_CACHE_SECONDS = 300;
 
 const DEV_DB_TIMEOUT_MS = 5_000;
 
@@ -70,7 +74,7 @@ function mapCategory(row: {
   };
 }
 
-export async function getAllCategories(): Promise<CategoryRecord[]> {
+async function fetchAllCategoriesFromDb(): Promise<CategoryRecord[]> {
   if (!prisma) return getFallbackCategories();
 
   try {
@@ -87,6 +91,16 @@ export async function getAllCategories(): Promise<CategoryRecord[]> {
   } catch {
     return getFallbackCategories();
   }
+}
+
+export async function getAllCategories(): Promise<CategoryRecord[]> {
+  if (!prisma) return getFallbackCategories();
+
+  return unstable_cache(
+    fetchAllCategoriesFromDb,
+    ["all-categories-v1"],
+    { revalidate: CATEGORIES_CACHE_SECONDS, tags: [CATEGORIES_CACHE_TAG] },
+  )();
 }
 
 export async function getCategoriesWithPhotos(): Promise<CategoryShowcaseItem[]> {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { EASE } from "@/components/reveal";
@@ -114,6 +115,10 @@ function SocialIconLink({
 }
 
 function ContactMap() {
+  const [showMap, setShowMap] = useState(false);
+  const embedSrc =
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3137.7038555281147!2d13.183945275711364!3d38.14707857189403!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1319ed5e622382f7%3A0xb7eeaee0c93d7dab!2sSimona%20Scavo%20Fotografia!5e0!3m2!1sit!2sit!4v1783687481411!5m2!1sit!2sit";
+
   return (
     <div className="relative flex h-full w-full flex-col px-4 sm:px-6 lg:px-8">
       <div className="relative min-h-0 flex-1">
@@ -122,16 +127,32 @@ function ContactMap() {
           aria-hidden
         />
 
-        <div className="relative mx-auto h-full w-full max-w-full overflow-hidden border border-accent/60 bg-surface md:mx-0">
-          <div className="relative aspect-[4/3] h-full w-full md:aspect-auto">
-            <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3137.7038555281147!2d13.183945275711364!3d38.14707857189403!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1319ed5e622382f7%3A0xb7eeaee0c93d7dab!2sSimona%20Scavo%20Fotografia!5e0!3m2!1sit!2sit!4v1783687481411!5m2!1sit!2sit"
-              className="h-full w-full border-0"
-              loading="lazy"
-              referrerPolicy="strict-origin-when-cross-origin"
-              title="Simona Scavo Fotografia"
-              allowFullScreen
-            />
+        <div className="relative mx-auto w-full max-w-full overflow-hidden border border-accent/60 bg-surface md:mx-0">
+          <div className="relative aspect-[4/3] w-full min-h-[280px]">
+            {showMap ? (
+              <iframe
+                src={embedSrc}
+                className="absolute inset-0 h-full w-full border-0"
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                title="Simona Scavo Fotografia"
+                allowFullScreen
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowMap(true)}
+                className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface px-6 text-center transition-colors hover:bg-background"
+                aria-label="Apri mappa Google"
+              >
+                <span className="text-xs uppercase tracking-[0.25em] text-muted">
+                  Studio · Carini (PA)
+                </span>
+                <span className="border border-accent/60 px-5 py-2.5 text-xs uppercase tracking-[0.2em] text-foreground">
+                  Apri mappa
+                </span>
+              </button>
+            )}
           </div>
 
           <div

@@ -1,4 +1,5 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CATEGORIES_CACHE_TAG } from "@/lib/categories";
 
 type RevalidateOptions = {
   slug?: string;
@@ -9,6 +10,7 @@ type RevalidateOptions = {
 /** Revalida le pagine pubbliche senza far fallire le mutazioni admin. */
 export function safeRevalidatePublicPaths(options?: RevalidateOptions): void {
   try {
+    revalidateTag(CATEGORIES_CACHE_TAG, { expire: 0 });
     revalidatePath("/");
     revalidatePath("/servizi");
     revalidatePath("/portfolio", "layout");
