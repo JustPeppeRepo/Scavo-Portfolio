@@ -1,12 +1,15 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/lib/site";
 
-export const runtime = "edge";
 export const alt = siteConfig.name;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const logoSrc = await readFile(join(process.cwd(), "public/og-mark.png"));
+
   return new ImageResponse(
     (
       <div
@@ -16,22 +19,38 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
+          alignItems: "flex-start",
           background: "#0d0d0d",
           color: "#f4f1ec",
           padding: 80,
         }}
       >
-        <div style={{ fontSize: 28, letterSpacing: 8, opacity: 0.7 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse requires img */}
+        <img
+          src={logoSrc}
+          width={220}
+          height={220}
+          alt=""
+          style={{ objectFit: "contain" }}
+        />
+        <div
+          style={{
+            fontSize: 28,
+            letterSpacing: 8,
+            opacity: 0.7,
+            marginTop: 40,
+          }}
+        >
           PORTFOLIO FOTOGRAFICO
         </div>
-        <div style={{ fontSize: 96, fontStyle: "italic", marginTop: 24 }}>
+        <div style={{ fontSize: 72, fontStyle: "italic", marginTop: 16 }}>
           {siteConfig.name}
         </div>
-        <div style={{ fontSize: 32, marginTop: 24, opacity: 0.8 }}>
+        <div style={{ fontSize: 28, marginTop: 20, opacity: 0.8 }}>
           {siteConfig.tagline}
         </div>
       </div>
     ),
-    { ...size }
+    { ...size },
   );
 }

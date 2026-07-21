@@ -5,10 +5,13 @@ const source = "scripts/logo-source.png";
 const logoOut = "public/logo.svg";
 const faviconLightOut = "public/favicon-light.svg";
 const faviconDarkOut = "public/favicon-dark.svg";
+const appIconOut = "src/app/icon.png";
+const ogMarkOut = "public/og-mark.png";
 
-const FAVICON_SIZE = 32;
-const LOGO_MAX = 28;
+const FAVICON_SIZE = 64;
+const LOGO_MAX = 56;
 const INK_THRESHOLD = 90;
+const OG_MARK_SIZE = 320;
 
 async function toTransparentPng(input) {
   const { data, info } = await sharp(input)
@@ -163,5 +166,34 @@ const faviconDarkPng = await buildFaviconPng(transparentPng, "white");
 
 fs.writeFileSync(faviconLightOut, faviconSvg(faviconLightPng));
 fs.writeFileSync(faviconDarkOut, faviconSvg(faviconDarkPng));
+fs.writeFileSync(appIconOut, faviconLightPng);
 
-console.log(`Wrote ${logoOut}, ${faviconLightOut}, ${faviconDarkOut}`);
+{
+  const white = await recolorInkToWhite(transparentPng);
+  const trimmed = await sharp(white).trim().toBuffer();
+  const meta = await sharp(trimmed).metadata();
+  const scale =
+    (OG_MARK_SIZE - 16) / Math.max(meta.width ?? 1, meta.height ?? 1);
+  const width = Math.max(1, Math.round((meta.width ?? 1) * scale));
+  const height = Math.max(1, Math.round((meta.height ?? 1) * scale));
+  const resized = await sharp(trimmed)
+    .resize(width, height, { fit: "inside", kernel: sharp.kernel.lanczos3 })
+    .png()
+    .toBuffer();
+  const ogPng = await sharp({
+    create: {
+      width: OG_MARK_SIZE,
+      height: OG_MARK_SIZE,
+      channels: 4,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    },
+  })
+    .composite([{ input: resized, gravity: "center" }])
+    .png()
+    .toBuffer();
+  fs.writeFileSync(ogMarkOut, ogPng);
+}
+
+console.log(
+  `Wrote ${logoOut}, ${faviconLightOut}, ${faviconDarkOut}, ${appIconOut}, ${ogMarkOut}`,
+);
