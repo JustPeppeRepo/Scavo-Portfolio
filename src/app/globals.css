@@ -9,6 +9,7 @@
   --color-border: var(--theme-border);
   --color-accent: var(--theme-accent);
   --color-surface: var(--theme-surface);
+  --color-card: var(--theme-card);
   --font-display: var(--font-playfair);
   --font-body: var(--font-grotesk);
 }
@@ -17,7 +18,9 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --theme-bg: #faf7f3;
+  --theme-bg-plain: #faf7f3;
+  --theme-bg: color-mix(in srgb, var(--theme-accent) 20%, var(--theme-bg-plain));
+  --theme-card: var(--theme-bg-plain);
   --theme-fg: #0d0d0d;
   --theme-muted: #5c5852;
   --theme-border: rgb(13 13 13 / 0.12);
@@ -61,6 +64,7 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --theme-bg: #0d0d0d;
+  --theme-card: #161616;
   --theme-fg: #f4f1ec;
   --theme-muted: rgb(244 241 236 / 0.65);
   --theme-border: rgb(244 241 236 / 0.12);
@@ -95,6 +99,7 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --theme-bg: #0d0d0d;
+    --theme-card: #161616;
     --theme-fg: #f4f1ec;
     --theme-muted: rgb(244 241 236 / 0.65);
     --theme-border: rgb(244 241 236 / 0.12);

@@ -75,7 +75,7 @@ function ReviewCard({
   const mapsHref = review.googleMapsUri ?? placeMapsUri;
 
   return (
-    <article className="flex h-[240px] w-[240px] shrink-0 flex-col border border-accent/40 bg-accent/20 p-4 text-foreground dark:border-accent/30 dark:bg-surface">
+    <article className="flex h-[240px] w-[240px] shrink-0 flex-col border border-accent/40 bg-card p-4 text-foreground dark:border-accent/30 dark:bg-surface">
       <StarRating rating={review.rating} />
 
       <blockquote className="mt-3 min-h-0 flex-1 overflow-hidden text-sm leading-snug text-muted">

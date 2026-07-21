@@ -24,6 +24,16 @@ export const siteConfig = {
     facebook: "https://www.facebook.com/simona.scavo.376",
     whatsapp: "https://wa.me/3281806797",
   },
+  instagramCategories: {
+    general: {
+      ariaLabel: "Instagram — Portrait & Events",
+      lines: ["Portrait &", "Events"],
+    },
+    maternity: {
+      ariaLabel: "Instagram — Newborn & Family",
+      lines: ["Newborn &", "Family"],
+    },
+  },
   keywords: [
     "fotografa",
     "fotografa Carini",

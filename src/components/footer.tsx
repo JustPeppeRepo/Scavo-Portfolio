@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { siteConfig } from "@/lib/site";
 import { NAV_LINKS } from "@/components/site-nav";
 import { viewportRevealProps } from "@/components/reveal";
+import { InstagramCategoryLabel } from "@/components/instagram-category-label";
 
 function InstagramIcon() {
   return (
@@ -79,14 +80,16 @@ export function Footer() {
             href={siteConfig.social.instagram}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Instagram — Generale"
+            aria-label={siteConfig.instagramCategories.general.ariaLabel}
             className="flex shrink-0 flex-col items-center gap-1"
           >
             <span className="flex h-10 w-10 items-center justify-center border border-accent/60 bg-surface text-muted transition-colors hover:border-accent hover:text-accent">
               <InstagramIcon />
             </span>
             <span className="text-[0.55rem] uppercase tracking-[0.12em] text-muted">
-              Generale
+              <InstagramCategoryLabel
+                lines={siteConfig.instagramCategories.general.lines}
+              />
             </span>
           </a>
           <a
@@ -102,14 +105,16 @@ export function Footer() {
             href={siteConfig.social.instagramMaternity}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Instagram — Maternity"
+            aria-label={siteConfig.instagramCategories.maternity.ariaLabel}
             className="flex shrink-0 flex-col items-center gap-1"
           >
             <span className="flex h-10 w-10 items-center justify-center border border-pink-300/70 bg-pink-50 text-pink-600 transition-colors hover:border-pink-400 hover:text-pink-700 dark:border-pink-400/50 dark:bg-pink-950/40 dark:text-pink-300 dark:hover:border-pink-300 dark:hover:text-pink-200">
               <InstagramIcon />
             </span>
             <span className="text-[0.55rem] uppercase tracking-[0.12em] text-pink-600 dark:text-pink-300">
-              Maternity
+              <InstagramCategoryLabel
+                lines={siteConfig.instagramCategories.maternity.lines}
+              />
             </span>
           </a>
         </div>

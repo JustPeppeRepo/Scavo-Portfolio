@@ -4,6 +4,7 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import { EASE } from "@/components/reveal";
 import { TITOLETTO_CLASS } from "@/lib/rich-text";
+import aboutPortrait from "../../public/images/about-portrait.jpg";
 
 const credentials = [
   {
@@ -26,7 +27,7 @@ const credentials = [
 
 function PortraitFrame() {
   return (
-    <div className="relative mx-auto w-full max-w-[200px] sm:max-w-[220px] md:max-w-[200px] lg:max-w-[220px]">
+    <div className="relative mx-auto w-full max-w-[280px] sm:max-w-[300px] md:max-w-[320px] lg:max-w-[340px]">
       {/* Offset gold frame */}
       <div
         className="pointer-events-none absolute -right-2.5 -top-2.5 h-full w-full border border-accent/40 sm:-right-3 sm:-top-3"
@@ -62,10 +63,10 @@ function PortraitFrame() {
       <div className="relative overflow-hidden border border-accent/60 bg-surface">
         <div className="relative aspect-[3/4] w-full">
           <Image
-            src="/images/about-portrait.png"
+            src={aboutPortrait}
             alt="Simona Scavo — ritratto"
             fill
-            sizes="(max-width: 768px) 200px, 220px"
+            sizes="(max-width: 768px) 280px, 340px"
             className="object-cover object-[center_12%]"
             priority={false}
           />
@@ -94,7 +95,7 @@ export function AboutSection() {
       className="px-5 py-20 sm:px-8 md:px-12 md:py-32"
     >
       <div className="px-6 py-4 sm:px-8 sm:py-5 md:px-10 md:py-6">
-        <div className="grid gap-10 md:grid-cols-12 md:items-center md:gap-8 lg:gap-12">
+        <div className="grid gap-12 md:grid-cols-12 md:items-center md:gap-14 lg:gap-16 xl:gap-20">
           <motion.div
             className="flex justify-center md:col-span-5 md:justify-start"
             initial={{ opacity: 0, y: 40 }}

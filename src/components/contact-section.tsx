@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { EASE } from "@/components/reveal";
 import { siteConfig } from "@/lib/site";
+import { InstagramCategoryLabel } from "@/components/instagram-category-label";
 
 function InstagramIcon() {
   return (
@@ -76,7 +77,7 @@ function SocialIconLink({
   label: string;
   Icon: () => React.JSX.Element;
   variant?: "default" | "maternity";
-  category?: string;
+  category?: React.ReactNode;
 }) {
   const variantClasses =
     variant === "maternity"
@@ -204,9 +205,13 @@ export function ContactSection() {
           <div className="mt-8 flex items-start gap-2 sm:mt-10 md:mt-0">
             <SocialIconLink
               href={social.instagram}
-              label="Instagram — Generale"
+              label={siteConfig.instagramCategories.general.ariaLabel}
               Icon={InstagramIcon}
-              category="Generale"
+              category={
+                <InstagramCategoryLabel
+                  lines={siteConfig.instagramCategories.general.lines}
+                />
+              }
             />
             {socialItems.map(({ key, label, Icon }) => (
               <SocialIconLink
@@ -218,10 +223,14 @@ export function ContactSection() {
             ))}
             <SocialIconLink
               href={social.instagramMaternity}
-              label="Instagram — Maternity"
+              label={siteConfig.instagramCategories.maternity.ariaLabel}
               Icon={InstagramIcon}
               variant="maternity"
-              category="Maternity"
+              category={
+                <InstagramCategoryLabel
+                  lines={siteConfig.instagramCategories.maternity.lines}
+                />
+              }
             />
           </div>
         </motion.div>
