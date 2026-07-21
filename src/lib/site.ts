@@ -22,7 +22,7 @@ export const siteConfig = {
     instagram: "https://www.instagram.com/simona_scavo_fotografia_",
     instagramMaternity: "https://www.instagram.com/simona.scavo.fotografia",
     facebook: "https://www.facebook.com/simona.scavo.376",
-    whatsapp: "https://wa.me/3281806797",
+    whatsapp: "https://wa.me/393281806797",
   },
   instagramCategories: {
     general: {
