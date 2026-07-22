@@ -61,7 +61,7 @@ export function AdminCategoryManager({ categories }: Props) {
         <PageDescriptionField
           name="pageDescription"
           maxLength={CATEGORY_FIELD_LIMITS.pageDescription}
-          placeholder="Testo per /portfolio/[slug]. Parole in MAIUSCOLO → font display."
+          placeholder="Testo per /portfolio/[slug]. Riga tutta in MAIUSCOLO → nuovo blocco."
         />
         <button
           type="submit"
@@ -171,8 +171,9 @@ function PageDescriptionField({
         className={fieldTextareaClass}
       />
       <p className="text-xs text-muted">
-        Le parole scritte interamente in MAIUSCOLO (es. MODA, EDITORIALE) usano
-        lo stesso stile delle etichette di sezione del sito.
+        Ogni riga scritta interamente in MAIUSCOLO (es. COSA ASPETTARSI) apre un
+        blocco: il primo resta accanto alla foto, i successivi in strip colorata
+        a tutta larghezza. Le parole MAIUSCOLE nel testo usano lo stile etichetta.
       </p>
     </label>
   );

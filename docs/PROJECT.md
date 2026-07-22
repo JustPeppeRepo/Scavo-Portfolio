@@ -60,10 +60,10 @@ Modelli `User`, `Session`, `Account`, `Verification`. Signup disabilitato; un so
 | `/` | Hero, about, showcase categorie da DB, **recensioni Google** (se env configurate), footer |
 | `/portfolio` | Gallery con filtro `?categoria=` sincronizzato all'URL |
 | `/portfolio/[slug]` | Dettaglio categoria: copertina, `pageDescription`, anteprima foto, link alla gallery filtrata |
-| `/servizi` | Lista servizi da categorie con almeno 1 foto (`pageExcerpt` dal primo paragrafo di `pageDescription`) |
+| `/servizi` | Lista servizi da categorie con almeno 1 foto (`pageSections` da `pageDescription`) |
 | `/contatti` | Email, social, mappa Google Maps embed |
 
-**Titoletti nelle descrizioni**: parole interamente MAIUSCOLE in `pageDescription` vengono renderizzate con `font-display` via `FormattedDescription` (`src/lib/rich-text.ts`).
+**Titoletti / sezioni in `pageDescription`**: ogni riga interamente MAIUSCOLA apre una sezione (`splitDescriptionSections` in `src/lib/rich-text.ts`). La prima resta accanto alla foto; le successive vanno in una strip flex full-width con sfondi dalla palette. Parole MAIUSCOLE nel body usano lo stile etichetta via `FormattedDescription`.
 
 **Lightbox**: in griglia solo `foto_web`; HD caricato on-demand all'apertura.
 
@@ -362,7 +362,7 @@ Le stelline in ricerca locale arrivano **qui**, non dal markup recensioni sul si
 Per ogni categoria in `/admin`:
 
 - **Descrizione breve** (home/showcase): testo unico, keyword categoria
-- **Descrizione pagina** (`pageDescription`): 2–4 paragrafi, titoletti in MAIUSCOLO dove serve
+- **Descrizione pagina** (`pageDescription`): sezioni separate da righe TUTTE in MAIUSCOLO
 - **Copertina** per ogni categoria con foto rappresentativa
 - Almeno 6–12 foto per categoria principale (maternity, newborn, smash cake)
 

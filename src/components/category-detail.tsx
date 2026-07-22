@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { SafeImage } from "@/components/SafeImage";
-import { FormattedDescription } from "@/components/formatted-description";
-import { SiteNav } from "@/components/site-nav";
 import {
-  splitPageDescription,
-  type CategoryDetailRecord,
-} from "@/lib/categories";
+  DescriptionFlexStrip,
+  DescriptionLead,
+} from "@/components/description-sections";
+import { SiteNav } from "@/components/site-nav";
+import type { CategoryDetailRecord } from "@/lib/categories";
+import { splitDescriptionSections } from "@/lib/rich-text";
 
 const sectionPadding = "px-5 py-8 sm:px-8 md:px-12 md:py-10";
 const PREVIEW_COUNT = 6;
@@ -15,7 +16,8 @@ type CategoryDetailProps = {
 };
 
 export function CategoryDetail({ category }: CategoryDetailProps) {
-  const paragraphs = splitPageDescription(category.pageDescription);
+  const sections = splitDescriptionSections(category.pageDescription);
+  const [leadSection, ...restSections] = sections;
   const previewPhotos = category.photos.slice(0, PREVIEW_COUNT);
   const galleryHref = `/portfolio?categoria=${encodeURIComponent(category.name)}`;
   const photoLabel =
@@ -56,6 +58,9 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
                 {category.description}
               </p>
             ) : null}
+            {leadSection ? (
+              <DescriptionLead section={leadSection} className="mt-6 max-w-md" />
+            ) : null}
             <p className="mt-4 text-xs uppercase tracking-[0.2em] text-muted">
               {photoLabel}
             </p>
@@ -63,23 +68,12 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
         </div>
       </header>
 
-      {paragraphs.length > 0 ? (
-        <section className="border-t border-border px-5 py-16 sm:px-8 md:px-12 md:py-24">
-          <div className="mx-auto max-w-2xl space-y-6 text-sm leading-relaxed text-muted sm:text-base md:text-lg">
-            {paragraphs.map((paragraph) => (
-              <p
-                key={paragraph.slice(0, 40)}
-                className="whitespace-pre-line"
-              >
-                <FormattedDescription text={paragraph} />
-              </p>
-            ))}
-          </div>
-        </section>
+      {restSections.length > 0 ? (
+        <DescriptionFlexStrip sections={restSections} />
       ) : null}
 
       {previewPhotos.length > 0 ? (
-        <section className="px-5 pb-16 sm:px-8 md:px-12 md:pb-24">
+        <section className="px-5 py-16 sm:px-8 md:px-12 md:py-24">
           <p className="mb-8 text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
             Anteprima
           </p>

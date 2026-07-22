@@ -1,5 +1,9 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import {
+  splitDescriptionSections,
+  type DescriptionSection,
+} from "@/lib/rich-text";
 import { slugifyCategoryName } from "@/lib/slug";
 import { isProduction } from "@/lib/env";
 import { withTimeout } from "@/lib/with-timeout";
@@ -30,7 +34,7 @@ export type CategoryShowcaseItem = {
 };
 
 export type CategoryServiceItem = CategoryShowcaseItem & {
-  pageExcerpt: string;
+  pageSections: DescriptionSection[];
 };
 
 export type CategoryDetailRecord = CategoryRecord & {
@@ -124,12 +128,6 @@ export async function getServiceCategories(): Promise<CategoryServiceItem[]> {
   return categories
     .filter((c) => c.photoCount > 0)
     .map((c) => {
-      const paragraphs = splitPageDescription(c.pageDescription);
-      const pageExcerpt =
-        paragraphs[0] ??
-        (c.description ||
-          `${c.photoCount} ${c.photoCount === 1 ? "fotografia" : "fotografie"} in portfolio.`);
-
       return {
         name: c.name,
         slug: c.slug,
@@ -139,7 +137,7 @@ export async function getServiceCategories(): Promise<CategoryServiceItem[]> {
         coverUrl: c.coverUrl ?? FALLBACK_COVERS[c.name] ?? "",
         href: `/portfolio/${c.slug}`,
         galleryHref: `/portfolio?categoria=${encodeURIComponent(c.name)}`,
-        pageExcerpt,
+        pageSections: splitDescriptionSections(c.pageDescription),
       };
     })
     .filter((c) => c.coverUrl);
