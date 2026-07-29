@@ -15,7 +15,7 @@ export function HomeHero() {
       <div className="mt-12 sm:mt-16">
         <h1 className="font-display text-[clamp(2.75rem,15vw,9rem)] leading-[0.9] tracking-tight">
           <span className="block">Fotografa</span>
-          <span className="block text-right italic text-accent">
+          <span className="block text-right text-accent">
             Simona Scavo
           </span>
         </h1>

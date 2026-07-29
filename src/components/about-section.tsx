@@ -4,7 +4,7 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import { EASE } from "@/components/reveal";
 import { TITOLETTO_CLASS } from "@/lib/rich-text";
-import aboutPortrait from "../../public/images/about-portrait.jpg";
+import aboutPortrait from "../../public/images/about-portrait.png";
 
 const credentials = [
   {
@@ -67,7 +67,7 @@ function PortraitFrame() {
             alt="Simona Scavo — ritratto"
             fill
             sizes="(max-width: 768px) 280px, 340px"
-            className="object-cover object-[center_12%]"
+            className="object-cover object-center"
             priority={false}
           />
         </div>

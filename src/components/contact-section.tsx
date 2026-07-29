@@ -120,15 +120,15 @@ function ContactMap() {
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3137.7038555281147!2d13.183945275711364!3d38.14707857189403!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1319ed5e622382f7%3A0xb7eeaee0c93d7dab!2sSimona%20Scavo%20Fotografia!5e0!3m2!1sit!2sit!4v1783687481411!5m2!1sit!2sit";
 
   return (
-    <div className="relative flex h-full w-full flex-col px-4 sm:px-6 lg:px-8">
-      <div className="relative min-h-0 flex-1">
+    <div className="relative w-full px-4 sm:px-6 lg:px-8">
+      <div className="relative w-full">
         <div
-          className="pointer-events-none absolute -left-3 -top-3 h-full w-full border border-accent/40 sm:-left-4 sm:-top-4 md:left-0 md:top-0"
+          className="pointer-events-none absolute -left-3 -top-3 h-full w-full border border-accent/40 sm:-left-4 sm:-top-4"
           aria-hidden
         />
 
-        <div className="relative mx-auto w-full max-w-full overflow-hidden border border-accent/60 bg-surface md:mx-0">
-          <div className="relative aspect-[4/3] w-full min-h-[280px]">
+        <div className="relative overflow-hidden border border-accent/60 bg-surface">
+          <div className="relative aspect-[4/3] w-full">
             {showMap ? (
               <iframe
                 src={embedSrc}
@@ -272,7 +272,7 @@ export function ContactSection() {
         </motion.div>
 
         <motion.div
-          className="min-w-0 px-2 sm:px-4 md:col-span-7 md:col-start-6 md:row-start-1 md:row-end-3 md:flex md:h-full md:min-h-0 md:self-stretch lg:col-span-8 lg:col-start-5 lg:px-6"
+          className="min-w-0 px-2 sm:px-4 md:col-span-7 md:col-start-6 md:row-start-1 md:row-end-3 lg:col-span-8 lg:col-start-5 lg:px-6"
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
