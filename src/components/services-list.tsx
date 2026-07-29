@@ -17,7 +17,7 @@ export function ServicesList({ items }: { items: CategoryServiceItem[] }) {
       <section className="px-5 pb-20 sm:px-8 md:px-12 md:pb-32">
         <motion.p
           className="text-sm text-muted"
-          {...viewportRevealProps({ y: 30 })}
+          {...viewportRevealProps({ y: 16 })}
         >
           Nessun servizio disponibile al momento.
         </motion.p>
@@ -29,7 +29,7 @@ export function ServicesList({ items }: { items: CategoryServiceItem[] }) {
     <section className="px-5 pb-20 sm:px-8 md:px-12 md:pb-32">
       <motion.div
         className="mb-12 md:mb-20"
-        {...viewportRevealProps({ y: 30 })}
+        {...viewportRevealProps({ y: 16 })}
       >
         <p className={TITOLETTO_CLASS}>
           Categorie
@@ -70,7 +70,7 @@ function ServiceRow({
           className={`w-full md:col-span-4 lg:col-span-3 xl:max-w-[380px] ${
             reversed ? "md:col-start-9 lg:col-start-10" : ""
           }`}
-          {...viewportRevealProps({ y: 50 })}
+          {...viewportRevealProps({ y: 24 })}
         >
           <Link
             href={item.href}
@@ -91,7 +91,7 @@ function ServiceRow({
           className={`flex flex-col md:col-span-6 md:pt-4 lg:col-span-5 ${
             reversed ? "md:col-start-1 md:row-start-1" : "md:col-start-6 lg:col-start-5"
           }`}
-          {...viewportRevealProps({ y: 50, delay: 0.15 })}
+          {...viewportRevealProps({ y: 24, delay: 0.12 })}
         >
           <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
             {String(index + 1).padStart(2, "0")}

@@ -44,7 +44,7 @@ function FacebookIcon() {
 export function Footer() {
   return (
     <footer className="border-t border-border px-5 pb-10 pt-20 sm:px-8 md:px-12 md:pt-24">
-      <motion.div {...viewportRevealProps({ y: 40 })}>
+      <motion.div {...viewportRevealProps({ y: 20 })}>
         <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
           Hai un progetto in mente?
         </p>

@@ -3,7 +3,14 @@
 import { useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 
-export const EASE = [0.22, 1, 0.36, 1] as const;
+/** Ease-out fluido senza overshoot (evita il “rimbalzo” in fine corsa). */
+export const EASE = [0.22, 0.61, 0.36, 1] as const;
+
+export const REVEAL_TRANSITION = {
+  type: "tween" as const,
+  duration: 0.85,
+  ease: EASE,
+};
 
 function subscribeReducedMotion(onChange: () => void): () => void {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -16,7 +23,7 @@ function getReducedMotionSnapshot(): boolean {
 }
 
 export function viewportRevealProps({
-  y = 40,
+  y = 20,
   delay = 0,
   margin = "-80px",
 }: {
@@ -25,10 +32,10 @@ export function viewportRevealProps({
   margin?: string;
 } = {}) {
   return {
-    initial: false as const,
-    whileInView: { opacity: [0, 1] as [number, number], y: [y, 0] as [number, number] },
+    initial: { opacity: 0, y },
+    whileInView: { opacity: 1, y: 0 },
     viewport: { once: true, margin },
-    transition: { duration: 1, delay, ease: EASE },
+    transition: { ...REVEAL_TRANSITION, delay },
   };
 }
 
@@ -55,9 +62,9 @@ export function Reveal({
     <span className={`block overflow-hidden ${className ?? ""}`}>
       <motion.span
         className="block"
-        initial={{ y: "110%" }}
+        initial={{ y: "100%" }}
         animate={{ y: 0 }}
-        transition={{ duration: 1.1, delay, ease: EASE }}
+        transition={{ ...REVEAL_TRANSITION, duration: 0.95, delay }}
       >
         {children}
       </motion.span>

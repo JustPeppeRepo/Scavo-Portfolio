@@ -119,7 +119,7 @@ export function GoogleReviews({ data }: { data: GoogleReviewsData }) {
     <div className="mb-16 md:mb-20">
       <motion.div
         className="mb-8 flex flex-wrap items-end justify-between gap-4 md:mb-10"
-        {...viewportRevealProps({ y: 30 })}
+        {...viewportRevealProps({ y: 16 })}
       >
         <div>
           <p className={TITOLETTO_CLASS}>Recensioni</p>

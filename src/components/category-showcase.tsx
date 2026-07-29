@@ -21,7 +21,7 @@ export function CategoryShowcase({
 
       <motion.div
         className="mb-12 md:mb-16"
-        {...viewportRevealProps({ y: 30 })}
+        {...viewportRevealProps({ y: 16 })}
       >
         <h2 className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
           <Link href="/servizi" className="transition-colors hover:text-accent">
@@ -53,7 +53,7 @@ function CaseRow({
   return (
     <motion.article
       className={index > 0 ? "mt-20 sm:mt-28 md:mt-36 lg:mt-44" : ""}
-      {...viewportRevealProps({ y: 50 })}
+      {...viewportRevealProps({ y: 24 })}
     >
       <div
         className={`flex w-full max-w-4xl flex-col gap-8 lg:max-w-5xl ${rowAlignment} ${

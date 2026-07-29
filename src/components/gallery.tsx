@@ -6,15 +6,14 @@ import { SafeImage } from "@/components/SafeImage";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import type { Photo } from "@/lib/types";
-import { Reveal } from "@/components/reveal";
+import { Reveal, EASE } from "@/components/reveal";
 
 const Lightbox = dynamic(
   () => import("@/components/lightbox").then((m) => m.Lightbox),
   { ssr: false }
 );
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-const PHOTOS_PAGE_SIZE = 100;
+const PHOTOS_PAGE_SIZE = 24;
 
 export function Gallery({
   photos,
@@ -79,21 +78,16 @@ export function Gallery({
         </div>
       </div>
 
-      <motion.div
-        layout
-        className="columns-1 gap-4 sm:columns-2 sm:gap-5 lg:columns-3"
-      >
-        <AnimatePresence mode="popLayout">
-          {displayed.map((photo, i) => (
-            <PhotoCard
-              key={photo.id}
-              photo={photo}
-              index={i}
-              onSelect={() => setSelected(photo)}
-            />
-          ))}
-        </AnimatePresence>
-      </motion.div>
+      <div className="columns-1 gap-4 sm:columns-2 sm:gap-5 lg:columns-3">
+        {displayed.map((photo, i) => (
+          <PhotoCard
+            key={photo.id}
+            photo={photo}
+            index={i}
+            onSelect={() => setSelected(photo)}
+          />
+        ))}
+      </div>
 
       {hasMore ? (
         <div className="mt-10 flex justify-center sm:mt-14">
@@ -129,12 +123,10 @@ function PhotoCard({
 }) {
   return (
     <motion.figure
-      layout
-      initial={{ opacity: 0, y: 60 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.8, delay: (index % 3) * 0.08, ease: EASE }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ type: "tween", duration: 0.45, ease: EASE }}
       className="group relative mb-4 break-inside-avoid overflow-hidden sm:mb-5"
     >
       <button

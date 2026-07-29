@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { EASE } from "@/components/reveal";
+import { REVEAL_TRANSITION } from "@/components/reveal";
 import { siteConfig } from "@/lib/site";
 import { InstagramCategoryLabel } from "@/components/instagram-category-label";
 
@@ -173,10 +173,10 @@ export function ContactSection() {
       <div className="grid gap-10 md:grid-cols-12 md:items-start md:gap-8 lg:gap-12 xl:gap-16">
         <motion.div
           className="@container min-w-0 md:col-span-5 md:row-start-1 lg:col-span-4 lg:max-w-sm xl:max-w-md"
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 1, ease: EASE }}
+          transition={{ ...REVEAL_TRANSITION }}
         >
           <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
             Hai un progetto in mente?
@@ -218,10 +218,10 @@ export function ContactSection() {
 
         <motion.div
           className="min-w-0 md:col-span-5 md:row-start-2 lg:col-span-4 lg:max-w-sm xl:max-w-md"
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 1, ease: EASE }}
+          transition={{ ...REVEAL_TRANSITION }}
         >
           <div className="mt-8 flex items-start gap-2 sm:mt-10 md:mt-0">
             <SocialIconLink
@@ -258,10 +258,10 @@ export function ContactSection() {
 
         <motion.div
           className="min-w-0 md:col-span-5 md:row-start-3 lg:col-span-4 lg:max-w-sm xl:max-w-md"
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 1, ease: EASE }}
+          transition={{ ...REVEAL_TRANSITION }}
         >
           <Link
             href="/portfolio"
@@ -273,10 +273,10 @@ export function ContactSection() {
 
         <motion.div
           className="min-w-0 px-2 sm:px-4 md:col-span-7 md:col-start-6 md:row-start-1 md:row-end-3 lg:col-span-8 lg:col-start-5 lg:px-6"
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 1, delay: 0.15, ease: EASE }}
+          transition={{ ...REVEAL_TRANSITION, delay: 0.12 }}
         >
           <ContactMap />
         </motion.div>

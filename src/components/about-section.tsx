@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "motion/react";
-import { EASE } from "@/components/reveal";
+import { REVEAL_TRANSITION } from "@/components/reveal";
 import { TITOLETTO_CLASS } from "@/lib/rich-text";
 import aboutPortrait from "../../public/images/about-portrait.png";
 
@@ -98,20 +98,20 @@ export function AboutSection() {
         <div className="grid gap-12 md:grid-cols-12 md:items-center md:gap-14 lg:gap-16 xl:gap-20">
           <motion.div
             className="flex justify-center md:col-span-5 md:justify-start"
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 1, ease: EASE }}
+            transition={{ ...REVEAL_TRANSITION }}
           >
             <PortraitFrame />
           </motion.div>
 
           <motion.div
             className="flex flex-col justify-center md:col-span-7"
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 1, delay: 0.15, ease: EASE }}
+            transition={{ ...REVEAL_TRANSITION, delay: 0.12 }}
           >
             <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
               Ciao. Sono Simona

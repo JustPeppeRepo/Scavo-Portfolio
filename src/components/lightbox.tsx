@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import { SafeImage } from "@/components/SafeImage";
 import { motion } from "motion/react";
 import type { Photo } from "@/lib/types";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
+import { EASE } from "@/components/reveal";
 
 export function Lightbox({
   photo,
