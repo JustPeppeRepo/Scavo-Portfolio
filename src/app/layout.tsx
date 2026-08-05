@@ -6,6 +6,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { JsonLd } from "@/components/json-ld";
+// import { DemoRunner } from "@/components/DemoRunner";
 import { rootMetadata } from "@/lib/metadata";
 import "./globals.css";
 
@@ -58,6 +59,8 @@ export default function RootLayout({
         <ThemeProvider>
           {children}
           <WhatsAppFloat />
+          {/* DemoRunner: avvio con S/Spazio. Riattiva l'import e questa riga per le registrazioni. */}
+          {/* {process.env.NODE_ENV === "development" ? <DemoRunner /> : null} */}
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />

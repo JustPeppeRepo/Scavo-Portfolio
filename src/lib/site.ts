@@ -18,6 +18,12 @@ export const siteConfig = {
     mapsUrl:
       "https://www.google.com/maps/place/Simona+Scavo+Fotografia/@38.1470786,13.1839453,17z",
   },
+  /** Titolare del trattamento (Privacy Policy) — modifica questi campi se necessario */
+  dataController: {
+    firstName: "Simona",
+    lastName: "Scavo",
+    email: "s.scavo00@gmail.com",
+  },
   social: {
     instagram: "https://www.instagram.com/simona_scavo_fotografia_",
     instagramMaternity: "https://www.instagram.com/simona.scavo.fotografia",

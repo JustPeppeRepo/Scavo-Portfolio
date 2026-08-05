@@ -56,9 +56,23 @@ export function Footer() {
         </Link>
       </motion.div>
 
-      <div className="mt-16 flex flex-col gap-4 text-xs uppercase tracking-[0.2em] text-muted sm:mt-20 sm:flex-row sm:items-center sm:justify-between sm:tracking-[0.25em]">
-        <span>© {new Date().getFullYear()} Simona Scavo</span>
-        <div className="flex flex-wrap items-center">
+      <div className="mt-16 flex flex-col gap-6 text-xs uppercase tracking-[0.2em] text-muted sm:mt-20 sm:tracking-[0.25em] lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-8 lg:gap-y-4">
+        <div className="flex flex-wrap items-center gap-x-0 gap-y-2">
+          <span>© {new Date().getFullYear()} Simona Scavo</span>
+          <span className="mx-2 text-muted/40" aria-hidden>
+            ·
+          </span>
+          <Link
+            href="/privacy"
+            className="transition-colors hover:text-accent"
+          >
+            Privacy Policy
+          </Link>
+        </div>
+        <nav
+          aria-label="Link footer"
+          className="flex flex-wrap items-center gap-y-2"
+        >
           {NAV_LINKS.map((link, index) => (
             <span key={link.href} className="flex items-center">
               {index > 0 && (
@@ -74,8 +88,8 @@ export function Footer() {
               </Link>
             </span>
           ))}
-        </div>
-        <div className="flex items-start gap-2 mr-20 sm:mr-24">
+        </nav>
+        <div className="flex flex-wrap items-start gap-2 pb-20 sm:pb-0 lg:mr-24">
           <a
             href={siteConfig.social.instagram}
             target="_blank"
