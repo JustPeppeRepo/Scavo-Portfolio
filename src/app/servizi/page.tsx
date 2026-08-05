@@ -1,3 +1,10 @@
+/**
+ * Servizi `/servizi`
+ *
+ * Componenti: ServiziHero (SiteNav), ServicesList, Footer
+ * Data: getServiceCategories
+ * SEO: createPageMetadata, revalidate 60s
+ */
 import { ServiziHero } from "@/components/hero";
 import { ServicesList } from "@/components/services-list";
 import { Footer } from "@/components/footer";

@@ -113,9 +113,9 @@ export function AboutSection() {
             viewport={{ once: true, margin: "-80px" }}
             transition={{ ...REVEAL_TRANSITION, delay: 0.12 }}
           >
-            <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
+            <h2 className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
               Ciao. Sono Simona
-            </p>
+            </h2>
             <p className="mt-5 text-base leading-relaxed text-muted md:mt-6 md:text-lg">
               Fotografa specializzata in{" "}
               <strong>gravidanza, neonati, smash cake e famiglia</strong>. Amo la
@@ -130,7 +130,7 @@ export function AboutSection() {
             </p>
 
             <div className="mt-8 ml-4 sm:mt-10 sm:ml-6 md:ml-8">
-              <p className={TITOLETTO_CLASS}>Formazione</p>
+              <h3 className={TITOLETTO_CLASS}>Formazione</h3>
               <ul className="mt-5 space-y-4">
                 {credentials.map((item) => (
                   <li

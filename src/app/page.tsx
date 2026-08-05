@@ -1,3 +1,11 @@
+/**
+ * Homepage `/`
+ *
+ * Componenti: HomeHero, AboutSection, CategoryShowcase, GoogleReviews, Footer
+ * Data: getCategoriesWithPhotos, getCachedGoogleReviews (Suspense)
+ * SEO: createPageMetadata (root defaults), revalidate 300s
+ * Layout root: SiteNav (via hero), JsonLd, WhatsAppFloat
+ */
 import { Suspense } from "react";
 import { getCategoriesWithPhotos } from "@/lib/categories";
 import { getCachedGoogleReviews } from "@/lib/google-reviews";

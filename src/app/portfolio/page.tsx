@@ -1,3 +1,11 @@
+/**
+ * Portfolio `/portfolio` — galleria con filtro opzionale `?categoria=`
+ *
+ * Componenti: PortfolioHero (SiteNav), Gallery, Footer; Lightbox (dynamic in Gallery)
+ * Data: getPhotos, getCategorySlugByName (metadata)
+ * SEO: generateMetadata — filtro → noindex + canonical verso `/portfolio/[slug]`
+ * Hook (in Gallery, client): useState, useRouter, useCallback, useMemo
+ */
 import type { Metadata } from "next";
 import { getPhotos } from "@/lib/photos";
 import { getCategorySlugByName } from "@/lib/categories";

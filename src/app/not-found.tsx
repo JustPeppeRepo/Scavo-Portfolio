@@ -1,3 +1,9 @@
+/**
+ * 404 — pagina non trovata (App Router `not-found`)
+ *
+ * Componenti: Link (next/link)
+ * SEO: createPageMetadata (noIndex)
+ */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createPageMetadata } from "@/lib/metadata";

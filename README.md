@@ -2,7 +2,7 @@
 
 Portfolio editoriale costruito con Next.js 16, Prisma 7 + Neon PostgreSQL, Cloudflare R2 (MinIO in dev), Better Auth e Tailwind CSS 4.
 
-> Architettura e stato: **[docs/PROJECT.md](./docs/PROJECT.md)**
+> Architettura e stato: **[docs/PROJECT.md](./docs/PROJECT.md)** · Indice rotte: **[PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md)**
 
 ## Setup
 

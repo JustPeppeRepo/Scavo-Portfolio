@@ -5,12 +5,15 @@ export function JsonLd() {
     url.startsWith("http"),
   );
 
+  const personId = `${siteConfig.url}/#person`;
+  const businessId = `${siteConfig.url}/#business`;
+
   const data = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Person",
-        "@id": `${siteConfig.url}/#person`,
+        "@id": personId,
         name: siteConfig.name,
         url: siteConfig.url,
         email: siteConfig.email,
@@ -19,16 +22,18 @@ export function JsonLd() {
         description: siteConfig.description,
         sameAs,
         knowsAbout: [...siteConfig.knowsAbout],
+        worksFor: { "@id": businessId },
       },
       {
         "@type": ["LocalBusiness", "ProfessionalService"],
-        "@id": `${siteConfig.url}/#business`,
+        "@id": businessId,
         name: `${siteConfig.name} — Fotografia`,
         url: siteConfig.url,
         image: `${siteConfig.url}/opengraph-image`,
         telephone: siteConfig.phone.tel,
         email: siteConfig.email,
         description: siteConfig.description,
+        founder: { "@id": personId },
         address: {
           "@type": "PostalAddress",
           streetAddress: "Via Cavour 7",
@@ -43,6 +48,15 @@ export function JsonLd() {
         },
         sameAs,
         knowsAbout: [...siteConfig.knowsAbout],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${siteConfig.url}/#website`,
+        url: siteConfig.url,
+        name: siteConfig.title,
+        description: siteConfig.description,
+        inLanguage: "it-IT",
+        publisher: { "@id": personId },
       },
     ],
   };

@@ -1,5 +1,13 @@
 "use client";
 
+/**
+ * Login admin `/admin/login`
+ *
+ * Componenti: LoginForm (inline); Suspense boundary
+ * Hook: useState, useRouter, useSearchParams
+ * Auth API: authClient.signIn.email → POST /api/auth/* (rate limit 429)
+ * Helper: safeAdminPath (param `next`)
+ */
 import { Suspense, FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -28,12 +36,17 @@ function LoginForm() {
     setError(null);
 
     const result = await authClient.signIn.email({
-      email,
-      password,
+      email: email.trim().slice(0, 254),
+      password: password.slice(0, 128),
     });
 
     if (result.error) {
-      setError("Credenziali non valide.");
+      const status = result.error.status;
+      setError(
+        status === 429
+          ? "Troppi tentativi di accesso. Riprova tra qualche minuto."
+          : "Credenziali non valide."
+      );
       setPending(false);
       return;
     }
@@ -58,6 +71,7 @@ function LoginForm() {
               name="email"
               autoComplete="username"
               required
+              maxLength={254}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-lg border border-border bg-background px-3 py-2"
@@ -73,6 +87,7 @@ function LoginForm() {
                 autoComplete="current-password"
                 required
                 minLength={12}
+                maxLength={128}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full rounded-lg border border-border bg-background py-2 pl-3 pr-10"

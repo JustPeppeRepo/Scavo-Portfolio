@@ -1,3 +1,11 @@
+/**
+ * Contatti `/contatti`
+ *
+ * Componenti: ContactHero (SiteNav), ContactSection (ContactForm, social, mappa), Footer
+ * Actions: submitContactForm (Zod, honeypot, rate limit)
+ * Hook (client in form/section): useActionState, useState, useEffect
+ * SEO: createPageMetadata, revalidate 60s
+ */
 import { ContactHero } from "@/components/hero";
 import { ContactSection } from "@/components/contact-section";
 import { Footer } from "@/components/footer";

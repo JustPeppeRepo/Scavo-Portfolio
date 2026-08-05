@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/lib/site";
 
 const defaultOgImage = {
-  url: `${siteConfig.url}/opengraph-image`,
+  url: "/opengraph-image",
   width: 1200,
   height: 630,
   alt: `${siteConfig.name} — Portfolio fotografico`,
@@ -25,7 +25,12 @@ export function createPageMetadata({
   ogImageUrl?: string;
   ogImageAlt?: string;
 }): Metadata {
-  const pageTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.title;
+  const documentTitle = title
+    ? title
+    : { absolute: siteConfig.title };
+  const socialTitle = title
+    ? `${title} | ${siteConfig.name}`
+    : siteConfig.title;
   const pageDescription = description ?? siteConfig.description;
   const canonicalUrl = `${siteConfig.url}${canonicalPath ?? path}`;
   const ogImage = ogImageUrl
@@ -33,30 +38,29 @@ export function createPageMetadata({
         url: ogImageUrl,
         width: 1200,
         height: 630,
-        alt: ogImageAlt ?? pageTitle,
+        alt: ogImageAlt ?? socialTitle,
       }
     : defaultOgImage;
 
   return {
-    title: pageTitle,
+    title: documentTitle,
     description: pageDescription,
     keywords: [...siteConfig.keywords],
     authors: [{ name: siteConfig.name }],
     creator: siteConfig.name,
-    metadataBase: new URL(siteConfig.url),
     alternates: { canonical: canonicalUrl },
     openGraph: {
       type: "website",
       locale: siteConfig.locale,
       url: canonicalUrl,
       siteName: siteConfig.name,
-      title: pageTitle,
+      title: socialTitle,
       description: pageDescription,
       images: [ogImage],
     },
     twitter: {
       card: "summary_large_image",
-      title: pageTitle,
+      title: socialTitle,
       description: pageDescription,
       images: [ogImage.url],
     },
@@ -67,6 +71,7 @@ export function createPageMetadata({
 }
 
 export const rootMetadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   ...createPageMetadata({}),
   title: {
     default: siteConfig.title,

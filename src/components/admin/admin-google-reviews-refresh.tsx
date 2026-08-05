@@ -14,7 +14,8 @@ export function AdminGoogleReviewsRefresh() {
       disabled={pending}
       onClick={() => {
         startTransition(async () => {
-          await refreshGoogleReviewsCache();
+          const result = await refreshGoogleReviewsCache();
+          if (result.error) return;
           router.refresh();
         });
       }}

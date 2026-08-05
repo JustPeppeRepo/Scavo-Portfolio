@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion } from "motion/react";
 import type { GoogleReview, GoogleReviewsData } from "@/lib/google-reviews";
 import { TITOLETTO_CLASS } from "@/lib/rich-text";
@@ -41,16 +42,15 @@ function AuthorAvatar({ name, photoUri }: { name: string; photoUri: string | nul
 
   if (photoUri && !failed) {
     return (
-      <img
+      <Image
         src={photoUri}
         alt=""
         width={40}
         height={40}
-        loading="lazy"
-        decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
         className="h-10 w-10 shrink-0 rounded-full object-cover"
+        unoptimized
       />
     );
   }
@@ -116,13 +116,15 @@ export function GoogleReviews({ data }: { data: GoogleReviewsData }) {
   const mapsHref = data.googleMapsUri ?? undefined;
 
   return (
-    <div className="mb-16 md:mb-20">
+    <section className="mb-16 md:mb-20" aria-labelledby="reviews-heading">
       <motion.div
         className="mb-8 flex flex-wrap items-end justify-between gap-4 md:mb-10"
         {...viewportRevealProps({ y: 16 })}
       >
         <div>
-          <p className={TITOLETTO_CLASS}>Recensioni</p>
+          <h2 id="reviews-heading" className={TITOLETTO_CLASS}>
+            Recensioni
+          </h2>
           {data.averageRating != null && data.totalReviews != null ? (
             <p className="mt-3 text-sm text-muted">
               <span className="font-medium text-foreground">
@@ -161,6 +163,6 @@ export function GoogleReviews({ data }: { data: GoogleReviewsData }) {
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

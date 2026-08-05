@@ -7,6 +7,18 @@ export type RateLimitResult = {
   retryAfterSec: number;
 };
 
+/** Preset per endpoint critici (finestre fixed-window). */
+export const RATE_LIMITS = {
+  /** Form contatto: max aperture mailto per IP. */
+  contact: { limit: 5, windowMs: 60 * 60 * 1000 },
+  /** Login admin: anti brute-force. */
+  authSignIn: { limit: 5, windowMs: 15 * 60 * 1000 },
+  /** Burst corto su sign-in (es. script automatici). */
+  authSignInBurst: { limit: 3, windowMs: 60 * 1000 },
+  /** API admin autenticate (upload/presign). */
+  adminApi: { limit: 60, windowMs: 60 * 1000 },
+} as const;
+
 /** Rate limit in-memory (per istanza server). */
 export function checkRateLimitInMemory(
   key: string,
@@ -71,7 +83,11 @@ async function checkRateLimitUpstash(
   const count = Number(incr.result ?? 0);
 
   if (count === 1) {
-    await upstashCommand(baseUrl, token, ["EXPIRE", redisKey, String(windowSec)]);
+    await upstashCommand(baseUrl, token, [
+      "EXPIRE",
+      redisKey,
+      String(windowSec),
+    ]);
   }
 
   if (count > limit) {
@@ -115,4 +131,17 @@ export function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0]?.trim() ?? "unknown";
   return request.headers.get("x-real-ip") ?? "unknown";
+}
+
+export function tooManyRequestsResponse(
+  retryAfterSec: number,
+  message = "Troppi tentativi. Riprova più tardi."
+): Response {
+  return new Response(JSON.stringify({ error: message }), {
+    status: 429,
+    headers: {
+      "Content-Type": "application/json",
+      "Retry-After": String(Math.max(1, retryAfterSec)),
+    },
+  });
 }

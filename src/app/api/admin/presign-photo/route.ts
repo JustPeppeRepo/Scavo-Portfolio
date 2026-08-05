@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { guardAdminApi } from "@/lib/admin/api-guard";
 import { validateImageUpload } from "@/lib/admin/upload-validation";
 import { buildHdPathname } from "@/lib/storage/photos";
 import { createPresignedPutUrl } from "@/lib/r2";
 import { requireStorageEnv } from "@/lib/env";
-import { getAuth } from "@/lib/auth";
 import { requirePrisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
@@ -16,14 +16,11 @@ const presignSchema = z.object({
   categoryId: z.number().int().positive(),
 });
 
-export async function POST(request: Request): Promise<NextResponse> {
-  const session = await getAuth().api.getSession({
-    headers: request.headers,
-  });
-
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
-  }
+export async function POST(
+  request: Request
+): Promise<NextResponse | Response> {
+  const gate = await guardAdminApi(request);
+  if (!gate.ok) return gate.response;
 
   let body: unknown;
   try {

@@ -1,3 +1,10 @@
+/**
+ * Privacy Policy `/privacy`
+ *
+ * Componenti: SiteNav, Footer; Link (next/link)
+ * Config: siteConfig.dataController
+ * SEO: createPageMetadata, revalidate 3600s
+ */
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { Footer } from "@/components/footer";

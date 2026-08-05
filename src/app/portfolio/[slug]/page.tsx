@@ -1,3 +1,11 @@
+/**
+ * Dettaglio categoria `/portfolio/[slug]`
+ *
+ * Componenti: CategoryDetail (SiteNav, SafeImage, DescriptionSections), Footer
+ * Data: getCategoryBySlug, getCategorySlugsWithPhotos, categoryMetaDescription
+ * SEO: generateStaticParams, generateMetadata (OG cover categoria)
+ * API Next: notFound() se slug assente
+ */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CategoryDetail } from "@/components/category-detail";

@@ -3,12 +3,8 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { getUpstashRedisRest } from "@/lib/env";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { RATE_LIMITS, checkRateLimit } from "@/lib/rate-limit";
 import { siteConfig } from "@/lib/site";
-
-/** Max aperture mailto per IP nella finestra temporale. */
-const CONTACT_LIMIT = 3;
-const CONTACT_WINDOW_MS = 60 * 60 * 1000; // 1 ora
 
 export type ContactFormState = {
   ok: boolean;
@@ -78,11 +74,12 @@ export async function submitContactForm(
 
   const headerStore = await headers();
   const ip = clientIpFromHeaders(headerStore);
+  const { limit, windowMs } = RATE_LIMITS.contact;
 
   const { allowed, retryAfterSec } = await checkRateLimit(
     `contact:mailto:${ip}`,
-    CONTACT_LIMIT,
-    CONTACT_WINDOW_MS,
+    limit,
+    windowMs,
     getUpstashRedisRest()
   );
 
@@ -90,7 +87,7 @@ export async function submitContactForm(
     const minutes = Math.max(1, Math.ceil(retryAfterSec / 60));
     return {
       ok: false,
-      error: `Hai raggiunto il limite di ${CONTACT_LIMIT} messaggi all'ora. Riprova tra circa ${minutes} minut${minutes === 1 ? "o" : "i"}.`,
+      error: `Hai raggiunto il limite di ${limit} messaggi all'ora. Riprova tra circa ${minutes} minut${minutes === 1 ? "o" : "i"}.`,
       retryAfterSec,
     };
   }

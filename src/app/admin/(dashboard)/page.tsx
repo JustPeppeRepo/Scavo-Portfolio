@@ -1,3 +1,13 @@
+/**
+ * Dashboard admin `/admin`
+ *
+ * Componenti: AdminStorageUsage, AdminGoogleReviews, AdminSignOutButton,
+ *   AdminCategoryManager, AdminUploadZone, AdminPhotoTable
+ * Data: requirePrisma().portfolioPhoto, getAllCategories
+ * API usate dai child: /api/admin/* (presign, register-photo, category-cover)
+ * Actions: categories, photos, storage, reviews
+ * Auth: layout + proxy (sessione obbligatoria); dynamic force-dynamic
+ */
 import { AdminCategoryManager } from "@/components/admin/admin-category-manager";
 import { AdminGoogleReviews } from "@/components/admin/admin-google-reviews";
 import { AdminPhotoTable } from "@/components/admin/admin-photo-table";

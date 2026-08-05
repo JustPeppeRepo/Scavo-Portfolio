@@ -234,9 +234,9 @@ export function ContactSection() {
           viewport={{ once: true }}
           transition={{ ...REVEAL_TRANSITION }}
         >
-          <p className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
+          <h2 className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
             Hai un progetto in mente?
-          </p>
+          </h2>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:mt-8 md:text-lg">
             Sono sempre interessata a nuove collaborazioni: la mia specialità è{" "}
             <strong>maternity, newborn e smash cake</strong>, ma realizzo anche

@@ -111,14 +111,20 @@ export function ContactForm() {
         />
       </div>
 
-      <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted sm:text-sm">
+      <label
+        htmlFor="contact-privacy"
+        className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted sm:text-sm"
+      >
         <input
+          id="contact-privacy"
           type="checkbox"
           name="privacy"
           value="on"
           className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
           required
           disabled={pending}
+          aria-invalid={state.error ? true : undefined}
+          aria-describedby={state.error ? "contact-form-error" : undefined}
         />
         <span>
           Ho preso visione della{" "}
@@ -145,7 +151,11 @@ export function ContactForm() {
       </p>
 
       {state.error ? (
-        <p className="text-xs text-red-700 dark:text-red-400" role="alert">
+        <p
+          id="contact-form-error"
+          className="text-xs text-red-700 dark:text-red-400"
+          role="alert"
+        >
           {state.error}
         </p>
       ) : null}

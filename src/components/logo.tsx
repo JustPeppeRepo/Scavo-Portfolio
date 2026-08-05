@@ -3,8 +3,10 @@ type LogoProps = {
 };
 
 export function Logo({ className }: LogoProps) {
+  // Native <img>: logo.svg switches light/dark via CSS prefers-color-scheme;
+  // next/image would bake a single variant. Decorative — brand name is on the link.
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- SVG switches via prefers-color-scheme inside the file
+    // eslint-disable-next-line @next/next/no-img-element -- SVG theme via prefers-color-scheme
     <img
       src="/logo.svg"
       alt=""

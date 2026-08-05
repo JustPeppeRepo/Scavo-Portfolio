@@ -1,12 +1,14 @@
 import { getAuth } from "@/lib/auth";
 import { getUpstashRedisRest } from "@/lib/env";
 import { toNextJsHandler } from "better-auth/next-js";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import {
+  RATE_LIMITS,
+  checkRateLimit,
+  getClientIp,
+  tooManyRequestsResponse,
+} from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
-
-const LOGIN_LIMIT = 10;
-const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 
 function handlers() {
   return toNextJsHandler(getAuth().handler);
@@ -20,20 +22,26 @@ export async function POST(request: Request) {
   const url = new URL(request.url);
   if (url.pathname.includes("sign-in")) {
     const ip = getClientIp(request);
-    const { allowed, retryAfterSec } = await checkRateLimit(
-      `auth:sign-in:${ip}`,
-      LOGIN_LIMIT,
-      LOGIN_WINDOW_MS,
-      getUpstashRedisRest()
+    const upstash = getUpstashRedisRest();
+
+    const burst = await checkRateLimit(
+      `auth:sign-in:burst:${ip}`,
+      RATE_LIMITS.authSignInBurst.limit,
+      RATE_LIMITS.authSignInBurst.windowMs,
+      upstash
     );
-    if (!allowed) {
-      return new Response(JSON.stringify({ error: "Troppi tentativi. Riprova più tardi." }), {
-        status: 429,
-        headers: {
-          "Content-Type": "application/json",
-          "Retry-After": String(retryAfterSec),
-        },
-      });
+    if (!burst.allowed) {
+      return tooManyRequestsResponse(burst.retryAfterSec);
+    }
+
+    const windowed = await checkRateLimit(
+      `auth:sign-in:${ip}`,
+      RATE_LIMITS.authSignIn.limit,
+      RATE_LIMITS.authSignIn.windowMs,
+      upstash
+    );
+    if (!windowed.allowed) {
+      return tooManyRequestsResponse(windowed.retryAfterSec);
     }
   }
 

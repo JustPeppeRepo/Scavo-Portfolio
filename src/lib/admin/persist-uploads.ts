@@ -38,12 +38,9 @@ function bumpStorageUsageCache(): void {
 }
 
 function fail(scope: string, error: unknown, fallback: string): PersistResult {
-  console.error(`[${scope}]`, error);
-  const detail = formatStorageError(error);
-  if (scope.endsWith(":storage")) {
-    return { error: `${fallback} Dettaglio: ${detail}` };
-  }
-  return { error: `${fallback} (${detail})` };
+  // Log dettaglio solo server-side — mai esporre messaggi storage/AWS al client.
+  console.error(`[${scope}]`, formatStorageError(error), error);
+  return { error: fallback };
 }
 
 export async function persistPortfolioPhotoFromBuffer(input: {

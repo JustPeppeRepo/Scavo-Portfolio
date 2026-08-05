@@ -1,10 +1,12 @@
 # Simona Scavo — Memoria di progetto
 
-Ultimo aggiornamento: 2026-07-17
+Ultimo aggiornamento: 2026-08-05
 
 ## Regola implementazione
 
 **Non usare mai API o funzioni sperimentali** (né flag `experimental_*` in Next.js, né React experimental, né Node `--experimental-*`). Solo API stabili e documentate.
+
+**Indice rotte e struttura:** [`PROJECT_STRUCTURE.md`](../PROJECT_STRUCTURE.md)
 
 ---
 
@@ -15,22 +17,24 @@ Ultimo aggiornamento: 2026-07-17
 | Frontend portfolio | ✅ |
 | Pagina `/servizi` | ✅ |
 | Pagine categoria `/portfolio/[slug]` | ✅ |
+| Pagina `/privacy` | ✅ |
 | Categorie dinamiche da DB | ✅ |
 | Admin `/admin` (Better Auth) | ✅ |
 | Gestione categorie + copertine | ✅ |
 | Pipeline upload HD → web (sharp + R2/MinIO) | ✅ |
 | Upload presigned R2 per file > 4 MB | ✅ |
 | Widget spazio R2 in admin (10 GB free) | ✅ |
-| Storage Cloudflare R2 (MinIO dev provvisorio) | ✅ |
-| Sicurezza admin (sessione, rate limit, CSP, headers) | ✅ |
+| Storage Cloudflare R2 (MinIO dev) | ✅ |
+| Sicurezza (sessione, rate limit, CSP, HSTS, headers) | ✅ |
 | SEO copy allineato (maternity/newborn/smash cake) | ✅ |
-| SEO tecnico (OG, JSON-LD, sitemap, canonical) | ✅ |
+| SEO tecnico (OG, JSON-LD, sitemap, robots, canonical) | ✅ |
+| Web manifest PWA (`manifest.ts`) | ✅ |
+| Documentazione struttura (`PROJECT_STRUCTURE.md`) | ✅ |
 | Recensioni Google in homepage (Places API) | ✅ codice · ⏳ env prod |
 | Performance (lightbox lazy HD, dynamic import) | ✅ |
 | Responsività + a11y (gallery URL, touch, skip link) | ✅ |
 | Dev locale senza DB (fallback demo) | ✅ |
 | Build + lint | ✅ |
-| Web manifest PWA | ⏳ backlog bassa priorità |
 | JSON-LD recensioni (`AggregateRating`) | ❌ non previsto (policy Google) |
 
 ---
@@ -295,13 +299,23 @@ Admin: widget stato + refresh manuale cache
 | `src/lib/site.ts` | Config sito + SEO copy |
 | `src/lib/metadata.ts` | Helper metadata pagine |
 | `src/lib/google-reviews.ts` | Recensioni Google Places API |
-| `src/components/json-ld.tsx` | Structured data Person + LocalBusiness |
+| `src/components/json-ld.tsx` | Structured data Person + LocalBusiness + WebSite |
+| `PROJECT_STRUCTURE.md` | Indice rotte / API / Server Actions |
 
 ---
 
-## Roadmap — piano operativo (2026-07-17)
+## Roadmap — piano operativo (2026-08-05)
 
-### Fase 1 — Recensioni Google (tu, ~30 min)
+### Completato di recente (codice)
+
+- [x] SEO Metadata API + title template senza doppio brand
+- [x] `sitemap.ts`, `robots.ts`, `manifest.ts`, JSON-LD Person/LocalBusiness/WebSite
+- [x] Privacy Policy `/privacy` in sitemap
+- [x] Rate limiting contatto / login (burst + finestra) / API admin + HSTS
+- [x] Guard sessione su tutte le mutazioni admin (incl. refresh recensioni)
+- [x] Documentazione struttura: `PROJECT_STRUCTURE.md` + JSDoc sulle pagine
+
+### Fase 1 — Recensioni Google (tu, ~30 min) — ⏳ env
 
 Obiettivo: far comparire le recensioni in homepage (codice già pronto).
 
@@ -328,7 +342,7 @@ Obiettivo: far comparire le recensioni in homepage (codice già pronto).
 
 ---
 
-### Fase 2 — Indicizzazione sito (tu + verifica, ~1 h)
+### Fase 2 — Indicizzazione sito (tu + verifica, ~1 h) — ⏳
 
 Obiettivo: massimizzare visibilità organica del dominio (non confondere con stelline recensioni in SERP).
 
@@ -340,11 +354,12 @@ Obiettivo: massimizzare visibilità organica del dominio (non confondere con ste
 4. Controlla **Copertura** / **Pagine** dopo 3–7 giorni
 5. Verifica che `/admin` non sia indicizzato
 
-#### 2b. Env produzione SEO
+#### 2b. Env produzione SEO / sicurezza
 
 | Variabile | Valore | Perché |
 |-----------|--------|--------|
-| `NEXT_PUBLIC_SITE_URL` | `https://simonascavo.com` | canonical, sitemap, OG corretti |
+| `NEXT_PUBLIC_SITE_URL` | `https://simonascavo.com` | canonical, sitemap, OG |
+| `UPSTASH_REDIS_REST_URL` + `TOKEN` | da Upstash | rate limit distribuito su Vercel |
 
 #### 2c. Google Business Profile (SEO locale — impatto alto)
 
@@ -370,7 +385,7 @@ Google indicizza soprattutto `/portfolio/[slug]` e `/servizi`, non le URL filtra
 
 #### 2e. Link e social
 
-- Verifica `instagramMaternity` in `site.ts` (attualmente `#`) → URL reale se esiste profilo dedicato
+- Profili Instagram/Facebook in `site.ts` già valorizzati — verificare bio e link al sito
 - Link al sito da Instagram/Facebook bio
 
 ---
@@ -378,11 +393,13 @@ Google indicizza soprattutto `/portfolio/[slug]` e `/servizi`, non le URL filtra
 ### Fase 3 — Verifica post-deploy (checklist)
 
 - [ ] `https://simonascavo.com/robots.txt` → sitemap presente
-- [ ] `https://simonascavo.com/sitemap.xml` → tutte le categorie con foto
+- [ ] `https://simonascavo.com/sitemap.xml` → tutte le categorie con foto + `/privacy`
+- [ ] `https://simonascavo.com/manifest.webmanifest` → OK
 - [ ] View source homepage → `<html lang="it">`, JSON-LD, testo recensioni (se env ok)
 - [ ] [Rich Results Test](https://search.google.com/test/rich-results) → LocalBusiness/Person validi
 - [ ] [PageSpeed Insights](https://pagespeed.web.dev/) → mobile OK
 - [ ] Search Console → nessun errore canonical duplicati su `/portfolio?categoria=`
+- [ ] Login admin: dopo ~5 tentativi errati → 429
 
 ---
 
@@ -390,10 +407,10 @@ Google indicizza soprattutto `/portfolio/[slug]` e `/servizi`, non le URL filtra
 
 | Task | Priorità | Note |
 |------|----------|------|
-| `manifest.ts` (PWA base) | Bassa | Nome, icone, theme_color |
 | `googleMapsUri` in JSON-LD `sameAs` | Bassa | Solo se recensioni attive |
 | Fix touch target (theme toggle, filter chips) | Media UX | Non SEO |
 | `background-attachment: fixed` su mobile | Media UX | Performance iOS |
+| Cleanup dead code (DemoRunner, dump Lighthouse, script one-shot) | Bassa | Vedi chat cleanup |
 | JSON-LD `AggregateRating` recensioni | **Escluso** | Policy Google self-serving |
 
 ---
@@ -407,6 +424,12 @@ Google indicizza soprattutto `/portfolio/[slug]` e `/servizi`, non le URL filtra
 - **Server Actions legacy** `registerPhoto` / `updateCategoryCover` — sostituite da API multipart/presigned
 
 ---
+
+## Changelog 2026-08-05
+
+- SEO: title template corretto, `manifest.ts`, JSON-LD WebSite, a11y heading/form
+- Security: HSTS, rate limit login burst + API admin, guard su `refreshGoogleReviewsCache`, no leak errori storage
+- Docs: `PROJECT_STRUCTURE.md`, JSDoc indice su ogni `page.tsx`, roadmap aggiornata
 
 ## Changelog 2026-07-17
 
@@ -429,7 +452,7 @@ Google indicizza soprattutto `/portfolio/[slug]` e `/servizi`, non le URL filtra
 
 ## Env richieste
 
-Vedi [`.env.example`](.env.example).
+Vedi [`.env.example`](../.env.example).
 
 | Variabile | Dev | Prod |
 |-----------|-----|------|

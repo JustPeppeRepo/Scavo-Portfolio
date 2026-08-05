@@ -129,7 +129,7 @@ export function SiteNav({ animate: _animate = true }: SiteNavProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [showStickyNav, setShowStickyNav] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -181,7 +181,7 @@ export function SiteNav({ animate: _animate = true }: SiteNavProps) {
   const toggleMenu = () => setMenuOpen((open) => !open);
 
   return (
-    <header
+    <div
       ref={headerRef}
       className="text-xs uppercase tracking-[0.2em] sm:tracking-[0.25em]"
     >
@@ -261,6 +261,6 @@ export function SiteNav({ animate: _animate = true }: SiteNavProps) {
           </div>
         </>
       ) : null}
-    </header>
+    </div>
   );
 }

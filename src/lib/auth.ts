@@ -29,6 +29,12 @@ export function getAuth(): ReturnType<typeof betterAuth> {
       },
       advanced: {
         useSecureCookies: isProduction,
+        defaultCookieAttributes: {
+          httpOnly: true,
+          secure: isProduction,
+          sameSite: "lax",
+          path: "/",
+        },
       },
     }) as ReturnType<typeof betterAuth>;
   }

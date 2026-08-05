@@ -8,9 +8,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Leggi prima di tutto
 
-1. **[docs/PROJECT.md](./docs/PROJECT.md)** — memoria completa del progetto
-2. **[.cursorrules](./.cursorrules)** — convenzioni stack
-3. **[README.md](./README.md)** — setup rapido
+1. **[PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md)** — indice rotte, API, azioni
+2. **[docs/PROJECT.md](./docs/PROJECT.md)** — memoria completa + roadmap
+3. **[.cursorrules](./.cursorrules)** — convenzioni stack
+4. **[README.md](./README.md)** — setup rapido
 
 ## Contesto in una riga
 
