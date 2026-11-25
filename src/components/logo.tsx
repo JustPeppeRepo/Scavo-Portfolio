@@ -1,19 +1,35 @@
+import Image from "next/image";
+import logoBlack from "../../public/logo/logo-black.png";
+import logoWhite from "../../public/logo/logo-white.png";
+
 type LogoProps = {
   className?: string;
 };
 
+const sizeClass =
+  "h-10 w-auto max-w-[min(58vw,220px)] sm:h-12 lg:h-11";
+
 export function Logo({ className }: LogoProps) {
-  // Native <img>: logo.svg switches light/dark via CSS prefers-color-scheme;
-  // next/image would bake a single variant. Decorative — brand name is on the link.
+  const extra = className ?? "";
+
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- SVG theme via prefers-color-scheme
-    <img
-      src="/logo.svg"
-      alt=""
-      aria-hidden
-      width={1024}
-      height={682}
-      className={`block h-12 w-auto max-w-none sm:h-16 lg:h-12 ${className ?? ""}`}
-    />
+    <>
+      <Image
+        src={logoBlack}
+        alt=""
+        aria-hidden
+        priority
+        sizes="220px"
+        className={`block dark:hidden ${sizeClass} ${extra}`}
+      />
+      <Image
+        src={logoWhite}
+        alt=""
+        aria-hidden
+        priority
+        sizes="220px"
+        className={`hidden dark:block ${sizeClass} ${extra}`}
+      />
+    </>
   );
 }

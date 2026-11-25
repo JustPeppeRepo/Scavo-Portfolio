@@ -4,20 +4,28 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import { REVEAL_TRANSITION } from "@/components/reveal";
 import { TITOLETTO_CLASS } from "@/lib/rich-text";
-import aboutPortrait from "../../public/images/about-portrait.png";
+import aboutPortrait from "../../public/images/about-portrait.jpg";
 
 const credentials = [
   {
-    title: "Laurea in Fotografia",
-    detail: "Accademia di Belle Arti di Palermo · 2023",
+    title: "Workshop Newborn: posing, photography & safety",
+    detail: "Catania · 2026",
   },
   {
-    title: "Diploma di Specializzazione di I livello in Fotografia",
-    detail: "Accademia di Belle Arti di Palermo · 2020–2023",
+    title: "Congresso di fotografia Newborn · Maternity",
+    detail: "Ehi mum · Verona · 2025",
+  },
+  {
+    title: "Workshop Newborn",
+    detail: "Le photograph · Catania · 2024",
+  },
+  {
+    title: "Laurea in fotografia",
+    detail: "Accademia di Belle Arti di Palermo · 2020/2023",
   },
   {
     title: "Corso di fotografia (Erasmus)",
-    detail: "Scuola Arte Diez · Madrid",
+    detail: "Scuola Arte Diez · Madrid · 2023",
   },
   {
     title: "Corso di fotografia",
@@ -88,12 +96,39 @@ function PortraitFrame() {
   );
 }
 
+function Marquee(){
+  return(
+    <div
+    className="pointer-events-none mt-8 select-none overflow-hidden whitespace-nowrap border-y border-border py-3 motion-safe:animate-[fade-in_0.5s_ease-out] sm:mt-10 md:mt-16 lg:mt-24"
+    aria-hidden
+    >
+    <div className="animate-marquee inline-block">
+      {Array.from({ length: 2 }).map((_, i) => (
+        <span
+          key={i}
+          className="text-[0.65rem] uppercase tracking-[0.35em] text-muted/50 sm:text-xs sm:tracking-[0.4em]"
+        >
+          NewBorn — Maternity — Smash Cake — Foto di Famiglia — Still Life — Eventi — Visual Branding
+          —&nbsp;
+          NewBorn — Maternity — Smash Cake — Foto di Famiglia — Still Life — Eventi — Visual Branding
+          —&nbsp;
+        </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function AboutSection() {
   return (
+    <div>
+
+    <Marquee />
     <section
       id="about"
       className="px-5 py-20 sm:px-8 md:px-12 md:py-32"
     >
+      
       <div className="px-6 py-4 sm:px-8 sm:py-5 md:px-10 md:py-6">
         <div className="grid gap-12 md:grid-cols-12 md:items-center md:gap-14 lg:gap-16 xl:gap-20">
           <motion.div
@@ -114,19 +149,20 @@ export function AboutSection() {
             transition={{ ...REVEAL_TRANSITION, delay: 0.12 }}
           >
             <h2 className="text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
-              Ciao. Sono Simona
+              Ciao. Sono Simona!
             </h2>
             <p className="mt-5 text-base leading-relaxed text-muted md:mt-6 md:text-lg">
-              Fotografa specializzata in{" "}
-              <strong>gravidanza, neonati, smash cake e famiglia</strong>. Amo la
-              semplicità e le emozioni autentiche: attraverso i miei scatti
-              racconto legami e momenti preziosi da custodire nel tempo.
+              Sono una fotografa specializzata in fotografia <strong>newborn, maternity e famiglia</strong>. 
+              Amo raccontare la bellezza dei legami, la dolcezza dei primi giorni di vita e tutte quelle emozioni 
+              autentiche che rendono speciale ogni momento. <br/>
+              Mi occupo anche di fotografia di eventi, come compleanni, battesimi, comunioni e anniversari, 
+              perché credo che ogni occasione importante meriti di essere ricordata e custodita nel tempo.
             </p>
             <p className="mt-5 text-base leading-relaxed text-muted sm:mt-6 md:text-lg">
-              Continuo a perfezionarmi per offrire immagini delicate, spontanee e senza tempo con
-              continui corsi di formazione, con la quale 
-              arricchisco il mio sguardo e il mio modo di raccontare ogni storia
-              con autenticità, dolcezza ed emozione.
+              La fotografia è una passione che coltivo ogni giorno. Continuo a formarmi e a partecipare a corsi 
+              di aggiornamento per crescere professionalmente. 
+
+              <br/><strong>Perché le fotografie non sono solo immagini: sono emozioni che restano per sempre</strong>.
             </p>
 
             <div className="mt-8 ml-4 sm:mt-10 sm:ml-6 md:ml-8">
@@ -151,5 +187,6 @@ export function AboutSection() {
         </div>
       </div>
     </section>
+    </div>
   );
 }
