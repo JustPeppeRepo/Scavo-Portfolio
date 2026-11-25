@@ -5,7 +5,7 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import type { GoogleReview, GoogleReviewsData } from "@/lib/google-reviews";
 import { TITOLETTO_CLASS } from "@/lib/rich-text";
-import { viewportRevealProps } from "@/components/reveal";
+import { viewportRevealProps } from "@/components/animation/reveal";
 
 function StarRating({ rating }: { rating: number }) {
   return (

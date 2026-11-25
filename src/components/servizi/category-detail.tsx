@@ -3,7 +3,7 @@ import { SafeImage } from "@/components/SafeImage";
 import {
   DescriptionFlexStrip,
   DescriptionLead,
-} from "@/components/description-sections";
+} from "@/components/servizi/description-sections";
 import { SiteNav } from "@/components/site-nav";
 import type { CategoryDetailRecord } from "@/lib/categories";
 import { splitDescriptionSections } from "@/lib/rich-text";

@@ -6,10 +6,10 @@ import { SafeImage } from "@/components/SafeImage";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import type { Photo } from "@/lib/types";
-import { Reveal, EASE } from "@/components/reveal";
+import { Reveal, EASE } from "@/components/animation/reveal";
 
 const Lightbox = dynamic(
-  () => import("@/components/lightbox").then((m) => m.Lightbox),
+  () => import("@/components/animation/lightbox").then((m) => m.Lightbox),
   { ssr: false }
 );
 

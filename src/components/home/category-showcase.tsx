@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SafeImage } from "@/components/SafeImage";
 import { motion } from "motion/react";
 import type { CategoryShowcaseItem } from "@/lib/categories";
-import { viewportRevealProps } from "@/components/reveal";
+import { viewportRevealProps } from "@/components/animation/reveal";
 
 export function CategoryShowcase({
   items,

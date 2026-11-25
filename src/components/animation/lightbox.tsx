@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { SafeImage } from "@/components/SafeImage";
 import { motion } from "motion/react";
 import type { Photo } from "@/lib/types";
-import { EASE } from "@/components/reveal";
+import { EASE } from "@/components/animation/reveal";
 
 export function Lightbox({
   photo,

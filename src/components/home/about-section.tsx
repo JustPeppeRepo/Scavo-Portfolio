@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { motion } from "motion/react";
-import { REVEAL_TRANSITION } from "@/components/reveal";
+import { REVEAL_TRANSITION } from "@/components/animation/reveal";
 import { TITOLETTO_CLASS } from "@/lib/rich-text";
-import aboutPortrait from "../../public/images/about-portrait.jpg";
+import aboutPortrait from "../../../public/images/about-portrait.jpg";
 
 const credentials = [
   {

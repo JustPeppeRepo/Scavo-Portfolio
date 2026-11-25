@@ -9,8 +9,8 @@
 import type { Metadata } from "next";
 import { getPhotos } from "@/lib/photos";
 import { getCategorySlugByName } from "@/lib/categories";
-import { PortfolioHero } from "@/components/hero";
-import { Gallery } from "@/components/gallery";
+import { PortfolioHero } from "@/components/home/hero";
+import { Gallery } from "@/components/portfolio/gallery";
 import { Footer } from "@/components/footer";
 import { createPageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/lib/site";

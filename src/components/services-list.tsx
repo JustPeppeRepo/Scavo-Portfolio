@@ -6,10 +6,10 @@ import { motion } from "motion/react";
 import {
   DescriptionFlexStrip,
   DescriptionLead,
-} from "@/components/description-sections";
+} from "@/components/servizi/description-sections";
 import type { CategoryServiceItem } from "@/lib/categories";
 import { TITOLETTO_CLASS } from "@/lib/rich-text";
-import { viewportRevealProps } from "@/components/reveal";
+import { viewportRevealProps } from "@/components/animation/reveal";
 
 export function ServicesList({ items }: { items: CategoryServiceItem[] }) {
   if (items.length === 0) {

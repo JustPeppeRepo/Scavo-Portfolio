@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { siteConfig } from "@/lib/site";
 import { NAV_LINKS } from "@/components/site-nav";
-import { viewportRevealProps } from "@/components/reveal";
+import { viewportRevealProps } from "@/components/animation/reveal";
 import { InstagramCategoryLabel } from "@/components/instagram-category-label";
 
 function InstagramIcon() {

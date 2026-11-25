@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { REVEAL_TRANSITION } from "@/components/reveal";
+import { REVEAL_TRANSITION } from "@/components/animation/reveal";
 import { siteConfig } from "@/lib/site";
 import { InstagramCategoryLabel } from "@/components/instagram-category-label";
-import { ContactForm } from "@/components/contact-form";
+import { ContactForm } from "@/components/contact/contact-form";
 
 function InstagramIcon() {
   return (

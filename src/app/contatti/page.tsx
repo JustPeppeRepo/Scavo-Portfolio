@@ -6,8 +6,8 @@
  * Hook (client in form/section): useActionState, useState, useEffect
  * SEO: createPageMetadata, revalidate 60s
  */
-import { ContactHero } from "@/components/hero";
-import { ContactSection } from "@/components/contact-section";
+import { ContactHero } from "@/components/home/hero";
+import { ContactSection } from "@/components/contact/contact-section";
 import { Footer } from "@/components/footer";
 import { createPageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/lib/site";

@@ -8,7 +8,7 @@
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CategoryDetail } from "@/components/category-detail";
+import { CategoryDetail } from "@/components/servizi/category-detail";
 import { Footer } from "@/components/footer";
 import {
   categoryMetaDescription,

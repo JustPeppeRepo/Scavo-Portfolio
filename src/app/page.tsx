@@ -9,10 +9,10 @@
 import { Suspense } from "react";
 import { getCategoriesWithPhotos } from "@/lib/categories";
 import { getCachedGoogleReviews } from "@/lib/google-reviews";
-import { HomeHero } from "@/components/hero";
-import { AboutSection } from "@/components/about-section";
-import { CategoryShowcase } from "@/components/category-showcase";
-import { GoogleReviews } from "@/components/google-reviews";
+import { HomeHero } from "@/components/home/hero";
+import { AboutSection } from "@/components/home/about-section";
+import { CategoryShowcase } from "@/components/home/category-showcase";
+import { GoogleReviews } from "@/components/home/google-reviews";
 import { Footer } from "@/components/footer";
 import { createPageMetadata } from "@/lib/metadata";
 

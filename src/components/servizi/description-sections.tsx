@@ -1,4 +1,4 @@
-import { FormattedDescription } from "@/components/formatted-description";
+import { FormattedDescription } from "@/components/servizi/formatted-description";
 import {
   TITOLETTO_CLASS,
   type DescriptionSection,

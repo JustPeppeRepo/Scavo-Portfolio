@@ -5,7 +5,7 @@
  * Data: getServiceCategories
  * SEO: createPageMetadata, revalidate 60s
  */
-import { ServiziHero } from "@/components/hero";
+import { ServiziHero } from "@/components/home/hero";
 import { ServicesList } from "@/components/services-list";
 import { Footer } from "@/components/footer";
 import { getServiceCategories } from "@/lib/categories";
