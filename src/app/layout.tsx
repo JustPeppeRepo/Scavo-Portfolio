@@ -3,11 +3,11 @@ import Script from "next/script";
 import { Playfair_Display, Space_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { ThemeProvider } from "@/components/theme-provider";
-import { WhatsAppFloat } from "@/components/whatsapp-float";
-import { JsonLd } from "@/components/json-ld";
+import { ThemeProvider } from "@/components/layout/theme-provider";
+import { WhatsAppFloat } from "@/components/layout/whatsapp-float";
+import { JsonLd } from "@/components/layout/json-ld";
 // import { DemoRunner } from "@/components/DemoRunner";
-import { rootMetadata } from "@/lib/metadata";
+import { rootMetadata } from "@/lib/data/metadata";
 import "./globals.css";
 
 const playfair = Playfair_Display({

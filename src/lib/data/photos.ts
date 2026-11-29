@@ -1,7 +1,7 @@
-import { prisma } from "@/lib/prisma";
-import type { Photo } from "@/lib/types";
-import { isProduction } from "@/lib/env";
-import { withTimeout } from "@/lib/with-timeout";
+import { prisma } from "@/lib/storage/prisma";
+import type { Photo } from "@/lib/data/types";
+import { isProduction } from "@/lib/data/env";
+import { withTimeout } from "@/lib/data/with-timeout";
 
 const DEV_DB_TIMEOUT_MS = 5_000;
 

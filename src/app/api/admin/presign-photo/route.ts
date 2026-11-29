@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { guardAdminApi } from "@/lib/admin/api-guard";
 import { validateImageUpload } from "@/lib/admin/upload-validation";
-import { buildHdPathname } from "@/lib/storage/photos";
-import { createPresignedPutUrl } from "@/lib/r2";
-import { requireStorageEnv } from "@/lib/env";
-import { requirePrisma } from "@/lib/prisma";
+import { buildHdPathname } from "@/lib/images/photos";
+import { createPresignedPutUrl } from "@/lib/storage/r2";
+import { requireStorageEnv } from "@/lib/data/env";
+import { requirePrisma } from "@/lib/storage/prisma";
 
 export const runtime = "nodejs";
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { normalizePgConnectionString } from "@/lib/database-url";
+import { normalizePgConnectionString } from "@/lib/storage/database-url";
 
 /** Vercel (e altri host) possono iniettare "" invece di omettere la variabile. */
 function emptyToUndefined(value: unknown): unknown {

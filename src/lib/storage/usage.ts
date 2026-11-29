@@ -1,9 +1,9 @@
 import { unstable_cache } from "next/cache";
 import { ListObjectsV2Command } from "@aws-sdk/client-s3";
-import { requireStorageEnv } from "@/lib/env";
-import { getR2BucketName, getS3Client } from "@/lib/r2";
-import { requirePrisma } from "@/lib/prisma";
-import { extractUploadIdFromPhotoUrl } from "@/lib/storage/photos";
+import { requireStorageEnv } from "@/lib/data/env";
+import { getR2BucketName, getS3Client } from "@/lib/storage/r2";
+import { requirePrisma } from "@/lib/storage/prisma";
+import { extractUploadIdFromPhotoUrl } from "@/lib/images/photos";
 
 /** Quota storage gratuita Cloudflare R2 (piano Free). */
 export const R2_FREE_STORAGE_BYTES = 10 * 1024 ** 3;

@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { getBetterAuthSecret, getBetterAuthUrl, isProduction } from "@/lib/env";
-import { requirePrisma } from "@/lib/prisma";
+import { getBetterAuthSecret, getBetterAuthUrl, isProduction } from "@/lib/data/env";
+import { requirePrisma } from "@/lib/storage/prisma";
 
 let authInstance: ReturnType<typeof betterAuth> | undefined;
 

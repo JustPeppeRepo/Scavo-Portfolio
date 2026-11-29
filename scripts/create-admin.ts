@@ -8,7 +8,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { normalizePgConnectionString } from "../src/lib/database-url";
+import { normalizePgConnectionString } from "../src/lib/storage/database-url";
 
 async function main() {
   const DATABASE_URL = process.env.DATABASE_URL;

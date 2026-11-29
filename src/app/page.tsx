@@ -7,14 +7,14 @@
  * Layout root: SiteNav (via hero), JsonLd, WhatsAppFloat
  */
 import { Suspense } from "react";
-import { getCategoriesWithPhotos } from "@/lib/categories";
-import { getCachedGoogleReviews } from "@/lib/google-reviews";
+import { getCategoriesWithPhotos } from "@/lib/data/categories";
+import { getCachedGoogleReviews } from "@/lib/data/google-reviews";
 import { HomeHero } from "@/components/home/hero";
 import { AboutSection } from "@/components/home/about-section";
 import { CategoryShowcase } from "@/components/home/category-showcase";
 import { GoogleReviews } from "@/components/home/google-reviews";
-import { Footer } from "@/components/footer";
-import { createPageMetadata } from "@/lib/metadata";
+import { Footer } from "@/components/layout/footer";
+import { createPageMetadata } from "@/lib/data/metadata";
 
 export const metadata = createPageMetadata({});
 

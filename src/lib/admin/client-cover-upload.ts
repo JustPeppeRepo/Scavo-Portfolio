@@ -2,7 +2,7 @@ import {
   MULTIPART_MAX_BYTES,
   shouldUsePresignedUpload,
 } from "@/lib/admin/upload-validation";
-import { normalizeImageContentType } from "@/lib/storage/photos";
+import { normalizeImageContentType } from "@/lib/images/photos";
 
 export async function uploadCategoryCover(
   file: File,

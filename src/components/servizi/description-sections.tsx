@@ -2,7 +2,7 @@ import { FormattedDescription } from "@/components/servizi/formatted-description
 import {
   TITOLETTO_CLASS,
   type DescriptionSection,
-} from "@/lib/rich-text";
+} from "@/lib/data/rich-text";
 
 const STRIP_BACKGROUNDS = [
   "bg-[color-mix(in_srgb,var(--theme-accent)_18%,var(--theme-card))]",

@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
-import { env } from "@/lib/env";
+import { env } from "@/lib/data/env";
 
 export const GOOGLE_REVIEWS_CACHE_TAG = "google-reviews";
 

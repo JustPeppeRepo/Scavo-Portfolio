@@ -1,7 +1,7 @@
 import {
   contentTypeFromFilename,
   normalizeImageContentType,
-} from "@/lib/storage/photos";
+} from "@/lib/images/photos";
 
 /** Limite massimo file accettato (HD originale). */
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;

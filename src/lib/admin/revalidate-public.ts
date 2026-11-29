@@ -1,5 +1,5 @@
 import { revalidatePath, revalidateTag } from "next/cache";
-import { CATEGORIES_CACHE_TAG } from "@/lib/categories";
+import { CATEGORIES_CACHE_TAG } from "@/lib/data/categories";
 
 type RevalidateOptions = {
   slug?: string;

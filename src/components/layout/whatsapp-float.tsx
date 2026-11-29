@@ -1,9 +1,9 @@
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/lib/data/site";
 import {
   MOBILE_FAB_BOTTOM_CLASS,
   MOBILE_FAB_RIGHT_CLASS,
   MOBILE_FAB_SIZE_CLASS,
-} from "@/lib/mobile-floating-actions";
+} from "@/lib/data/mobile-floating-actions";
 
 function WhatsAppIcon() {
   return (

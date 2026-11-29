@@ -3,7 +3,7 @@ import {
   formatStorageError,
   putObject,
   type PutObjectResult,
-} from "@/lib/r2";
+} from "@/lib/storage/r2";
 
 export { formatStorageError };
 

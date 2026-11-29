@@ -6,26 +6,26 @@ import {
   storageUrlWithoutSearch,
   storageUrlsSameAsset,
   withStorageCacheBust,
-} from "@/lib/r2";
+} from "@/lib/storage/r2";
 import {
   buildCategoryCoverPathname,
   buildCoverSourcePathname,
   buildHdPathname,
   buildWebPathname,
   contentTypeFromFilename,
-} from "@/lib/storage/photos";
+} from "@/lib/images/photos";
 import {
   deleteStorageObject,
   formatStorageError,
   putImageBuffer,
 } from "@/lib/storage/upload";
 import { revalidateTag } from "next/cache";
-import { requireStorageEnv } from "@/lib/env";
+import { requireStorageEnv } from "@/lib/data/env";
 import { validateImageBuffer } from "@/lib/admin/upload-buffer-validation";
 import { processCoverWeb, processPhotoWeb } from "@/lib/images/process-photo";
-import { requirePrisma } from "@/lib/prisma";
+import { requirePrisma } from "@/lib/storage/prisma";
 import { R2_USAGE_CACHE_TAG } from "@/lib/storage/usage";
-import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
+import { safeRevalidatePublicPaths } from "@/lib/admin/revalidate-public";
 
 export type PersistResult = { success: string } | { error: string };
 

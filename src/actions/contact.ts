@@ -2,9 +2,9 @@
 
 import { headers } from "next/headers";
 import { z } from "zod";
-import { getUpstashRedisRest } from "@/lib/env";
-import { RATE_LIMITS, checkRateLimit } from "@/lib/rate-limit";
-import { siteConfig } from "@/lib/site";
+import { getUpstashRedisRest } from "@/lib/data/env";
+import { RATE_LIMITS, checkRateLimit } from "@/lib/storage/rate-limit";
+import { siteConfig } from "@/lib/data/site";
 
 export type ContactFormState = {
   ok: boolean;

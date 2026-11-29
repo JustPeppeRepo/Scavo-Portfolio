@@ -1,6 +1,6 @@
 "use client";
 
-import { SafeImage } from "@/components/SafeImage";
+import { SafeImage } from "@/components/layout/SafeImage";
 import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
 import {
@@ -9,9 +9,9 @@ import {
   updateCategory,
   type CategoryActionState,
 } from "@/actions/admin/categories";
-import { CATEGORY_FIELD_LIMITS } from "@/lib/category-form";
+import { CATEGORY_FIELD_LIMITS } from "@/lib/data/category-form";
 import { uploadCategoryCover } from "@/lib/admin/client-cover-upload";
-import type { CategoryRecord } from "@/lib/categories";
+import type { CategoryRecord } from "@/lib/data/categories";
 
 const initialState: CategoryActionState = {};
 

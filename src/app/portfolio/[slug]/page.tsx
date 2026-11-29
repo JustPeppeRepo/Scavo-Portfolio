@@ -9,13 +9,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CategoryDetail } from "@/components/servizi/category-detail";
-import { Footer } from "@/components/footer";
+import { Footer } from "@/components/layout/footer";
 import {
   categoryMetaDescription,
   getCategoryBySlug,
   getCategorySlugsWithPhotos,
-} from "@/lib/categories";
-import { createPageMetadata } from "@/lib/metadata";
+} from "@/lib/data/categories";
+import { createPageMetadata } from "@/lib/data/metadata";
 
 export const revalidate = 60;
 

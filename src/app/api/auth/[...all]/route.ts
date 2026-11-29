@@ -1,12 +1,12 @@
-import { getAuth } from "@/lib/auth";
-import { getUpstashRedisRest } from "@/lib/env";
+import { getAuth } from "@/lib/auth/auth";
+import { getUpstashRedisRest } from "@/lib/data/env";
 import { toNextJsHandler } from "better-auth/next-js";
 import {
   RATE_LIMITS,
   checkRateLimit,
   getClientIp,
   tooManyRequestsResponse,
-} from "@/lib/rate-limit";
+} from "@/lib/storage/rate-limit";
 
 export const runtime = "nodejs";
 

@@ -6,11 +6,11 @@
  * SEO: createPageMetadata, revalidate 60s
  */
 import { ServiziHero } from "@/components/home/hero";
-import { ServicesList } from "@/components/services-list";
-import { Footer } from "@/components/footer";
-import { getServiceCategories } from "@/lib/categories";
-import { createPageMetadata } from "@/lib/metadata";
-import { siteConfig } from "@/lib/site";
+import { ServicesList } from "@/components/home/services-list";
+import { Footer } from "@/components/layout/footer";
+import { getServiceCategories } from "@/lib/data/categories";
+import { createPageMetadata } from "@/lib/data/metadata";
+import { siteConfig } from "@/lib/data/site";
 
 export const metadata = createPageMetadata({
   title: "Servizi",

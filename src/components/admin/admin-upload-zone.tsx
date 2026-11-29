@@ -6,8 +6,8 @@ import {
   MULTIPART_MAX_BYTES,
   shouldUsePresignedUpload,
 } from "@/lib/admin/upload-validation";
-import { normalizeImageContentType } from "@/lib/storage/photos";
-import type { CategoryRecord } from "@/lib/categories";
+import { normalizeImageContentType } from "@/lib/images/photos";
+import type { CategoryRecord } from "@/lib/data/categories";
 
 type UploadItem = {
   id: string;

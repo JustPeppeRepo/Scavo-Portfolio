@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { getAuth } from "@/lib/auth";
+import { getAuth } from "@/lib/auth/auth";
 
 export type AdminSession = {
   user: {

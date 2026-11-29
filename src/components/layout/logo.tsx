@@ -1,6 +1,6 @@
 import Image from "next/image";
-import logoBlack from "../../public/logo/logo-black.png";
-import logoWhite from "../../public/logo/logo-white.png";
+import logoBlack from "../../../public/logo/logo-black.png";
+import logoWhite from "../../../public/logo/logo-white.png";
 
 type LogoProps = {
   className?: string;

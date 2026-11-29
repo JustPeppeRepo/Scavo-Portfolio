@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { SafeImage } from "@/components/SafeImage";
+import { SafeImage } from "@/components/layout/SafeImage";
 import { motion } from "motion/react";
-import type { CategoryShowcaseItem } from "@/lib/categories";
+import type { CategoryShowcaseItem } from "@/lib/data/categories";
 import { viewportRevealProps } from "@/components/animation/reveal";
 
 export function CategoryShowcase({

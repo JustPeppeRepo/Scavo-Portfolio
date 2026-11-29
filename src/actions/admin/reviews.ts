@@ -2,7 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { getAdminSession } from "@/lib/admin/session";
-import { GOOGLE_REVIEWS_CACHE_TAG } from "@/lib/google-reviews";
+import { GOOGLE_REVIEWS_CACHE_TAG } from "@/lib/data/google-reviews";
 
 export type ReviewsActionState = {
   error?: string;

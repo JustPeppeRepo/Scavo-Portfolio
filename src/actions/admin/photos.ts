@@ -3,9 +3,9 @@
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { getAdminSession } from "@/lib/admin/session";
-import { requirePrisma } from "@/lib/prisma";
-import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
-import { isAllowedStorageUrl } from "@/lib/r2";
+import { requirePrisma } from "@/lib/storage/prisma";
+import { safeRevalidatePublicPaths } from "@/lib/admin/revalidate-public";
+import { isAllowedStorageUrl } from "@/lib/storage/r2";
 import { R2_USAGE_CACHE_TAG } from "@/lib/storage/usage";
 import { deleteStorageObject } from "@/lib/storage/upload";
 

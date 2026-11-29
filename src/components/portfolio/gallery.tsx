@@ -2,10 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
-import { SafeImage } from "@/components/SafeImage";
+import { SafeImage } from "@/components/layout/SafeImage";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import type { Photo } from "@/lib/types";
+import type { Photo } from "@/lib/data/types";
 import { Reveal, EASE } from "@/components/animation/reveal";
 
 const Lightbox = dynamic(

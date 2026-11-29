@@ -1,15 +1,15 @@
 "use server";
 
 import { z } from "zod";
-import { storageUrlWithoutSearch, isAllowedStorageUrl } from "@/lib/r2";
+import { storageUrlWithoutSearch, isAllowedStorageUrl } from "@/lib/storage/r2";
 import {
   ensureUniqueSlug,
-} from "@/lib/categories";
-import { CATEGORY_FIELD_LIMITS } from "@/lib/category-form";
+} from "@/lib/data/categories";
+import { CATEGORY_FIELD_LIMITS } from "@/lib/data/category-form";
 import { getAdminSession } from "@/lib/admin/session";
-import { requirePrisma } from "@/lib/prisma";
-import { safeRevalidatePublicPaths } from "@/lib/revalidate-public";
-import { slugifyCategoryName } from "@/lib/slug";
+import { requirePrisma } from "@/lib/storage/prisma";
+import { safeRevalidatePublicPaths } from "@/lib/admin/revalidate-public";
+import { slugifyCategoryName } from "@/lib/data/slug";
 import { deleteStorageObject } from "@/lib/storage/upload";
 
 export type CategoryActionState = {

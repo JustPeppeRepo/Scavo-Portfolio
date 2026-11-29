@@ -1,7 +1,7 @@
 import {
   getCachedGoogleReviews,
   isGoogleReviewsConfigured,
-} from "@/lib/google-reviews";
+} from "@/lib/data/google-reviews";
 import { AdminGoogleReviewsRefresh } from "@/components/admin/admin-google-reviews-refresh";
 
 export async function AdminGoogleReviews() {

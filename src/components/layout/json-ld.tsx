@@ -1,4 +1,4 @@
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/lib/data/site";
 
 export function JsonLd() {
   const sameAs = Object.values(siteConfig.social).filter((url) =>

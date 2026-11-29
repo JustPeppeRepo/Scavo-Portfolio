@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { SafeImage } from "@/components/SafeImage";
+import { SafeImage } from "@/components/layout/SafeImage";
 import { motion } from "motion/react";
 import {
   DescriptionFlexStrip,
   DescriptionLead,
 } from "@/components/servizi/description-sections";
-import type { CategoryServiceItem } from "@/lib/categories";
-import { TITOLETTO_CLASS } from "@/lib/rich-text";
+import type { CategoryServiceItem } from "@/lib/data/categories";
+import { TITOLETTO_CLASS } from "@/lib/data/rich-text";
 import { viewportRevealProps } from "@/components/animation/reveal";
 
 export function ServicesList({ items }: { items: CategoryServiceItem[] }) {

@@ -1,14 +1,14 @@
 "use client";
 
-import { SafeImage } from "@/components/SafeImage";
+import { SafeImage } from "@/components/layout/SafeImage";
 import { useActionState, useState } from "react";
 import {
   deletePhotos,
   updatePhotoCategory,
   type PhotoActionState,
 } from "@/actions/admin/photos";
-import type { CategoryRecord } from "@/lib/categories";
-import type { Photo } from "@/lib/types";
+import type { CategoryRecord } from "@/lib/data/categories";
+import type { Photo } from "@/lib/data/types";
 
 const initialState: PhotoActionState = {};
 

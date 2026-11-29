@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { siteConfig } from "@/lib/site";
-import { NAV_LINKS } from "@/components/site-nav";
+import { siteConfig } from "@/lib/data/site";
+import { NAV_LINKS } from "@/components/layout/site-nav";
 import { viewportRevealProps } from "@/components/animation/reveal";
-import { InstagramCategoryLabel } from "@/components/instagram-category-label";
+import { InstagramCategoryLabel } from "@/components/layout/instagram-category-label";
 
 function InstagramIcon() {
   return (

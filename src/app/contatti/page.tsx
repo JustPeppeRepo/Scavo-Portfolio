@@ -8,9 +8,9 @@
  */
 import { ContactHero } from "@/components/home/hero";
 import { ContactSection } from "@/components/contact/contact-section";
-import { Footer } from "@/components/footer";
-import { createPageMetadata } from "@/lib/metadata";
-import { siteConfig } from "@/lib/site";
+import { Footer } from "@/components/layout/footer";
+import { createPageMetadata } from "@/lib/data/metadata";
+import { siteConfig } from "@/lib/data/site";
 
 export const metadata = createPageMetadata({
   title: "Contatti",

@@ -1,12 +1,12 @@
 import { unstable_cache } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/storage/prisma";
 import {
   splitDescriptionSections,
   type DescriptionSection,
-} from "@/lib/rich-text";
-import { slugifyCategoryName } from "@/lib/slug";
-import { isProduction } from "@/lib/env";
-import { withTimeout } from "@/lib/with-timeout";
+} from "@/lib/data/rich-text";
+import { slugifyCategoryName } from "@/lib/data/slug";
+import { isProduction } from "@/lib/data/env";
+import { withTimeout } from "@/lib/data/with-timeout";
 
 export const CATEGORIES_CACHE_TAG = "categories";
 const CATEGORIES_CACHE_SECONDS = 300;

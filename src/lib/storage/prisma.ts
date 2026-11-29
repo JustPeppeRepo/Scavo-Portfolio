@@ -1,7 +1,7 @@
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
-import { env, isProduction } from "@/lib/env";
+import { env, isProduction } from "@/lib/data/env";
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;

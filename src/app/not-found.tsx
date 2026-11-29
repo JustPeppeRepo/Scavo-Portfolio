@@ -6,7 +6,7 @@
  */
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createPageMetadata } from "@/lib/metadata";
+import { createPageMetadata } from "@/lib/data/metadata";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Pagina non trovata",

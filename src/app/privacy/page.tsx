@@ -6,10 +6,10 @@
  * SEO: createPageMetadata, revalidate 3600s
  */
 import Link from "next/link";
-import { SiteNav } from "@/components/site-nav";
-import { Footer } from "@/components/footer";
-import { createPageMetadata } from "@/lib/metadata";
-import { siteConfig } from "@/lib/site";
+import { SiteNav } from "@/components/layout/site-nav";
+import { Footer } from "@/components/layout/footer";
+import { createPageMetadata } from "@/lib/data/metadata";
+import { siteConfig } from "@/lib/data/site";
 
 export const metadata = createPageMetadata({
   title: "Privacy Policy",

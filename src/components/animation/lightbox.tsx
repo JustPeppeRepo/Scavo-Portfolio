@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SafeImage } from "@/components/SafeImage";
+import { SafeImage } from "@/components/layout/SafeImage";
 import { motion } from "motion/react";
-import type { Photo } from "@/lib/types";
+import type { Photo } from "@/lib/data/types";
 import { EASE } from "@/components/animation/reveal";
 
 export function Lightbox({

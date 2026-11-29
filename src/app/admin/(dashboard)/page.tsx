@@ -14,8 +14,8 @@ import { AdminPhotoTable } from "@/components/admin/admin-photo-table";
 import { AdminUploadZone } from "@/components/admin/admin-upload-zone";
 import { AdminSignOutButton } from "@/components/admin/admin-sign-out-button";
 import { AdminStorageUsage } from "@/components/admin/admin-storage-usage";
-import { getAllCategories } from "@/lib/categories";
-import { requirePrisma } from "@/lib/prisma";
+import { getAllCategories } from "@/lib/data/categories";
+import { requirePrisma } from "@/lib/storage/prisma";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;

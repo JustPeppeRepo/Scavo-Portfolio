@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { getAuth } from "@/lib/auth";
-import { getUpstashRedisRest } from "@/lib/env";
+import { getAuth } from "@/lib/auth/auth";
+import { getUpstashRedisRest } from "@/lib/data/env";
 import {
   RATE_LIMITS,
   checkRateLimit,
   getClientIp,
   tooManyRequestsResponse,
-} from "@/lib/rate-limit";
+} from "@/lib/storage/rate-limit";
 
 export type AdminApiSession = {
   user: { id: string; email?: string | null; name?: string | null };

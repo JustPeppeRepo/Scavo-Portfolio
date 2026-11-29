@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { SafeImage } from "@/components/SafeImage";
+import { SafeImage } from "@/components/layout/SafeImage";
 import {
   DescriptionFlexStrip,
   DescriptionLead,
 } from "@/components/servizi/description-sections";
-import { SiteNav } from "@/components/site-nav";
-import type { CategoryDetailRecord } from "@/lib/categories";
-import { splitDescriptionSections } from "@/lib/rich-text";
+import { SiteNav } from "@/components/layout/site-nav";
+import type { CategoryDetailRecord } from "@/lib/data/categories";
+import { splitDescriptionSections } from "@/lib/data/rich-text";
 
 const sectionPadding = "px-5 py-8 sm:px-8 md:px-12 md:py-10";
 const PREVIEW_COUNT = 6;

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/lib/site";
-import { prisma } from "@/lib/prisma";
+import { siteConfig } from "@/lib/data/site";
+import { prisma } from "@/lib/storage/prisma";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let categories: { slug: string; updatedAt: Date }[] = [];

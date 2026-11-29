@@ -1,4 +1,4 @@
-import { env } from "@/lib/env";
+import { env } from "@/lib/data/env";
 
 export const siteConfig = {
   name: "Simona Scavo",

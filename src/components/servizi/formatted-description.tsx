@@ -3,7 +3,7 @@ import {
   isAllCapsWord,
   TITOLETTO_INLINE_CLASS,
   tokenizePreserveWhitespace,
-} from "@/lib/rich-text";
+} from "@/lib/data/rich-text";
 
 type FormattedDescriptionProps = {
   text: string;
