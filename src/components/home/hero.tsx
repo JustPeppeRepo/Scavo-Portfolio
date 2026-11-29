@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SiteNav } from "@/components/layout/site-nav";
-import heroImage from "../../../public/images/hero-image.jpg";
+import heroImage from "../../../public/images/hero-image2.JPG";
 
 const sectionPadding = "px-5 py-8 sm:px-8 md:px-12 md:py-10";
 
