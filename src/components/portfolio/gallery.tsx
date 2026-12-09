@@ -105,7 +105,7 @@ export function Gallery({
 
       <AnimatePresence>
         {selected && (
-          <Lightbox photo={selected} onClose={() => setSelected(null)} />
+          <Lightbox photo={selected}  categoryName={selected.categoria} onClose={() => setSelected(null)} />
         )}
       </AnimatePresence>
     </section>
@@ -144,7 +144,7 @@ function PhotoCard({
           priority={index === 0}
           className="h-auto w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
-        <figcaption className="pointer-events-none absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/70 via-transparent to-transparent p-4 text-white opacity-100 transition-opacity duration-500 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+        <figcaption className="pointer-events-none absolute inset-0 flex items-end justify-between bg-linear-to-t from-black/70 via-transparent to-transparent p-4 text-white opacity-100 transition-opacity duration-500 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
           <span className="text-xs uppercase tracking-[0.25em]">
             {photo.categoria}
           </span>
