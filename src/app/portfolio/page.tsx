@@ -9,7 +9,7 @@
 import type { Metadata } from "next";
 import { getPhotos } from "@/lib/data/photos";
 import { getCategorySlugByName } from "@/lib/data/categories";
-import { PortfolioHero } from "@/components/home/hero";
+import { Hero } from "@/components/layout/hero";
 import { Gallery } from "@/components/portfolio/gallery";
 import { Footer } from "@/components/layout/footer";
 import { createPageMetadata } from "@/lib/data/metadata";
@@ -54,7 +54,7 @@ export default async function PortfolioPage({ searchParams }: PortfolioPageProps
 
   return (
     <main id="main-content">
-      <PortfolioHero />
+      <Hero />
       <Gallery photos={photos} initialFilter={initialFilter} />
       <Footer />
     </main>

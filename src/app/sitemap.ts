@@ -43,6 +43,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.85,
     },
+    {
+      url: `${siteConfig.url}/sala`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.84,
+    },
     ...categories.map((category) => ({
       url: `${siteConfig.url}/portfolio/${category.slug}`,
       lastModified: category.updatedAt,

@@ -8,6 +8,9 @@ import { SiteNav } from "@/components/layout/site-nav";
 import type { CategoryDetailRecord } from "@/lib/data/categories";
 import { splitDescriptionSections } from "@/lib/data/rich-text";
 
+import { ImgHero } from "../layout/hero";
+import slugImage from "../../../public/sala/quadri.jpg"
+
 const sectionPadding = "px-5 py-8 sm:px-8 md:px-12 md:py-10";
 const PREVIEW_COUNT = 6;
 
@@ -27,8 +30,8 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
 
   return (
     <>
+      <ImgHero img={slugImage}/>
       <header className={`relative ${sectionPadding}`}>
-        <SiteNav />
 
         <div className="mt-12 grid items-end gap-8 md:mt-16 md:grid-cols-12 md:gap-10">
           <div className="w-full md:col-span-5 lg:col-span-4 xl:max-w-[420px]">

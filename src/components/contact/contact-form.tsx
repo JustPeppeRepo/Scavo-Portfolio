@@ -8,7 +8,7 @@ import {
 } from "@/actions/contact";
 
 const fieldClass =
-  "w-full border border-accent/40 bg-surface px-3 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-accent";
+  "w-full border border-accent/40 bg-surface px-3 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-accent ";
 
 const initialContactFormState: ContactFormState = { ok: false };
 
@@ -42,7 +42,7 @@ export function ContactForm() {
   }, [state]);
 
   return (
-    <form action={formAction} className="space-y-4" lang="it" noValidate>
+    <form action={formAction} className="space-y-4 " lang="it" noValidate>
       {/* Honeypot anti-bot: nascosto da CSS, non compilare */}
       <div
         className="absolute left-[-9999px] top-auto h-0 w-0 overflow-hidden"

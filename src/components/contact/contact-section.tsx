@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 import { REVEAL_TRANSITION } from "@/components/animation/reveal";
 import { siteConfig } from "@/lib/data/site";
@@ -170,8 +170,21 @@ function SocialIconLink({
   );
 }
 
+const subscribe = () => () => {};
+
+function useMapConsent() {
+  return useSyncExternalStore(
+    subscribe,
+    () => localStorage.getItem("mapConsent") === "1", // client
+    () => false // server: stesso valore del primo render
+  );
+}
+
 function ContactMap() {
-  const [showMap, setShowMap] = useState(false);
+
+  const hasConsent = useMapConsent();
+  const [clicked, setClicked] = useState(true);
+  const showMap = hasConsent || clicked;
   const embedSrc =
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3137.7038555281147!2d13.183945275711364!3d38.14707857189403!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1319ed5e622382f7%3A0xb7eeaee0c93d7dab!2sSimona%20Scavo%20Fotografia!5e0!3m2!1sit!2sit!4v1783687481411!5m2!1sit!2sit";
 
@@ -197,7 +210,7 @@ function ContactMap() {
             ) : (
               <button
                 type="button"
-                onClick={() => setShowMap(true)}
+                onClick={() => setClicked(true)}
                 className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface px-6 text-center transition-colors hover:bg-background"
                 aria-label="Apri mappa Google"
               >
@@ -243,12 +256,10 @@ export function ContactSection() {
             servizi per famiglia, eventi, still life e visual branding. Scrivimi
             per discutere il tuo progetto.
             <br />
-            <strong>
-              Ricevo in studio solo su prenotazione.
-            </strong>
+            Ricevo in studio <strong>solo su prenotazione</strong> in modo da garantirvi un servizio personalizzato e riservato.
           </p>
 
-          <ul className="mt-4 list-none space-y-3 sm:mt-5 sm:space-y-4">
+          <ul className="mt-7 list-none space-y-3 sm:mt-7 sm:space-y-4">
             <li>
               <a
                 href={address.mapsUrl}
@@ -256,8 +267,7 @@ export function ContactSection() {
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 text-lg leading-relaxed text-muted transition-colors hover:text-accent sm:text-xl md:text-2xl"
               >
-                <MapPinIcon />
-                <strong className="font-semibold">{address.display}</strong>
+                <MapPinIcon />{address.display}
               </a>
             </li>
             <li>
@@ -265,8 +275,7 @@ export function ContactSection() {
                 href={`mailto:${email}`}
                 className="flex items-center gap-3 text-lg leading-relaxed text-muted transition-colors hover:text-accent sm:text-xl md:text-2xl"
               >
-                <MailIcon />
-                <strong className="font-semibold">{email}</strong>
+                <MailIcon />{email}
               </a>
             </li>
             <li>
@@ -274,8 +283,7 @@ export function ContactSection() {
                 href={`tel:${phone.tel}`}
                 className="flex items-center gap-3 text-lg leading-relaxed text-muted transition-colors hover:text-accent sm:text-xl md:text-2xl"
               >
-                <PhoneIcon />
-                <strong className="font-semibold">{phone.display}</strong>
+                <PhoneIcon />{phone.display}
               </a>
             </li>
           </ul>
@@ -320,21 +328,30 @@ export function ContactSection() {
           viewport={{ once: true }}
           transition={{ ...REVEAL_TRANSITION, delay: 0.06 }}
         >
-          <p className="mb-4 text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
-            Scrivimi
-          </p>
-          <ContactForm />
+          <div className="relative">
+            <div
+              className="pointer-events-none absolute -left-3 -top-3 h-full w-full border border-accent/40 sm:-left-4 sm:-top-4"
+              aria-hidden
+            />
+
+            <div className="relative border border-accent/60 p-5 sm:p-6 lg:p-8">
+              <p className="mb-4 text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
+                Scrivimi
+              </p>
+              <ContactForm />
+            </div>
+          </div>
         </motion.div>
 
-        <motion.div
-          className="min-w-0 md:col-span-12"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ ...REVEAL_TRANSITION, delay: 0.12 }}
-        >
-          <ContactMap />
-        </motion.div>
+          <motion.div
+            className="min-w-0 md:col-span-12"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ ...REVEAL_TRANSITION, delay: 0.12 }}
+          >
+            <ContactMap />
+          </motion.div>
       </div>
     </section>
   );

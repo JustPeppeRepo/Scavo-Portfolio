@@ -5,12 +5,16 @@
  * Data: getServiceCategories
  * SEO: createPageMetadata, revalidate 60s
  */
-import { ServiziHero } from "@/components/home/hero";
+
+import {ImgHero} from "@/components/layout/hero";
+import { ServiziHero } from "@/components/layout/hero";
 import { ServicesList } from "@/components/home/services-list";
 import { Footer } from "@/components/layout/footer";
 import { getServiceCategories } from "@/lib/data/categories";
 import { createPageMetadata } from "@/lib/data/metadata";
 import { siteConfig } from "@/lib/data/site";
+
+import serviziImg from "../../../public/sala/quadri.jpg";
 
 export const metadata = createPageMetadata({
   title: "Servizi",
@@ -25,7 +29,8 @@ export default async function ServiziPage() {
 
   return (
     <main id="main-content">
-      <ServiziHero />
+      <ImgHero img={serviziImg}/>
+      <ServiziHero/>
       <ServicesList items={items} />
       <Footer />
     </main>
