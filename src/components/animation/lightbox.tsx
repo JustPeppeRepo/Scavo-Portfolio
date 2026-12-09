@@ -3,24 +3,29 @@
 import { useEffect, useState } from "react";
 import { SafeImage } from "@/components/layout/SafeImage";
 import { motion } from "motion/react";
-import type { Photo } from "@/lib/data/types";
+import type { PreviewPhoto } from "@/lib/data/types";
 import { EASE } from "@/components/animation/reveal";
 
 export function Lightbox({
   photo,
+  categoryName,
   onClose,
 }: {
-  photo: Photo;
+  photo: PreviewPhoto;
+  categoryName: string;
+  
   onClose: () => void;
 }) {
-  return <LightboxContent key={photo.id} photo={photo} onClose={onClose} />;
+  return <LightboxContent key={photo.id} photo={photo} categoryName={categoryName} onClose={onClose} />;
 }
 
 function LightboxContent({
   photo,
+  categoryName,
   onClose,
 }: {
-  photo: Photo;
+  photo: PreviewPhoto;
+  categoryName: string;
   onClose: () => void;
 }) {
   const [webReady, setWebReady] = useState(false);
@@ -47,7 +52,7 @@ function LightboxContent({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={`Anteprima: ${photo.categoria}`}
+      aria-label={`Anteprima: ${categoryName}`}
     >
       <motion.div
         className="relative h-full w-full max-w-6xl cursor-zoom-out"
@@ -59,7 +64,7 @@ function LightboxContent({
       >
         <SafeImage
           src={photo.foto_web}
-          alt={`${photo.categoria} — Simona Scavo`}
+          alt={`${categoryName} — Simona Scavo`}
           fill
           sizes="100vw"
           className="object-contain"
@@ -80,7 +85,7 @@ function LightboxContent({
         ) : null}
 
         <div className="pointer-events-none absolute inset-x-0 -bottom-1 flex translate-y-full items-center justify-between pt-4 text-xs uppercase tracking-[0.25em] text-white/60 sm:tracking-[0.3em]">
-          <span>{photo.categoria}</span>
+          <span>{categoryName}</span>
           <span>{hdReady ? "HD" : "Caricamento HD…"}</span>
         </div>
       </motion.div>

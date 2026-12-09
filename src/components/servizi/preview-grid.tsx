@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { SafeImage } from "@/components/layout/SafeImage";
-import type { Photo } from "@/lib/data/types";
+import type { PreviewPhoto } from "@/lib/data/types";
 
 const Lightbox = dynamic(
   () => import("@/components/animation/lightbox").then((m) => m.Lightbox),
@@ -15,10 +15,10 @@ export function PreviewGrid({
   photos,
   categoryName,
 }: {
-  photos: Photo[];
+  photos: PreviewPhoto[];
   categoryName: string;
 }) {
-  const [selected, setSelected] = useState<Photo | null>(null);
+  const [selected, setSelected] = useState<PreviewPhoto | null>(null);
 
   return (
     <>
@@ -44,7 +44,7 @@ export function PreviewGrid({
 
       <AnimatePresence>
         {selected && (
-          <Lightbox photo={selected} onClose={() => setSelected(null)} />
+          <Lightbox photo={selected} categoryName={categoryName} onClose={() => setSelected(null)} />
         )}
       </AnimatePresence>
     </>
