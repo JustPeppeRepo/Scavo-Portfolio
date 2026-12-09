@@ -29,7 +29,7 @@ function Foto({ i, cls = "" }: { i: number; cls?: string }) {
 
 function LayoutA() {
     return (
-      <div className="grid grid-flow-dense gap-4 lg:grid-cols-2 lg:auto-rows-[180px] xl:auto-rows-[220px]">
+      <div className="grid grid-flow-dense gap-4 lg:grid-cols-2 lg:auto-rows-45 xl:auto-rows-55">
         <Foto i={0} cls="aspect-[4/3] lg:aspect-auto lg:col-span-2 lg:row-span-2" />
         <Foto i={1} cls="aspect-[4/3] lg:aspect-auto" />
         <Foto i={2} cls="aspect-[3/4] lg:aspect-auto lg:row-span-2" />

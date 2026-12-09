@@ -4,9 +4,9 @@ import {
   DescriptionFlexStrip,
   DescriptionLead,
 } from "@/components/servizi/description-sections";
-import { SiteNav } from "@/components/layout/site-nav";
 import type { CategoryDetailRecord } from "@/lib/data/categories";
 import { splitDescriptionSections } from "@/lib/data/rich-text";
+import { PreviewGrid } from "@/components/servizi/preview-grid";
 
 import { ImgHero } from "../layout/hero";
 import slugImage from "../../../public/sala/quadri.jpg"
@@ -33,15 +33,14 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
       <ImgHero img={slugImage}/>
       <header className={`relative ${sectionPadding}`}>
 
-        <div className="mt-12 grid items-end gap-8 md:mt-16 md:grid-cols-12 md:gap-10">
-          <div className="w-full md:col-span-5 lg:col-span-4 xl:max-w-[420px]">
+        <div className="mt-12 grid gap-8 md:mt-16 md:grid-cols-12">
+          <div className="w-full md:col-span-5 lg:col-span-4 md:self-center xl:max-w-105">
             {category.coverUrl ? (
-              <div className="relative aspect-[4/5] overflow-hidden md:aspect-[5/6]">
+              <div className="relative aspect-4/5 overflow-hidden md:aspect-5/6">
                 <SafeImage
                   src={category.coverUrl}
                   alt={`${category.name} — Simona Scavo`}
                   fill
-                  priority
                   sizes="(max-width: 768px) 100vw, (max-width: 1280px) 42vw, 33vw"
                   className="object-cover"
                 />
@@ -80,22 +79,7 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
           <p className="mb-8 text-xs uppercase tracking-[0.25em] text-muted sm:tracking-[0.3em]">
             Anteprima
           </p>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 md:gap-6">
-            {previewPhotos.map((photo, index) => (
-              <div
-                key={photo.id}
-                className="relative aspect-[3/4] overflow-hidden bg-surface"
-              >
-                <SafeImage
-                  src={photo.foto_web}
-                  alt={`${category.name} — anteprima ${index + 1}`}
-                  fill
-                  sizes="(max-width: 768px) 50vw, 33vw"
-                  className="object-cover"
-                />
-              </div>
-            ))}
-          </div>
+          <PreviewGrid photos={previewPhotos} categoryName={category.name} />
         </section>
       ) : null}
 
